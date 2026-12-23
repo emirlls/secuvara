@@ -1,0 +1,28 @@
+# Build output
+[Bb]in/
+[Oo]bj/
+artifacts/
+publish/
+TestResults/
+*.trx
+*.binlog
+
+# IDE
+.idea/
+.vs/
+.vscode/
+*.user
+*.DotSettings.user
+
+# Web
+node_modules/
+dist/
+
+# Local data and secrets
+*.db
+*.db-shm
+*.db-wal
+*.pfx
+*.key
+.env
+.env.*
