@@ -1,5 +1,6 @@
 using Secuvara.Application.Detection;
 using Secuvara.Application.Incidents;
+using Secuvara.Application.Network;
 using Secuvara.Application.Sensors;
 using Secuvara.Application.Settings;
 using Secuvara.Application.Users;
@@ -37,6 +38,7 @@ internal static class ServerHost
         builder.Services.AddSingleton(new ServerInfo(TimeProvider.System));
         builder.Services.AddSingleton<VisibilityCheck>();
         builder.Services.AddSingleton<EventIngestion>();
+        builder.Services.AddSingleton<NetworkMonitor>();
         builder.Services.AddInfrastructure(dataDirectory);
         builder.Services.AddHostedService<DatabaseMigration>();
         builder.Services.AddHostedService<VisibilityWorker>();

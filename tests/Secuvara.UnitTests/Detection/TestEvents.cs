@@ -14,7 +14,7 @@ internal static class TestEvents
     public static SecurityEvent Success(double second, string? ip = Attacker, string? user = "root") =>
         Create(EventTypes.AuthenticationSuccess, second, ip, user);
 
-    public static SecurityEvent Create(string type, double second, string? ip = null, string? user = null) => new()
+    public static SecurityEvent Create(string type, double second, string? ip = null, string? user = null, string? target = null) => new()
     {
         Id = Guid.NewGuid(),
         Type = type,
@@ -25,5 +25,6 @@ internal static class TestEvents
         Host = "server-1",
         SourceIp = ip,
         User = user,
+        Target = target,
     };
 }

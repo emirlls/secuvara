@@ -5,6 +5,8 @@ using System.Text.RegularExpressions;
 using Grpc.Core;
 using Secuvara.Contracts.Ipc.V1;
 using Secuvara.Domain.Events;
+using Secuvara.Domain.Web;
+using WebRequest = Secuvara.Domain.Web.WebRequest;
 
 namespace Secuvara.Server.Ipc;
 
@@ -16,7 +18,13 @@ internal static partial class SensorEventReader
 {
     private const int MaxEvents = 1000;
     private const int MaxTextLength = 500;
+    private const int MaxTargetLength = 8000;
     private const int MaxReferenceLength = 2000;
+
+    // Contains how far each of up to 300 files was read.
+    private const int MaxPositionLength = 20_000;
+
+    private const string WebRequestType = "http.request";
 
     public static void ValidateSource(string source)
     {
@@ -26,7 +34,11 @@ internal static partial class SensorEventReader
         }
     }
 
-    public static IReadOnlyList<SecurityEvent> Read(SendEventsRequest request, DateTimeOffset now)
+    /// <param name="request">What the sensor sent.</param>
+    /// <param name="trustedProxies">Who may say on whose behalf a web request was sent.</param>
+    /// <param name="now">The current time.</param>
+    public static IReadOnlyList<SecurityEvent> Read(
+        SendEventsRequest request, IReadOnlyCollection<IPNetwork> trustedProxies, DateTimeOffset now)
     {
         ValidateSource(request.Source);
 
@@ -35,24 +47,66 @@ internal static partial class SensorEventReader
             throw Invalid($"At most {MaxEvents} events can be sent at once.");
         }
 
-        if (request.Position.Length > MaxReferenceLength)
+        if (request.Position.Length > MaxPositionLength)
         {
             throw Invalid("The position is too long.");
         }
 
         var host = Clean(request.Host);
-        return [.. request.Events.Select(message => ReadEvent(message, request.Source, host, now))];
+        return
+        [
+            .. request.Events.SelectMany(message => message.Type == WebRequestType
+                ? ReadWebRequest(message, request.Source, host, trustedProxies, now)
+                : [ReadEvent(message, request.Source, host, now)]),
+        ];
+    }
+
+    /// <summary>Returns an event for everything that is remarkable about the request.</summary>
+    private static IEnumerable<SecurityEvent> ReadWebRequest(
+        Event message,
+        string source,
+        string host,
+        IReadOnlyCollection<IPNetwork> trustedProxies,
+        DateTimeOffset now)
+    {
+        if (message.Web is not { Target.Length: <= MaxTargetLength } web)
+        {
+            throw Invalid("The web request is not valid.");
+        }
+
+        var request = new WebRequest(web.Method, web.Target, web.Status, web.HasUserAgent ? web.UserAgent : null);
+        var common = Read(message, source, host, now) with
+        {
+            SourceIp = ClientAddress.Resolve(
+                message.HasSourceIp ? message.SourceIp : null,
+                web.HasForwardedFor ? web.ForwardedFor : null,
+                trustedProxies),
+            Target = Clean(request.Path),
+            Excerpt = Clean(request.Describe()),
+        };
+
+        return WebRequestClassifier.Classify(request).Select(type => common with
+        {
+            Id = Guid.CreateVersion7(),
+            Type = type,
+            SourceRef = $"{message.SourceRef}#{type}",
+        });
     }
 
     private static SecurityEvent ReadEvent(Event message, string source, string host, DateTimeOffset now)
     {
-        // Loss of visibility is missing on purpose: only the server decides about that.
+        // The sensor only reports facts. What they mean, such as a loss of visibility, is up to the server.
         if (message.Type is not (
             EventTypes.AuthenticationFailure or EventTypes.AuthenticationSuccess or EventTypes.LogCleared))
         {
             throw Invalid("The event type is not known.");
         }
 
+        return Read(message, source, host, now);
+    }
+
+    private static SecurityEvent Read(Event message, string source, string host, DateTimeOffset now)
+    {
         if (message.OccurredAt is null)
         {
             throw Invalid("An event has no time.");

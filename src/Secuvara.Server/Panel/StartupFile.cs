@@ -1,28 +1,15 @@
-using Secuvara.Server.Storage;
+using Secuvara.Contracts;
 
 namespace Secuvara.Server.Panel;
 
-/// <summary>
-/// Reads <c>secuvara.json</c>. Environment variables such as <c>SECUVARA_PANEL__PORT</c> win over it.
-/// </summary>
+/// <summary>Reads what the panel needs to know before it can start.</summary>
 internal static class StartupFile
 {
-    private const string EnvironmentPrefix = "SECUVARA_";
-    private const string EnvironmentVariable = "SECUVARA_CONFIG";
-    private const string DefaultUnixPath = "/etc/secuvara/secuvara.json";
-
-    public static PanelOptions Load()
-    {
-        var path = Environment.GetEnvironmentVariable(EnvironmentVariable) is { Length: > 0 } configured
-            ? Path.GetFullPath(configured)
-            : DefaultPath();
-
-        return Load(path);
-    }
+    public static PanelOptions Load() => Load(StartupFileLocation.Find());
 
     internal static PanelOptions Load(string path)
     {
-        if (OperatingSystem.IsWindows() && File.Exists(path) && !PrivateDirectory.IsOwnedByTrustedAccount(path))
+        if (!StartupFileLocation.IsTrusted(path))
         {
             throw new InvalidStartupFileException($"'{path}' must belong to an administrator.");
         }
@@ -31,7 +18,7 @@ internal static class StartupFile
         {
             return new ConfigurationBuilder()
                 .AddJsonFile(path, optional: true)
-                .AddEnvironmentVariables(EnvironmentPrefix)
+                .AddEnvironmentVariables(StartupFileLocation.EnvironmentPrefix)
                 .Build()
                 .GetSection("panel")
                 .Get<PanelOptions>(options => options.ErrorOnUnknownConfiguration = true) ?? new PanelOptions();
@@ -41,10 +28,4 @@ internal static class StartupFile
             throw new InvalidStartupFileException($"'{path}' is not valid. {exception.GetBaseException().Message}", exception);
         }
     }
-
-    private static string DefaultPath() => OperatingSystem.IsWindows()
-        ? Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
-            "Secuvara", "config", "secuvara.json")
-        : DefaultUnixPath;
 }

@@ -66,6 +66,7 @@ internal static class StatusCommand
         SourceState.PermissionDenied => Text.SourcePermissionDenied,
         SourceState.NotFound => Text.SourceNotFound,
         SourceState.Failed => Text.SourceFailed,
+        SourceState.NotConfigured => Text.SourceNotConfigured,
         _ => Text.Unknown,
     };
 }

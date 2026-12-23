@@ -1,0 +1,12 @@
+id: WEB-003
+version: 1
+type: match
+event: web.injection
+groupBy: source
+allowUnknownSource: true
+cooldown: 30m
+severity: medium
+confidence: medium
+stage: accessAttempt
+outcome: attempted
+mitre: [T1190]

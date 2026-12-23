@@ -1,6 +1,6 @@
 #:project ../../src/Secuvara.Contracts/Secuvara.Contracts.csproj
 
-// Plays the sensor for the browser tests: reports an attack whose log text tries to run scripts.
+// Plays the sensor for the browser tests: reports an attack whose log text tries to run scripts, and a network.
 
 using Google.Protobuf.WellKnownTypes;
 using Secuvara.Contracts.Ipc;
@@ -22,4 +22,14 @@ request.Events.AddRange(Enumerable.Range(0, 12).Select(i => new Event
     Excerpt = $"Failed password for {Attack} from 203.0.113.7 port {50000 + i}",
 }));
 
-await new SensorGateway.SensorGatewayClient(channel).SendEventsAsync(request);
+var sensor = new SensorGateway.SensorGatewayClient(channel);
+await sensor.SendEventsAsync(request);
+await sensor.ReportNetworkAsync(new ReportNetworkRequest
+{
+    Host = "server-1",
+    Neighbors =
+    {
+        new Neighbor { Interface = "eth0", Address = "192.168.1.1", Mac = "00:00:5e:00:01:01", IsGateway = true },
+        new Neighbor { Interface = "eth0", Address = "192.168.1.20", Mac = "02:00:00:00:00:20" },
+    },
+});

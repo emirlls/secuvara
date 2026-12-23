@@ -19,6 +19,10 @@ service Management {
   rpc ListRules (ListRulesRequest) returns (ListRulesReply);
   rpc SetRuleEnabled (SetRuleEnabledRequest) returns (SetRuleEnabledReply);
 
+  rpc GetNetwork (GetNetworkRequest) returns (GetNetworkReply);
+  rpc ApproveGateway (GatewayApprovalRequest) returns (GatewayApprovalReply);
+  rpc RevokeGateway (GatewayApprovalRequest) returns (GatewayApprovalReply);
+
   // Lets somebody create an administrator in the web panel.
   rpc CreateSetupCode (CreateSetupCodeRequest) returns (CreateSetupCodeReply);
   rpc ListUsers (ListUsersRequest) returns (ListUsersReply);
@@ -189,6 +193,46 @@ message SetRuleEnabledRequest {
 }
 
 message SetRuleEnabledReply {}
+
+message GetNetworkRequest {}
+
+message GetNetworkReply {
+  repeated NetworkDevice devices = 1;
+  // Includes hardware that has never been seen.
+  repeated GatewayApproval approvals = 2;
+}
+
+message NetworkDevice {
+  string interface = 1;
+  string address = 2;
+  string mac = 3;
+  // Not set for a device that is not a gateway.
+  optional GatewayState gateway = 4;
+  google.protobuf.Timestamp last_seen_at = 5;
+}
+
+enum GatewayState {
+  GATEWAY_STATE_UNSPECIFIED = 0;
+  GATEWAY_STATE_AWAITING_APPROVAL = 1;
+  GATEWAY_STATE_APPROVED = 2;
+  GATEWAY_STATE_UNEXPECTED = 3;
+}
+
+message GatewayApproval {
+  string address = 1;
+  string mac = 2;
+  string approved_by = 3;
+}
+
+message GatewayApprovalRequest {
+  string system_user = 1;
+  string address = 2;
+  string mac = 3;
+}
+
+message GatewayApprovalReply {
+  ChangeResult result = 1;
+}
 
 message CreateSetupCodeRequest {
   string system_user = 1;

@@ -24,5 +24,8 @@ public sealed record SecurityEvent
     /// <summary>The account name as it was typed. Attackers choose this text.</summary>
     public string? User { get; init; }
 
+    /// <summary>What was aimed at, such as the path of a web request.</summary>
+    public string? Target { get; init; }
+
     public string? Excerpt { get; init; }
 }

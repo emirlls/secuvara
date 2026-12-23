@@ -37,4 +37,6 @@ public static class AuditActions
     public const string UserMfaReset = "user.mfaReset";
     public const string SettingChanged = "setting.changed";
     public const string RuleEnabledChanged = "rule.enabledChanged";
+    public const string GatewayApproved = "gateway.approved";
+    public const string GatewayRevoked = "gateway.revoked";
 }

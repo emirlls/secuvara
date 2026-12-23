@@ -1,3 +1,24 @@
+ARP-001:
+  title: The gateway answers with unapproved hardware
+  description: The hardware address (MAC) of the network gateway is not one that was approved. An attacker who pretends to be the gateway can read and change traffic. A replaced router or a backup gateway looks the same. Only the network segment of this server is visible, and only IPv4.
+  advice:
+    - Ask whoever manages the network whether the router was replaced or a backup took over.
+    - If so, approve the new address on the network page.
+    - If not, look up the address at the switch, and disconnect the device behind it.
+ARP-002:
+  title: Another device uses the hardware address of the gateway
+  description: Another IP address answers with the same hardware address (MAC) as the network gateway. This happens when a device pretends to be the gateway. A router that has several addresses in the same network looks the same.
+  advice:
+    - Check whether the address belongs to the router itself.
+    - If not, find the device with this address and disconnect it.
+    - Change passwords that were sent without encryption in the meantime.
+ARP-003:
+  title: An address keeps moving between devices
+  description: The hardware address (MAC) of an IP address changed several times within a few minutes. An attacker and the real device may be competing for it. Two devices with the same fixed address, and clusters that hand over their address, look the same.
+  advice:
+    - Check whether two devices were given the same address by mistake.
+    - Check whether the address belongs to a cluster or a virtual machine that moves.
+    - Otherwise find both devices at the switch.
 AUTH-001:
   title: Many failed logins from one source
   description: The same source failed to log in many times within a few minutes. This is how passwords are guessed automatically. A program with an outdated password can look the same.
@@ -33,3 +54,38 @@ SELF-002:
     - Find out who cleared the log. The evidence names the account.
     - If it was not planned, investigate everything that happened on the server shortly before.
     - Look for new users, services and scheduled tasks.
+WEB-001:
+  title: A known scanning tool visited the website
+  description: The visitor introduced itself as a tool that searches websites for weaknesses. Every public website is scanned regularly, so this alone is rarely a reason to worry. Attackers can change the name, so its absence proves nothing.
+  advice:
+    - Check whether you ordered a security test.
+    - Look for other incidents from the same source.
+    - Keep the website and its extensions up to date.
+WEB-002:
+  title: One source is searching for hidden pages
+  description: The same source asked for many different addresses that do not exist. This is how tools look for forgotten files and administration pages. Searches that are very slow or spread over many addresses are not noticed.
+  advice:
+    - Check whether the source is a search engine or a tool of your own. After a relaunch, old links can cause this too.
+    - Check which of its requests were answered successfully.
+    - Remove backups, test pages and other files that nobody needs from the web folder.
+WEB-003:
+  title: Attempted SQL injection
+  description: A request contained database commands. Attackers use them to read or change data through a badly written page. The log does not show whether it worked, and commands sent in the body of a request do not appear in it at all.
+  advice:
+    - Check whether the page in the evidence passes its parameters to the database safely, using parameterized queries.
+    - Look for errors of the database at the same time.
+    - If the page belongs to a product, install its latest updates.
+WEB-004:
+  title: Attempted access to files outside the website
+  description: A request tried to leave the web folder, for example to read system files. The log does not show whether it worked.
+  advice:
+    - Check in the evidence whether the server answered with an error. The number after the address is the status, and 200 means success.
+    - Check whether the page in the evidence uses parameters as file names.
+    - Make sure the web server runs with an account that cannot read more than it needs.
+WEB-005:
+  title: A sensitive file may be public
+  description: The web server answered successfully when asked for a file that usually contains passwords or source code. This is no proof, because some websites answer every address with success.
+  advice:
+    - Open the address in the evidence yourself and look at what it shows.
+    - If the file is there, block it at once and change every password and key it contains.
+    - Look for other requests from the same source.

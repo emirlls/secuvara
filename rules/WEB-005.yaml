@@ -1,0 +1,13 @@
+id: WEB-005
+version: 1
+type: match
+event: web.exposure
+groupBy: source
+allowUnknownSource: true
+cooldown: 1h
+severity: high
+# Some sites answer every address with 200, so success alone proves nothing.
+confidence: medium
+stage: accessAttempt
+outcome: unknown
+mitre: [T1552.001]

@@ -1,0 +1,12 @@
+id: ARP-001
+version: 1
+type: match
+event: arp.gateway-changed
+groupBy: source
+cooldown: 1h
+severity: high
+# A replaced router looks the same until somebody approves it.
+confidence: medium
+stage: accessAttempt
+outcome: unknown
+mitre: [T1557.002]

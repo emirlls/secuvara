@@ -1,3 +1,24 @@
+ARP-001:
+  title: Ağ geçidi onaylanmamış bir donanımla yanıt veriyor
+  description: Ağ geçidinin donanım adresi (MAC) onaylanan adreslerden biri değil. Kendini ağ geçidi gibi gösteren bir saldırgan trafiği okuyabilir ve değiştirebilir. Değiştirilen bir yönlendirici veya devreye giren yedek de aynı izi bırakır. Yalnızca bu sunucunun ağ bölümü ve IPv4 görülebilir.
+  advice:
+    - Ağı yöneten kişiye yönlendiricinin değişip değişmediğini veya yedeğin devreye girip girmediğini sorun.
+    - Değiştiyse yeni adresi ağ sayfasında onaylayın.
+    - Değişmediyse adresi anahtarlama cihazında (switch) arayın ve arkasındaki cihazın bağlantısını kesin.
+ARP-002:
+  title: Başka bir cihaz ağ geçidinin donanım adresini kullanıyor
+  description: Başka bir IP adresi, ağ geçidiyle aynı donanım adresiyle (MAC) yanıt veriyor. Bir cihaz kendini ağ geçidi gibi gösterdiğinde böyle olur. Aynı ağda birden çok adresi olan bir yönlendirici de aynı izi bırakır.
+  advice:
+    - Adresin yönlendiricinin kendisine ait olup olmadığını kontrol edin.
+    - Ona ait değilse bu adresi kullanan cihazı bulun ve bağlantısını kesin.
+    - Bu sırada şifrelenmeden gönderilmiş parolaları değiştirin.
+ARP-003:
+  title: Bir adres sürekli cihaz değiştiriyor
+  description: Bir IP adresinin donanım adresi (MAC) birkaç dakika içinde birkaç kez değişti. Bir saldırgan ile gerçek cihaz adres için yarışıyor olabilir. Aynı sabit adresi kullanan iki cihaz ve adresini devreden kümeler de aynı izi bırakır.
+  advice:
+    - İki cihaza yanlışlıkla aynı adresin verilip verilmediğini kontrol edin.
+    - Adresin bir kümeye veya taşınan bir sanal makineye ait olup olmadığına bakın.
+    - Bunlar değilse iki cihazı da anahtarlama cihazında (switch) bulun.
 AUTH-001:
   title: Tek kaynaktan çok sayıda başarısız giriş
   description: Aynı kaynak birkaç dakika içinde birçok kez giriş yapmayı denedi ve başaramadı. Otomatik parola denemeleri böyle görünür. Eski parolayı kullanan bir program da aynı izi bırakabilir.
@@ -33,3 +54,38 @@ SELF-002:
     - Logu kimin temizlediğini bulun. Kanıt, hesabın adını içerir.
     - Planlı değilse sunucuda hemen öncesinde olan her şeyi inceleyin.
     - Yeni kullanıcı, servis ve zamanlanmış görev olup olmadığına bakın.
+WEB-001:
+  title: Bilinen bir tarama aracı web sitesini ziyaret etti
+  description: Ziyaretçi kendini web sitelerinde açık arayan bir araç olarak tanıttı. İnternetteki her site düzenli olarak taranır; bu yüzden tek başına nadiren endişe nedenidir. Saldırganlar bu adı değiştirebilir, görünmemesi bir şey kanıtlamaz.
+  advice:
+    - Bir güvenlik testi yaptırıp yaptırmadığınızı kontrol edin.
+    - Aynı kaynaktan başka olay olup olmadığına bakın.
+    - Web sitesini ve eklentilerini güncel tutun.
+WEB-002:
+  title: Tek kaynak gizli sayfaları arıyor
+  description: Aynı kaynak, var olmayan çok sayıda farklı adres istedi. Araçlar unutulmuş dosyaları ve yönetim sayfalarını böyle arar. Çok yavaş veya birçok adrese dağıtılmış aramalar fark edilmez.
+  advice:
+    - Kaynağın bir arama motoru veya kendi aracınız olup olmadığını kontrol edin. Site yenilendikten sonra eski bağlantılar da buna yol açabilir.
+    - İsteklerinden hangilerine başarılı yanıt verildiğine bakın.
+    - Kimsenin ihtiyaç duymadığı yedekleri, deneme sayfalarını ve diğer dosyaları web klasöründen kaldırın.
+WEB-003:
+  title: SQL injection denemesi
+  description: Bir istek veritabanı komutları içeriyordu. Saldırganlar bunları, kötü yazılmış bir sayfa üzerinden veri okumak veya değiştirmek için kullanır. Log, denemenin işe yarayıp yaramadığını göstermez; istek gövdesinde gönderilen komutlar ise logda hiç görünmez.
+  advice:
+    - Kanıttaki sayfanın parametreleri veritabanına güvenli biçimde, parametreli sorguyla iletip iletmediğini kontrol edin.
+    - Aynı anda oluşmuş veritabanı hatalarını arayın.
+    - Sayfa hazır bir ürüne aitse son güncellemelerini kurun.
+WEB-004:
+  title: Web sitesi dışındaki dosyalara erişim denemesi
+  description: Bir istek, örneğin sistem dosyalarını okumak için web klasörünün dışına çıkmaya çalıştı. Log, denemenin işe yarayıp yaramadığını göstermez.
+  advice:
+    - Kanıtta sunucunun hata ile yanıt verip vermediğine bakın. Adresten sonraki sayı durum kodudur; 200 başarılı demektir.
+    - Kanıttaki sayfanın parametreleri dosya adı olarak kullanıp kullanmadığını kontrol edin.
+    - Web sunucusunun, gerekenden fazlasını okuyamayan bir hesapla çalıştığından emin olun.
+WEB-005:
+  title: Hassas bir dosya herkese açık olabilir
+  description: Web sunucusu, genellikle parola veya kaynak kod içeren bir dosya istendiğinde başarılı yanıt verdi. Bu bir kanıt değildir; bazı siteler her adrese başarılı yanıt döner.
+  advice:
+    - Kanıttaki adresi kendiniz açın ve ne gösterdiğine bakın.
+    - Dosya oradaysa erişimi hemen kapatın, içindeki her parolayı ve anahtarı değiştirin.
+    - Aynı kaynaktan gelen diğer istekleri inceleyin.

@@ -19,6 +19,9 @@ internal sealed partial class LogForwarder(
     // too large for the server, and the sensor would be stuck on it.
     private const int MaxUserLength = 256;
     private const int MaxExcerptLength = 500;
+    private const int MaxMethodLength = 20;
+    private const int MaxTargetLength = 8000;
+    private const int MaxHeaderLength = 500;
 
     private static readonly TimeSpan s_callTimeout = TimeSpan.FromSeconds(30);
     private static readonly TimeSpan s_serverRetryDelay = TimeSpan.FromSeconds(5);
@@ -109,6 +112,10 @@ internal sealed partial class LogForwarder(
         {
             LogWorking(source.Name);
         }
+        else if (state == SourceState.NotConfigured)
+        {
+            LogNotConfigured(source.Name);
+        }
         else
         {
             LogUnreadable(source.Name, state, exception);
@@ -137,11 +144,42 @@ internal sealed partial class LogForwarder(
             message.User = Shorten(collected.User, MaxUserLength);
         }
 
+        if (collected.Web is { } web)
+        {
+            message.Web = ToMessage(web);
+        }
+
+        return message;
+    }
+
+    private static WebRequest ToMessage(CollectedWebRequest web)
+    {
+        var message = new WebRequest
+        {
+            Method = Shorten(web.Method, MaxMethodLength),
+            Target = Shorten(web.Target, MaxTargetLength),
+            Status = web.Status,
+        };
+
+        if (web.UserAgent is not null)
+        {
+            message.UserAgent = Shorten(web.UserAgent, MaxHeaderLength);
+        }
+
+        if (web.ForwardedFor is { } forwarded)
+        {
+            // The end was written by the nearest proxy, the beginning by anybody.
+            message.ForwardedFor = forwarded[Math.Max(0, forwarded.Length - MaxHeaderLength)..];
+        }
+
         return message;
     }
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Reading {Source}.")]
     private partial void LogWorking(string source);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "There is nothing to read for {Source} on this machine.")]
+    private partial void LogNotConfigured(string source);
 
     [LoggerMessage(Level = LogLevel.Error, Message = "{Source} cannot be read ({State}). Retrying in the background.")]
     private partial void LogUnreadable(string source, SourceState state, Exception exception);

@@ -21,19 +21,31 @@ internal sealed class RuleEvaluator(DetectionRule rule, int maxTrackedSources)
 
     private Evidence? ObserveThreshold(ThresholdCondition condition, string key, SecurityEvent securityEvent)
     {
-        if (securityEvent.Type != condition.EventType || (condition.DistinctUsers && securityEvent.User is null))
+        if (securityEvent.Type != condition.EventType)
+        {
+            return null;
+        }
+
+        var value = condition.DistinctBy switch
+        {
+            EventField.User => securityEvent.User,
+            EventField.Target => securityEvent.Target,
+            _ => null,
+        };
+
+        if (condition.DistinctBy is not null && value is null)
         {
             return null;
         }
 
         var recent = Track(key, condition.Count);
 
-        if (condition.DistinctUsers)
+        if (value is not null)
         {
-            recent.RemoveUser(securityEvent.User!);
+            recent.Remove(value);
         }
 
-        recent.Add(securityEvent);
+        recent.Add(securityEvent, value);
 
         return recent.IsFullWithin(condition.Within, securityEvent.OccurredAtUtc) ? recent.ToEvidence() : null;
     }

@@ -15,7 +15,7 @@ internal sealed class RuleFile
 
     public int? Count { get; set; }
 
-    public bool DistinctUsers { get; set; }
+    public string? Distinct { get; set; }
 
     public string? Within { get; set; }
 

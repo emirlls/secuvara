@@ -3,6 +3,7 @@ using Grpc.Core;
 using Secuvara.Application.Access;
 using Secuvara.Application.Detection;
 using Secuvara.Application.Incidents;
+using Secuvara.Application.Network;
 using Secuvara.Application.Sensors;
 using Secuvara.Application.Settings;
 using Secuvara.Application.Users;
@@ -18,6 +19,7 @@ internal sealed class ManagementService(
     IIncidentReader incidents,
     RuleCatalog rules,
     SettingsAdministration settings,
+    NetworkMonitor network,
     UserAdministration users,
     IUserAccounts accounts) : Management.ManagementBase
 {
@@ -120,6 +122,35 @@ internal sealed class ManagementService(
             ? new SetRuleEnabledReply()
             : throw NotFound("rule");
 
+    public override async Task<GetNetworkReply> GetNetwork(GetNetworkRequest request, ServerCallContext context)
+    {
+        var overview = await network.GetAsync(context.CancellationToken);
+
+        return new GetNetworkReply
+        {
+            Devices = { overview.Devices.Select(MessageMapping.ToMessage) },
+            Approvals =
+            {
+                overview.Approvals.Select(approval => new GatewayApproval
+                {
+                    Address = approval.Address,
+                    Mac = approval.Mac,
+                    ApprovedBy = approval.ApprovedBy,
+                }),
+            },
+        };
+    }
+
+    public override async Task<GatewayApprovalReply> ApproveGateway(
+        GatewayApprovalRequest request, ServerCallContext context) =>
+        ToReply(await network.ApproveAsync(
+            ToActor(request.SystemUser), request.Address, request.Mac, context.CancellationToken));
+
+    public override async Task<GatewayApprovalReply> RevokeGateway(
+        GatewayApprovalRequest request, ServerCallContext context) =>
+        ToReply(await network.RevokeAsync(
+            ToActor(request.SystemUser), request.Address, request.Mac, context.CancellationToken));
+
     public override async Task<CreateSetupCodeReply> CreateSetupCode(
         CreateSetupCodeRequest request, ServerCallContext context) => new()
         {
@@ -162,6 +193,13 @@ internal sealed class ManagementService(
             context.CancellationToken) == UserError.None
             ? new ResetMfaReply()
             : throw NotFound("user");
+
+    private static GatewayApprovalReply ToReply(ApprovalResult result) => result switch
+    {
+        ApprovalResult.Saved => new GatewayApprovalReply { Result = ChangeResult.Saved },
+        ApprovalResult.InvalidMac => new GatewayApprovalReply { Result = ChangeResult.Invalid },
+        _ => throw NotFound("gateway"),
+    };
 
     private static Actor ToActor(string systemUser) => Actor.FromCommandLine(SensorEventReader.Clean(systemUser));
 

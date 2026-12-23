@@ -28,11 +28,16 @@ public sealed class SettingDefinition
         Number("retention.events", 1, 30, s => s.EventRetentionDays, (s, value) => s with { EventRetentionDays = value }),
         Number("retention.incidents", 30, 3650, s => s.IncidentRetentionDays, (s, value) => s with { IncidentRetentionDays = value }),
         Number("retention.audit", 90, 3650, s => s.AuditRetentionDays, (s, value) => s with { AuditRetentionDays = value }),
+        new(
+            "web.trustedProxies",
+            "10.0.0.1, 10.0.0.0/24",
+            s => string.Join(", ", s.TrustedProxies),
+            (s, value) => TrustedNetwork.ParseList(value) is { } networks ? s with { TrustedProxies = networks } : null),
     ];
 
     public string Key { get; }
 
-    /// <summary>The values that are accepted, such as "en, tr" or "1-30".</summary>
+    /// <summary>The values that are accepted, such as "en, tr" or "1-30", or an example.</summary>
     public string Allowed { get; }
 
     public static SettingDefinition? Find(string key) => All.FirstOrDefault(definition => definition.Key == key);

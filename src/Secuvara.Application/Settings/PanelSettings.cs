@@ -13,6 +13,9 @@ public sealed record PanelSettings
 
     public int AuditRetentionDays { get; init; } = 365;
 
+    /// <summary>Addresses and networks whose X-Forwarded-For header is believed.</summary>
+    public IReadOnlyList<string> TrustedProxies { get; init; } = [];
+
     public IReadOnlyList<string> DisabledRules { get; init; } = [];
 }
 

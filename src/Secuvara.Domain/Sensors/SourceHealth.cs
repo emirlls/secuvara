@@ -13,4 +13,7 @@ public enum SourceState
     PermissionDenied,
     NotFound,
     Failed,
+
+    /// <summary>There is nothing to read on this machine, such as no web server.</summary>
+    NotConfigured,
 }

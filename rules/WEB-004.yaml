@@ -1,0 +1,12 @@
+id: WEB-004
+version: 1
+type: match
+event: web.traversal
+groupBy: source
+allowUnknownSource: true
+cooldown: 30m
+severity: medium
+confidence: medium
+stage: accessAttempt
+outcome: attempted
+mitre: [T1190]

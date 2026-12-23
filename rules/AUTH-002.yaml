@@ -3,7 +3,7 @@ version: 1
 type: threshold
 event: auth.failure
 count: 8
-distinctUsers: true
+distinct: user
 within: 10m
 groupBy: source
 allowUnknownSource: true

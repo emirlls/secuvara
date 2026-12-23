@@ -7,9 +7,17 @@ namespace Secuvara.Cli.Resources;
 /// <summary>Texts in the language of the current user.</summary>
 internal static class Text
 {
+    public static string Address => Get();
+
     public static string Advice => Get();
 
     public static string Allowed => Get();
+
+    public static string ApprovalNotFoundFormat => Get();
+
+    public static string ApprovedBy => Get();
+
+    public static string ApprovedGateway => Get();
 
     public static string Confidence => Get();
 
@@ -33,6 +41,20 @@ internal static class Text
 
     public static string EvidenceFormat => Get();
 
+    public static string Gateway => Get();
+
+    public static string GatewayAddressDescription => Get();
+
+    public static string GatewayApproved => Get();
+
+    public static string GatewayAwaitingApproval => Get();
+
+    public static string GatewayMacDescription => Get();
+
+    public static string GatewayNotFoundFormat => Get();
+
+    public static string GatewayUnexpected => Get();
+
     public static string Host => Get();
 
     public static string Incident => Get();
@@ -49,7 +71,11 @@ internal static class Text
 
     public static string IncidentsShowDescription => Get();
 
+    public static string Interface => Get();
+
     public static string InvalidLimitFormat => Get();
+
+    public static string InvalidMacFormat => Get();
 
     public static string InvalidValueFormat => Get();
 
@@ -63,11 +89,25 @@ internal static class Text
 
     public static string LastSeenLabel => Get();
 
+    public static string LastSeenTitle => Get();
+
     public static string LimitOptionDescription => Get();
+
+    public static string Mac => Get();
 
     public static string Mfa => Get();
 
     public static string MfaResetFormat => Get();
+
+    public static string NetworkApproveDescription => Get();
+
+    public static string NetworkDescription => Get();
+
+    public static string NetworkEmpty => Get();
+
+    public static string NetworkRevokeDescription => Get();
+
+    public static string NetworkShowDescription => Get();
 
     public static string NoIncidents => Get();
 
@@ -153,6 +193,8 @@ internal static class Text
 
     public static string SourceFailed => Get();
 
+    public static string SourceNotConfigured => Get();
+
     public static string SourceNotFound => Get();
 
     public static string SourcePermissionDenied => Get();
@@ -189,6 +231,12 @@ internal static class Text
 
     internal static ResourceManager Resources { get; } = new(typeof(Text));
 
+    public static string ApprovalNotFound(string address) =>
+        string.Format(CultureInfo.CurrentCulture, ApprovalNotFoundFormat, address);
+
+    public static string GatewayNotFound(string address) =>
+        string.Format(CultureInfo.CurrentCulture, GatewayNotFoundFormat, address);
+
     public static string Since(string time) => string.Format(CultureInfo.CurrentCulture, SinceFormat, time);
 
     public static string LastSeen(string time) => string.Format(CultureInfo.CurrentCulture, LastSeenFormat, time);
@@ -204,6 +252,9 @@ internal static class Text
 
     public static string InvalidValue(string key, string allowed) =>
         string.Format(CultureInfo.CurrentCulture, InvalidValueFormat, key, allowed);
+
+    public static string InvalidMac(string mac) =>
+        string.Format(CultureInfo.CurrentCulture, InvalidMacFormat, mac);
 
     public static string MfaReset(string name) =>
         string.Format(CultureInfo.CurrentCulture, MfaResetFormat, name);

@@ -87,6 +87,20 @@ function SettingsForm({ settings, onStart, onSaved, onConflict }: SettingsFormPr
         const range = /^(\d+)-(\d+)$/.exec(allowed);
         const change = (value: string) => setValues({ ...values, [key]: value });
 
+        if (key === 'web.trustedProxies') {
+          return (
+            <Field
+              key={key}
+              label={label}
+              hint={t('settings.trustedProxiesHelp', { example: allowed })}
+              autoComplete="off"
+              spellCheck={false}
+              value={values[key]}
+              onChange={(event) => change(event.target.value)}
+            />
+          );
+        }
+
         return range ? (
           <Field
             key={key}

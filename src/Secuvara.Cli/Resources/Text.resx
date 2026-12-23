@@ -12,11 +12,23 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="Address" xml:space="preserve">
+    <value>Address</value>
+  </data>
   <data name="Advice" xml:space="preserve">
     <value>What to do:</value>
   </data>
   <data name="Allowed" xml:space="preserve">
     <value>Allowed</value>
+  </data>
+  <data name="ApprovalNotFoundFormat" xml:space="preserve">
+    <value>This hardware address is not approved for {0}.</value>
+  </data>
+  <data name="ApprovedBy" xml:space="preserve">
+    <value>Approved by</value>
+  </data>
+  <data name="ApprovedGateway" xml:space="preserve">
+    <value>Approved gateway</value>
   </data>
   <data name="Confidence" xml:space="preserve">
     <value>confidence</value>
@@ -51,6 +63,27 @@
   <data name="EvidenceFormat" xml:space="preserve">
     <value>Evidence (first {0} of {1} events):</value>
   </data>
+  <data name="Gateway" xml:space="preserve">
+    <value>Gateway</value>
+  </data>
+  <data name="GatewayAddressDescription" xml:space="preserve">
+    <value>The IP address of the gateway.</value>
+  </data>
+  <data name="GatewayApproved" xml:space="preserve">
+    <value>Approved</value>
+  </data>
+  <data name="GatewayAwaitingApproval" xml:space="preserve">
+    <value>Awaiting approval</value>
+  </data>
+  <data name="GatewayMacDescription" xml:space="preserve">
+    <value>The hardware address (MAC), such as 00:1a:2b:3c:4d:5e.</value>
+  </data>
+  <data name="GatewayNotFoundFormat" xml:space="preserve">
+    <value>{0} is not a gateway of this machine.</value>
+  </data>
+  <data name="GatewayUnexpected" xml:space="preserve">
+    <value>Unexpected hardware</value>
+  </data>
   <data name="Host" xml:space="preserve">
     <value>Host</value>
   </data>
@@ -75,8 +108,14 @@
   <data name="IncidentsShowDescription" xml:space="preserve">
     <value>Explains one incident and shows its evidence.</value>
   </data>
+  <data name="Interface" xml:space="preserve">
+    <value>Interface</value>
+  </data>
   <data name="InvalidLimitFormat" xml:space="preserve">
     <value>The limit must be between 1 and {0}.</value>
+  </data>
+  <data name="InvalidMacFormat" xml:space="preserve">
+    <value>'{0}' is not the hardware address of a single device.</value>
   </data>
   <data name="InvalidValueFormat" xml:space="preserve">
     <value>'{0}' does not accept this value. Allowed: {1}</value>
@@ -96,14 +135,35 @@
   <data name="LastSeenLabel" xml:space="preserve">
     <value>Last seen</value>
   </data>
+  <data name="LastSeenTitle" xml:space="preserve">
+    <value>Last seen</value>
+  </data>
   <data name="LimitOptionDescription" xml:space="preserve">
     <value>How many incidents to show at most.</value>
+  </data>
+  <data name="Mac" xml:space="preserve">
+    <value>Hardware address (MAC)</value>
   </data>
   <data name="Mfa" xml:space="preserve">
     <value>Second factor</value>
   </data>
   <data name="MfaResetFormat" xml:space="preserve">
     <value>{0} must set up the second factor again. All sessions have ended.</value>
+  </data>
+  <data name="NetworkApproveDescription" xml:space="preserve">
+    <value>Approves a hardware address for a gateway. A gateway with a backup needs several.</value>
+  </data>
+  <data name="NetworkDescription" xml:space="preserve">
+    <value>Shows devices in the network and approves gateways.</value>
+  </data>
+  <data name="NetworkEmpty" xml:space="preserve">
+    <value>No device has been seen in the network yet.</value>
+  </data>
+  <data name="NetworkRevokeDescription" xml:space="preserve">
+    <value>Withdraws the approval of a hardware address.</value>
+  </data>
+  <data name="NetworkShowDescription" xml:space="preserve">
+    <value>Shows gateways, other devices and approvals.</value>
   </data>
   <data name="NoIncidents" xml:space="preserve">
     <value>No incidents.</value>
@@ -230,6 +290,9 @@
   </data>
   <data name="SourceFailed" xml:space="preserve">
     <value>Failed. The sensor's log has the details.</value>
+  </data>
+  <data name="SourceNotConfigured" xml:space="preserve">
+    <value>Nothing to read on this machine</value>
   </data>
   <data name="SourceNotFound" xml:space="preserve">
     <value>Not found</value>

@@ -8,4 +8,10 @@
     <ProjectReference Include="../Secuvara.Contracts/Secuvara.Contracts.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="Secuvara.IntegrationTests" />
+    <InternalsVisibleTo Include="Secuvara.UnitTests" />
+    <InternalsVisibleTo Include="secuvara-sensor" />
+  </ItemGroup>
+
 </Project>

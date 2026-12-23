@@ -93,6 +93,20 @@ test('an administrator sets up the panel, handles an attack and changes settings
     await expect(page.getByText('Asked the hoster.')).toBeVisible();
   });
 
+  await test.step('approve the gateway and its backup', async () => {
+    await page.getByRole('link', { name: 'Network' }).click();
+    await expect(page.getByText('Learned, awaiting approval')).toBeVisible();
+    await page.getByRole('button', { name: 'Approve this hardware: 192.168.1.1, 00:00:5e:00:01:01' }).click();
+    await expect(page.getByText('Approved', { exact: true })).toBeVisible();
+
+    await page.getByLabel('Hardware address (MAC)').fill('nonsense');
+    await page.getByRole('button', { name: 'Approve backup' }).click();
+    await expect(page.getByText('This is not the hardware address of a single device.')).toBeVisible();
+    await page.getByLabel('Hardware address (MAC)').fill('00-00-5E-00-01-02');
+    await page.getByRole('button', { name: 'Approve backup' }).click();
+    await expect(page.getByRole('button', { name: 'Withdraw: 192.168.1.1, 00:00:5e:00:01:02' })).toBeVisible();
+  });
+
   await test.step('change settings here and on the command line', async () => {
     await page.getByRole('link', { name: 'Settings' }).click();
     await page.getByLabel('Keep events without an incident').fill('9');
@@ -122,7 +136,7 @@ test('an administrator sets up the panel, handles an attack and changes settings
       await expect(page.locator('html')).toHaveAttribute('lang', language);
       await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
 
-      for (const path of ['/', '/incidents', '/incidents/1', '/coverage', '/rules', '/settings', '/users', '/audit', '/account']) {
+      for (const path of ['/', '/incidents', '/incidents/1', '/network', '/coverage', '/rules', '/settings', '/users', '/audit', '/account']) {
         await page.goto(path);
         await expect(page.locator('main h1')).toBeVisible();
         await expect(page.locator('main [role=alert]')).toHaveCount(0);
@@ -141,7 +155,7 @@ test('an administrator sets up the panel, handles an attack and changes settings
   await test.step('no page is wider than a phone', async () => {
     await page.setViewportSize({ width: 360, height: 740 });
 
-    for (const path of ['/', '/incidents', '/incidents/1', '/coverage', '/rules', '/settings', '/users', '/audit', '/account']) {
+    for (const path of ['/', '/incidents', '/incidents/1', '/network', '/coverage', '/rules', '/settings', '/users', '/audit', '/account']) {
       await page.goto(path);
       await expect(page.locator('main h1')).toBeVisible();
       await page.waitForLoadState('networkidle');

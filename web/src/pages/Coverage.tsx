@@ -2,6 +2,11 @@ import { type Coverage, useApi } from '../api';
 import { Load } from '../components/Feedback';
 import { useTexts } from '../i18n';
 
+// A machine without a web server has nothing to read for it, which is fine.
+function stateClass(state: Coverage['sources'][number]['state']) {
+  return state === 'working' ? 'good' : state === 'notConfigured' ? 'muted' : 'warning';
+}
+
 export function CoveragePage() {
   const { t, formatTime } = useTexts();
   const coverage = useApi<Coverage>('/coverage', 15);
@@ -28,7 +33,7 @@ export function CoveragePage() {
                   {sources.map((source) => (
                     <li key={source.name}>
                       <span className="value">{source.name}</span>
-                      <span className={source.state === 'working' ? 'good' : 'warning'}>
+                      <span className={stateClass(source.state)}>
                         {t(`source.${source.state}`)}
                       </span>
                     </li>

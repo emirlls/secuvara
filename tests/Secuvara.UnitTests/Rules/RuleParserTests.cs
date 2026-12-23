@@ -32,7 +32,7 @@ public sealed class RuleParserTests
         Assert.Equal(TimeSpan.FromHours(1), rule.Cooldown);
         Assert.Equal(["T1110"], rule.MitreTechniques);
         Assert.Equal(
-            new ThresholdCondition("auth.failure", 5, TimeSpan.FromSeconds(90), DistinctUsers: false),
+            new ThresholdCondition("auth.failure", 5, TimeSpan.FromSeconds(90), DistinctBy: null),
             rule.Condition);
     }
 
@@ -47,6 +47,7 @@ public sealed class RuleParserTests
     [InlineData("within: 90s", "within: soon")]
     [InlineData("within: 90s", "within: 30h")]
     [InlineData("severity: high", "severity: 99")]
+    [InlineData("severity: high", "severity: high\ndistinct: excerpt")]
     [InlineData("severity: high", "severity: high\nunknownField: 1")]
     [InlineData("severity: high", "")]
     [InlineData("outcome: attempted", "outcome: confirmed")]
