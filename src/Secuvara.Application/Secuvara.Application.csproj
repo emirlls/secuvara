@@ -4,4 +4,8 @@
     <ProjectReference Include="../Secuvara.Domain/Secuvara.Domain.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="Secuvara.UnitTests" />
+  </ItemGroup>
+
 </Project>

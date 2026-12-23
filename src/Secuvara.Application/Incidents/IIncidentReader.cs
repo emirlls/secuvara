@@ -1,6 +1,7 @@
 using Secuvara.Domain.Detection;
 using Secuvara.Domain.Events;
 using Secuvara.Domain.Incidents;
+using Secuvara.Domain.Notifications;
 
 namespace Secuvara.Application.Incidents;
 
@@ -13,6 +14,15 @@ public interface IIncidentReader
     Task<IncidentPage> SearchAsync(IncidentQuery query, CancellationToken cancellationToken);
 
     Task<IncidentDetails?> FindAsync(long id, CancellationToken cancellationToken);
+
+    /// <summary>Returns those of the incidents that still exist.</summary>
+    Task<IReadOnlyList<IncidentSummary>> GetAsync(IReadOnlyCollection<long> ids, CancellationToken cancellationToken);
+
+    /// <summary>Returns all incidents with activity in the period, most recently active first.</summary>
+    Task<IReadOnlyList<IncidentSummary>> ListActiveAsync(ReportPeriod period, CancellationToken cancellationToken);
+
+    /// <summary>Counts the incidents of the period by what they were aimed at, most first.</summary>
+    Task<IReadOnlyList<TargetCount>> CountByTargetAsync(ReportPeriod period, CancellationToken cancellationToken);
 
     Task<IReadOnlyDictionary<Severity, int>> CountOpenAsync(CancellationToken cancellationToken);
 
@@ -33,6 +43,11 @@ public sealed record IncidentPage(IReadOnlyList<IncidentSummary> Incidents, int 
 
 /// <param name="RuleIds">Most serious first.</param>
 public sealed record IncidentSummary(Incident Incident, IReadOnlyList<string> RuleIds);
+
+/// <param name="Source">The log where the attack left its traces.</param>
+/// <param name="Host">The machine that was attacked.</param>
+/// <param name="Incidents">The number of incidents.</param>
+public sealed record TargetCount(string Source, string Host, int Incidents);
 
 /// <param name="Alerts">Oldest first.</param>
 /// <param name="Evidence">The events the alerts refer to, oldest first.</param>

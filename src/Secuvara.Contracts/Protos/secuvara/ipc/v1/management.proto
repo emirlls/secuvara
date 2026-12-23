@@ -23,6 +23,13 @@ service Management {
   rpc ApproveGateway (GatewayApprovalRequest) returns (GatewayApprovalReply);
   rpc RevokeGateway (GatewayApprovalRequest) returns (GatewayApprovalReply);
 
+  rpc GetMail (GetMailRequest) returns (GetMailReply);
+  rpc SetMailPassword (SetMailPasswordRequest) returns (SetMailPasswordReply);
+  rpc SendTestMail (SendTestMailRequest) returns (SendTestMailReply);
+  rpc SaveRecipient (SaveRecipientRequest) returns (SaveRecipientReply);
+  rpc RemoveRecipient (RemoveRecipientRequest) returns (RemoveRecipientReply);
+  rpc GenerateReport (GenerateReportRequest) returns (GenerateReportReply);
+
   // Lets somebody create an administrator in the web panel.
   rpc CreateSetupCode (CreateSetupCodeRequest) returns (CreateSetupCodeReply);
   rpc ListUsers (ListUsersRequest) returns (ListUsersReply);
@@ -232,6 +239,152 @@ message GatewayApprovalRequest {
 
 message GatewayApprovalReply {
   ChangeResult result = 1;
+}
+
+message GetMailRequest {}
+
+message GetMailReply {
+  // Whether there is a server and a sender. Otherwise nothing is sent.
+  bool is_configured = 1;
+  // The password itself is never sent back.
+  bool has_password = 2;
+  bool is_encrypted = 3;
+  int32 waiting = 4;
+  int32 failed = 5;
+  // The newest first.
+  repeated Mail mails = 6;
+  repeated Recipient recipients = 7;
+}
+
+message Mail {
+  string address = 1;
+  string subject = 2;
+  MailState state = 3;
+  google.protobuf.Timestamp created_at = 4;
+  // Not set unless the last attempt failed.
+  MailFailure failure = 5;
+}
+
+enum MailState {
+  MAIL_STATE_UNSPECIFIED = 0;
+  MAIL_STATE_WAITING = 1;
+  MAIL_STATE_SENT = 2;
+  MAIL_STATE_FAILED = 3;
+}
+
+message MailFailure {
+  MailFailureCode code = 1;
+  // What the mail server said, if anything.
+  string detail = 2;
+}
+
+enum MailFailureCode {
+  MAIL_FAILURE_CODE_UNSPECIFIED = 0;
+  MAIL_FAILURE_CODE_PASSWORD_MISSING = 1;
+  MAIL_FAILURE_CODE_PASSWORD_NEEDS_ENCRYPTION = 2;
+  MAIL_FAILURE_CODE_UNREACHABLE = 3;
+  MAIL_FAILURE_CODE_CERTIFICATE_REFUSED = 4;
+  MAIL_FAILURE_CODE_ENCRYPTION_UNAVAILABLE = 5;
+  MAIL_FAILURE_CODE_SIGN_IN_REFUSED = 6;
+  MAIL_FAILURE_CODE_SENDER_REFUSED = 7;
+  MAIL_FAILURE_CODE_RECIPIENT_REFUSED = 8;
+  MAIL_FAILURE_CODE_MESSAGE_REFUSED = 9;
+}
+
+message Recipient {
+  string address = 1;
+  string name = 2;
+  string language = 3;
+  // The least serious incidents to report at once. Unspecified means none.
+  Severity immediate_from = 4;
+  DigestFrequency digest = 5;
+  DetailLevel detail = 6;
+}
+
+enum DigestFrequency {
+  DIGEST_FREQUENCY_UNSPECIFIED = 0;
+  DIGEST_FREQUENCY_NEVER = 1;
+  DIGEST_FREQUENCY_DAILY = 2;
+  DIGEST_FREQUENCY_WEEKLY = 3;
+}
+
+enum DetailLevel {
+  DETAIL_LEVEL_UNSPECIFIED = 0;
+  DETAIL_LEVEL_SUMMARY = 1;
+  DETAIL_LEVEL_TECHNICAL = 2;
+}
+
+message SetMailPasswordRequest {
+  string system_user = 1;
+  // Empty to remove the password.
+  string password = 2;
+}
+
+message SetMailPasswordReply {
+  // Invalid when there is no mail server yet, or the password cannot be used.
+  ChangeResult result = 1;
+}
+
+message SendTestMailRequest {
+  string address = 1;
+  string language = 2;
+}
+
+message SendTestMailReply {
+  TestMailResult result = 1;
+  // Only set when sending failed.
+  MailFailure failure = 2;
+}
+
+enum TestMailResult {
+  TEST_MAIL_RESULT_UNSPECIFIED = 0;
+  TEST_MAIL_RESULT_SENT = 1;
+  TEST_MAIL_RESULT_INVALID_ADDRESS = 2;
+  TEST_MAIL_RESULT_NOT_CONFIGURED = 3;
+  TEST_MAIL_RESULT_FAILED = 4;
+}
+
+message SaveRecipientRequest {
+  string system_user = 1;
+  // Replaces the recipient with the same address.
+  Recipient recipient = 2;
+}
+
+message SaveRecipientReply {
+  SaveRecipientResult result = 1;
+}
+
+enum SaveRecipientResult {
+  SAVE_RECIPIENT_RESULT_UNSPECIFIED = 0;
+  SAVE_RECIPIENT_RESULT_SAVED = 1;
+  SAVE_RECIPIENT_RESULT_INVALID_ADDRESS = 2;
+  SAVE_RECIPIENT_RESULT_INVALID = 3;
+  SAVE_RECIPIENT_RESULT_TOO_MANY = 4;
+}
+
+message RemoveRecipientRequest {
+  string system_user = 1;
+  string address = 2;
+}
+
+message RemoveRecipientReply {}
+
+message GenerateReportRequest {
+  string system_user = 1;
+  int32 days = 2;
+  string language = 3;
+  ReportFormat format = 4;
+  DetailLevel detail = 5;
+}
+
+enum ReportFormat {
+  REPORT_FORMAT_UNSPECIFIED = 0;
+  REPORT_FORMAT_HTML = 1;
+  REPORT_FORMAT_CSV = 2;
+}
+
+message GenerateReportReply {
+  string content = 1;
 }
 
 message CreateSetupCodeRequest {

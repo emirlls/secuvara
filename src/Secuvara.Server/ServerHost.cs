@@ -1,6 +1,8 @@
 using Secuvara.Application.Detection;
 using Secuvara.Application.Incidents;
+using Secuvara.Application.Mail;
 using Secuvara.Application.Network;
+using Secuvara.Application.Reports;
 using Secuvara.Application.Sensors;
 using Secuvara.Application.Settings;
 using Secuvara.Application.Users;
@@ -43,7 +45,14 @@ internal static class ServerHost
         builder.Services.AddHostedService<DatabaseMigration>();
         builder.Services.AddHostedService<VisibilityWorker>();
         builder.Services.AddHostedService<RetentionWorker>();
+        builder.Services.AddHostedService<MailWorker>();
         builder.Services.AddSingleton<Retention>();
+        builder.Services.AddSingleton<SecurityReports>();
+        builder.Services.AddSingleton<MailWriter>();
+        builder.Services.AddSingleton<Notifications>();
+        builder.Services.AddSingleton<MailAdministration>();
+        builder.Services.AddSingleton<MailDelivery>();
+        builder.Services.AddSingleton<RecipientAdministration>();
         builder.Services.AddSingleton<SettingsAdministration>();
         builder.Services.AddSingleton<IncidentHandling>();
         builder.Services.AddSingleton<SetupCodes>();

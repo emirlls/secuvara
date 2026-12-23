@@ -3,10 +3,12 @@ using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using Secuvara.Application.Audit;
+using Secuvara.Application.Mail;
 using Secuvara.Domain.Detection;
 using Secuvara.Domain.Events;
 using Secuvara.Domain.Incidents;
 using Secuvara.Domain.Network;
+using Secuvara.Domain.Notifications;
 using Secuvara.Infrastructure.Users;
 
 namespace Secuvara.Infrastructure.Storage;
@@ -32,6 +34,14 @@ internal sealed class SecuvaraDbContext(DbContextOptions<SecuvaraDbContext> opti
     public DbSet<NetworkDevice> NetworkDevices => Set<NetworkDevice>();
 
     public DbSet<GatewayApproval> GatewayApprovals => Set<GatewayApproval>();
+
+    public DbSet<Recipient> Recipients => Set<Recipient>();
+
+    public DbSet<PendingNotice> PendingNotices => Set<PendingNotice>();
+
+    public DbSet<OutgoingMail> Mails => Set<OutgoingMail>();
+
+    public DbSet<ProtectedSecret> Secrets => Set<ProtectedSecret>();
 
     public DbSet<SourcePosition> Positions => Set<SourcePosition>();
 
@@ -78,11 +88,35 @@ internal sealed class SecuvaraDbContext(DbContextOptions<SecuvaraDbContext> opti
 
         modelBuilder.Entity<NetworkDevice>().HasKey(d => new { d.Interface, d.Address });
         modelBuilder.Entity<GatewayApproval>().HasKey(a => new { a.Address, a.Mac });
+        modelBuilder.Entity<Recipient>().HasKey(r => r.Address);
+        modelBuilder.Entity<ProtectedSecret>().HasKey(s => s.Name);
+
+        modelBuilder.Entity<PendingNotice>(entity =>
+        {
+            entity.HasOne<Recipient>().WithMany().HasForeignKey(n => n.RecipientAddress).OnDelete(DeleteBehavior.Cascade);
+            entity.HasOne<Incident>().WithMany().HasForeignKey(n => n.IncidentId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<OutgoingMail>(entity =>
+        {
+            entity.Property(m => m.Id).ValueGeneratedNever();
+            entity.HasIndex(m => new { m.State, m.NextAttemptAtUtc });
+            entity.HasIndex(m => m.CreatedAtUtc);
+        });
+
         modelBuilder.Entity<SourcePosition>().HasKey(p => p.Source);
     }
 
     private sealed class UtcTicksConverter()
         : ValueConverter<DateTimeOffset, long>(time => time.UtcTicks, ticks => new DateTimeOffset(ticks, TimeSpan.Zero));
+}
+
+/// <summary>A value that is encrypted, and useless without the keys of this machine.</summary>
+internal sealed class ProtectedSecret
+{
+    public required string Name { get; init; }
+
+    public required string Value { get; set; }
 }
 
 internal sealed class SourcePosition

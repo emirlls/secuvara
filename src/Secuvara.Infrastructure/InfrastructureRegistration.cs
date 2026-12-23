@@ -4,8 +4,10 @@ using Microsoft.Extensions.DependencyInjection;
 using Secuvara.Application.Audit;
 using Secuvara.Application.Detection;
 using Secuvara.Application.Incidents;
+using Secuvara.Application.Mail;
 using Secuvara.Application.Network;
 using Secuvara.Application.Settings;
+using Secuvara.Infrastructure.Mail;
 using Secuvara.Infrastructure.Rules;
 using Secuvara.Infrastructure.Storage;
 using Secuvara.Infrastructure.Users;
@@ -34,6 +36,10 @@ public static class InfrastructureRegistration
         services.AddSingleton<ISettingsStore, SettingsStore>();
         services.AddSingleton<INetworkStore, NetworkStore>();
         services.AddSingleton<IAuditLog, AuditLog>();
+        services.AddSingleton<IRecipientStore, RecipientStore>();
+        services.AddSingleton<IMailQueue, MailQueue>();
+        services.AddSingleton<IMailPasswordStore, MailPasswordStore>();
+        services.AddSingleton<IMailTransport, SmtpTransport>();
         services.AddUserAccounts();
         services.AddSingleton(_ => BuiltInRules.LoadCatalog());
 

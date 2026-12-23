@@ -1,3 +1,4 @@
+using Secuvara.Application.Mail;
 using Secuvara.Application.Settings;
 using Secuvara.Domain.Detection;
 using Secuvara.Domain.Events;
@@ -10,7 +11,11 @@ namespace Secuvara.Application.Detection;
 /// of the source. Because that is one transaction, a crash can neither lose nor repeat an event.
 /// </summary>
 public sealed class EventIngestion(
-    IDetectionStore store, RuleCatalog rules, ISettingsStore settings, TimeProvider timeProvider) : IDisposable
+    IDetectionStore store,
+    RuleCatalog rules,
+    ISettingsStore settings,
+    IRecipientStore recipients,
+    TimeProvider timeProvider) : IDisposable
 {
     private readonly SemaphoreSlim _lock = new(initialCount: 1);
     private DetectionEngine? _engine;
@@ -38,7 +43,8 @@ public sealed class EventIngestion(
                 }
             }
 
-            await store.CommitAsync(changes.ToResult(source, position, newEvents), cancellationToken);
+            var notices = await CreateNoticesAsync(changes, cancellationToken);
+            await store.CommitAsync(changes.ToResult(source, position, newEvents, notices), cancellationToken);
         }
         catch
         {
@@ -105,7 +111,6 @@ public sealed class EventIngestion(
             var current = changes.FindIncident(alert.IncidentId)
                 ?? await store.GetIncidentAsync(alert.IncidentId, cancellationToken);
 
-            current.Include(alert);
             changes.Changed(alert, current);
             return;
         }
@@ -120,9 +125,27 @@ public sealed class EventIngestion(
         }
         else
         {
-            existing.Include(alert);
             changes.Added(alert, existing);
         }
+    }
+
+    private async Task<IReadOnlyCollection<PendingNotice>> CreateNoticesAsync(
+        Changes changes, CancellationToken cancellationToken)
+    {
+        var worse = changes.FindWorse();
+
+        if (worse.Count == 0)
+        {
+            return [];
+        }
+
+        return
+        [
+            .. from recipient in await recipients.ListAsync(cancellationToken)
+               from change in worse
+               where recipient.WantsNotice(change.Incident.Severity, change.Before)
+               select new PendingNotice { RecipientAddress = recipient.Address, IncidentId = change.Incident.Id },
+        ];
     }
 
     private sealed class Changes
@@ -130,9 +153,9 @@ public sealed class EventIngestion(
         private readonly HashSet<Alert> _newAlerts = [];
         private readonly HashSet<Alert> _changedAlerts = [];
         private readonly HashSet<Incident> _newIncidents = [];
-        private readonly HashSet<Incident> _changedIncidents = [];
+        private readonly Dictionary<Incident, Severity> _changedIncidents = [];
 
-        private IEnumerable<Incident> Incidents => _newIncidents.Concat(_changedIncidents);
+        private IEnumerable<Incident> Incidents => _newIncidents.Concat(_changedIncidents.Keys);
 
         public Incident? FindIncident(long id) => Incidents.FirstOrDefault(incident => incident.Id == id);
 
@@ -148,7 +171,7 @@ public sealed class EventIngestion(
         public void Added(Alert alert, Incident incident)
         {
             _newAlerts.Add(alert);
-            MarkChanged(incident);
+            Include(alert, incident);
         }
 
         public void Changed(Alert alert, Incident incident)
@@ -158,18 +181,35 @@ public sealed class EventIngestion(
                 _changedAlerts.Add(alert);
             }
 
-            MarkChanged(incident);
+            Include(alert, incident);
         }
 
-        public IngestionResult ToResult(string source, string? position, IReadOnlyCollection<SecurityEvent> events) =>
-            new(source, position, events, _newAlerts, _changedAlerts, _newIncidents, _changedIncidents);
+        /// <summary>
+        /// Returns the incidents that were opened, opened again or became more serious, with their
+        /// severity before that. It is null for those that nobody had to care about until now.
+        /// </summary>
+        public IReadOnlyList<(Incident Incident, Severity? Before)> FindWorse() =>
+        [
+            .. _newIncidents.Select(incident => (incident, (Severity?)null)),
+            .. _changedIncidents.Where(change => change.Key.IsReopened || change.Key.Severity > change.Value)
+                .Select(change => (change.Key, change.Key.IsReopened ? null : (Severity?)change.Value)),
+        ];
 
-        private void MarkChanged(Incident incident)
+        public IngestionResult ToResult(
+            string source,
+            string? position,
+            IReadOnlyCollection<SecurityEvent> events,
+            IReadOnlyCollection<PendingNotice> notices) =>
+            new(source, position, events, _newAlerts, _changedAlerts, _newIncidents, _changedIncidents.Keys, notices);
+
+        private void Include(Alert alert, Incident incident)
         {
             if (!_newIncidents.Contains(incident))
             {
-                _changedIncidents.Add(incident);
+                _changedIncidents.TryAdd(incident, incident.Severity);
             }
+
+            incident.Include(alert);
         }
     }
 }

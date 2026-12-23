@@ -48,7 +48,7 @@ public sealed class SettingsAdministration(
                 if (definition.Get(before) != definition.Get(changed))
                 {
                     audit.Add(Entry(
-                        actor, AuditActions.SettingChanged, key, definition.Get(before), definition.Get(changed)));
+                        actor, AuditActions.SettingChanged, key, definition.Describe(before), definition.Describe(changed)));
                 }
 
                 after = changed;

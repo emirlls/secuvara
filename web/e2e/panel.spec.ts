@@ -120,6 +120,44 @@ test('an administrator sets up the panel, handles an attack and changes settings
     await expect(page.getByLabel('Keep events without an incident')).toHaveValue('5');
   });
 
+  await test.step('set up mail and its recipients', async () => {
+    await page.getByRole('link', { name: 'Mail' }).click();
+    await expect(page.getByText('Nobody is notified yet.')).toBeVisible();
+    await page.getByLabel('Name or address of the server').fill('127.0.0.1');
+    await page.getByLabel('Port', { exact: true }).fill('1');
+    await page.getByLabel('Mail address of the sender').fill('alerts@example.com');
+    await page.getByRole('button', { name: 'Save changes' }).click();
+    await expect(page.getByText('Mail is set up, but there is no recipient yet.')).toBeVisible();
+
+    await page.getByLabel('Mail address', { exact: true }).fill('ops@example.com');
+    await page.getByRole('button', { name: 'Save recipient' }).click();
+    await expect(page.getByRole('cell', { name: 'ops@example.com', exact: true })).toBeVisible();
+    await page.getByRole('button', { name: 'Edit: ops@example.com' }).click();
+    await page.getByLabel('Report', { exact: true }).selectOption('weekly');
+    await page.getByRole('button', { name: 'Save recipient' }).click();
+    await expect(page.getByRole('cell', { name: 'Weekly, on Mondays' })).toBeVisible();
+    await page.getByRole('button', { name: 'Cancel' }).click();
+
+    await page.getByLabel('New password of the mail server').fill('do not show this');
+    await page.getByRole('button', { name: 'Save password' }).click();
+    await expect(page.getByText('A password for this server is stored.')).toBeVisible();
+
+    await page.getByLabel('Send a test mail to').fill('ops@example.com');
+    await page.getByRole('button', { name: 'Send test mail' }).click();
+    await expect(page.getByText('The mail server does not answer.')).toBeVisible();
+  });
+
+  await test.step('read and download a report', async () => {
+    await page.getByRole('link', { name: 'Reports' }).click();
+    await expect(page.getByRole('heading', { name: 'Security report' })).toBeVisible();
+    await page.getByLabel('Language of the report').selectOption('tr');
+    await expect(page.getByRole('heading', { name: 'Güvenlik raporu' })).toBeVisible();
+
+    const download = page.waitForEvent('download');
+    await page.getByRole('link', { name: 'Download all incidents (CSV)' }).click();
+    expect((await download).suggestedFilename()).toMatch(/^secuvara-[\d-]+\.csv$/);
+  });
+
   for (const [language, theme, heading] of [
     ['en', 'light', 'One incident needs your attention.'],
     ['en', 'dark', 'One incident needs your attention.'],
@@ -136,7 +174,7 @@ test('an administrator sets up the panel, handles an attack and changes settings
       await expect(page.locator('html')).toHaveAttribute('lang', language);
       await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
 
-      for (const path of ['/', '/incidents', '/incidents/1', '/network', '/coverage', '/rules', '/settings', '/users', '/audit', '/account']) {
+      for (const path of ['/', '/incidents', '/incidents/1', '/network', '/reports', '/coverage', '/rules', '/mail', '/settings', '/users', '/audit', '/account']) {
         await page.goto(path);
         await expect(page.locator('main h1')).toBeVisible();
         await expect(page.locator('main [role=alert]')).toHaveCount(0);
@@ -155,7 +193,7 @@ test('an administrator sets up the panel, handles an attack and changes settings
   await test.step('no page is wider than a phone', async () => {
     await page.setViewportSize({ width: 360, height: 740 });
 
-    for (const path of ['/', '/incidents', '/incidents/1', '/network', '/coverage', '/rules', '/settings', '/users', '/audit', '/account']) {
+    for (const path of ['/', '/incidents', '/incidents/1', '/network', '/reports', '/coverage', '/rules', '/mail', '/settings', '/users', '/audit', '/account']) {
       await page.goto(path);
       await expect(page.locator('main h1')).toBeVisible();
       await page.waitForLoadState('networkidle');

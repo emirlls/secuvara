@@ -12,6 +12,7 @@ export type Permission =
   | 'viewEvidence'
   | 'handleIncidents'
   | 'approveGateways'
+  | 'exportReports'
   | 'manageSettings'
   | 'manageUsers'
   | 'viewAudit';
@@ -100,6 +101,8 @@ export interface Overview {
   failedLogins: { hour: string; count: number }[];
   latest: IncidentRow[];
   coverage: Coverage;
+  /** Mails that could not be sent so far. */
+  delayedMails: number;
 }
 
 export interface NetworkDevice {
@@ -140,6 +143,62 @@ export interface Settings {
   settings: { key: string; value: string; allowed: string }[];
   startup: { address: string; port: number; usesHttps: boolean };
 }
+
+export type DetailLevel = 'summary' | 'technical';
+
+export interface Recipient {
+  address: string;
+  name: string;
+  language: 'en' | 'tr';
+  /** Null for somebody who only wants reports. */
+  immediateFrom: Severity | null;
+  digest: 'never' | 'daily' | 'weekly';
+  detail: DetailLevel;
+}
+
+export type MailFailure =
+  | 'passwordMissing'
+  | 'passwordNeedsEncryption'
+  | 'unreachable'
+  | 'certificateRefused'
+  | 'encryptionUnavailable'
+  | 'signInRefused'
+  | 'senderRefused'
+  | 'recipientRefused'
+  | 'messageRefused';
+
+export interface MailRow {
+  id: string;
+  recipientAddress: string;
+  subject: string;
+  state: 'waiting' | 'sent' | 'failed';
+  attempts: number;
+  createdAtUtc: string;
+  failure: MailFailure | null;
+  failureDetail: string | null;
+}
+
+export interface Mail {
+  isConfigured: boolean;
+  hasPassword: boolean;
+  isEncrypted: boolean;
+  recipients: Recipient[];
+  mails: MailRow[];
+}
+
+/** What a report says. The server makes files and mails from the same content. */
+export interface ReportDocument {
+  title: string;
+  language: string;
+  blocks: ReportBlock[];
+}
+
+export type ReportBlock =
+  | { type: 'heading'; text: string }
+  | { type: 'paragraph'; text: string; isWarning: boolean }
+  | { type: 'bullets'; items: string[] }
+  | { type: 'table'; headers: string[]; rows: string[][] }
+  | { type: 'link'; text: string; address: string };
 
 export interface User {
   id: string;
