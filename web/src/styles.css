@@ -421,6 +421,21 @@ section {
   padding-inline-start: 1.4rem;
 }
 
+.report {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  max-width: 60rem;
+}
+
+.report h4 {
+  margin-top: 1rem;
+}
+
+.report ul {
+  padding-inline-start: 1.4rem;
+}
+
 .activities {
   display: flex;
   flex-direction: column;

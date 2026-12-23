@@ -1,6 +1,7 @@
 using Secuvara.Application.Access;
 using Secuvara.Application.Detection;
 using Secuvara.Application.Incidents;
+using Secuvara.Application.Mail;
 using Secuvara.Application.Sensors;
 using Secuvara.Domain.Detection;
 using Secuvara.Domain.Incidents;
@@ -24,6 +25,7 @@ internal static class OverviewEndpoints
         IIncidentReader incidents,
         RuleCatalog rules,
         SensorMonitor monitor,
+        IMailQueue mail,
         TimeProvider timeProvider,
         CancellationToken cancellationToken,
         string language = "en")
@@ -43,7 +45,8 @@ internal static class OverviewEndpoints
             [.. Enumerable.Range(0, Hours).Select(i => firstHour.AddHours(i))
                 .Select(hour => new HourCount(hour, failedLogins.GetValueOrDefault(hour)))],
             [.. latest.Incidents.Select(summary => IncidentEndpoints.ToRow(summary, rules, language))],
-            ToCoverage(monitor.GetStatus())));
+            ToCoverage(monitor.GetStatus()),
+            (await mail.CountAsync(cancellationToken)).Delayed));
     }
 
     // What a lost sensor said about its sources no longer means anything.
@@ -55,11 +58,13 @@ internal static class OverviewEndpoints
             ? [.. status.Sources.Select(source => new SourceView(source.Name, source.State))]
             : []);
 
+    /// <param name="DelayedMails">How many mails could not be sent so far.</param>
     private sealed record OverviewResponse(
         IReadOnlyList<SeverityCount> Open,
         IReadOnlyList<HourCount> FailedLogins,
         IReadOnlyList<IncidentEndpoints.IncidentRow> Latest,
-        CoverageResponse Coverage);
+        CoverageResponse Coverage,
+        int DelayedMails);
 
     private sealed record SeverityCount(Severity Severity, int Count);
 

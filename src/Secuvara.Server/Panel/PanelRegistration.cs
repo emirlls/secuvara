@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.HostFiltering;
 using Microsoft.AspNetCore.Server.Kestrel.Core;
 using Microsoft.Extensions.FileProviders;
+using Secuvara.Application.Reports;
 using Secuvara.Server.Ipc;
 using Secuvara.Server.Panel.Endpoints;
 using Secuvara.Server.Storage;
@@ -33,6 +34,7 @@ internal static class PanelRegistration
         });
 
         builder.Services.AddSingleton(options);
+        builder.Services.AddSingleton(new PanelLink(options.HostNames.Count > 0 ? new Uri(options.PublicAddress) : null));
         builder.Services.AddPanelAuthentication();
         builder.Services.ConfigureHttpJsonOptions(json =>
         {
@@ -102,6 +104,8 @@ internal static class PanelRegistration
         api.MapIncidents();
         api.MapOverview();
         api.MapNetwork();
+        api.MapReports();
+        api.MapMail();
         api.MapSettings();
         api.MapUsers();
         api.MapAudit();

@@ -10,6 +10,9 @@ public static class IpcChannel
 {
     private static readonly TimeSpan s_connectTimeout = TimeSpan.FromSeconds(2);
 
+    // Enough for a report about a very bad year.
+    private const int MaxReceivedBytes = 64 * 1024 * 1024;
+
     // gRPC needs an address, but the connect callback decides where the bytes go.
     private const string PlaceholderAddress = "http://localhost";
 
@@ -25,7 +28,12 @@ public static class IpcChannel
 
         return GrpcChannel.ForAddress(
             PlaceholderAddress,
-            new GrpcChannelOptions { HttpHandler = handler, DisposeHttpClient = true });
+            new GrpcChannelOptions
+            {
+                HttpHandler = handler,
+                DisposeHttpClient = true,
+                MaxReceiveMessageSize = MaxReceivedBytes,
+            });
     }
 
     private static async Task<Stream> ConnectToPipeAsync(IpcEndpoint endpoint, CancellationToken cancellationToken)

@@ -12,7 +12,8 @@ internal static class CommandLine
         IpcEndpoint endpoint,
         TextWriter output,
         TextWriter error,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        Func<string, string>? readSecret = null)
     {
         var root = new RootCommand(Text.RootDescription)
         {
@@ -22,6 +23,9 @@ internal static class CommandLine
             RulesCommand.Create(endpoint),
             ConfigCommand.Create(endpoint),
             UserCommand.Create(endpoint),
+            SmtpCommand.Create(endpoint, readSecret ?? SecretInput.Read),
+            RecipientCommand.Create(endpoint),
+            ReportCommand.Create(endpoint),
         };
         var result = root.Parse(args);
 

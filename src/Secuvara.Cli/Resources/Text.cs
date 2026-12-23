@@ -19,6 +19,8 @@ internal static class Text
 
     public static string ApprovedGateway => Get();
 
+    public static string CannotWriteFileFormat => Get();
+
     public static string Confidence => Get();
 
     public static string ConfidenceHigh => Get();
@@ -35,11 +37,39 @@ internal static class Text
 
     public static string ConfigShowDescription => Get();
 
+    public static string Daily => Get();
+
+    public static string Detail => Get();
+
+    public static string DetailSummary => Get();
+
+    public static string DetailTechnical => Get();
+
+    public static string Digest => Get();
+
     public static string Disabled => Get();
 
     public static string Enabled => Get();
 
     public static string EvidenceFormat => Get();
+
+    public static string FailureCertificateRefused => Get();
+
+    public static string FailureEncryptionUnavailable => Get();
+
+    public static string FailureMessageRefused => Get();
+
+    public static string FailurePasswordMissing => Get();
+
+    public static string FailurePasswordNeedsEncryption => Get();
+
+    public static string FailureRecipientRefused => Get();
+
+    public static string FailureSenderRefused => Get();
+
+    public static string FailureSignInRefused => Get();
+
+    public static string FailureUnreachable => Get();
 
     public static string Gateway => Get();
 
@@ -57,6 +87,8 @@ internal static class Text
 
     public static string Host => Get();
 
+    public static string Immediate => Get();
+
     public static string Incident => Get();
 
     public static string IncidentId => Get();
@@ -73,15 +105,25 @@ internal static class Text
 
     public static string Interface => Get();
 
+    public static string InvalidAddressFormat => Get();
+
     public static string InvalidLimitFormat => Get();
 
     public static string InvalidMacFormat => Get();
+
+    public static string InvalidPeriodFormat => Get();
+
+    public static string InvalidRecipient => Get();
 
     public static string InvalidValueFormat => Get();
 
     public static string JsonOptionDescription => Get();
 
     public static string Key => Get();
+
+    public static string LanguageOptionDescription => Get();
+
+    public static string LanguageTitle => Get();
 
     public static string LastAdministrator => Get();
 
@@ -94,6 +136,32 @@ internal static class Text
     public static string LimitOptionDescription => Get();
 
     public static string Mac => Get();
+
+    public static string MailConfigured => Get();
+
+    public static string MailCreated => Get();
+
+    public static string MailEncryption => Get();
+
+    public static string MailFailed => Get();
+
+    public static string MailNotConfigured => Get();
+
+    public static string MailNotConfiguredHint => Get();
+
+    public static string MailPassword => Get();
+
+    public static string MailPasswordNone => Get();
+
+    public static string MailPasswordStored => Get();
+
+    public static string MailSent => Get();
+
+    public static string MailServer => Get();
+
+    public static string MailSubject => Get();
+
+    public static string MailWaiting => Get();
 
     public static string Mfa => Get();
 
@@ -109,7 +177,11 @@ internal static class Text
 
     public static string NetworkShowDescription => Get();
 
+    public static string Never => Get();
+
     public static string NoIncidents => Get();
+
+    public static string NoRecipients => Get();
 
     public static string NoUsers => Get();
 
@@ -121,9 +193,53 @@ internal static class Text
 
     public static string OutcomeLikelySucceeded => Get();
 
+    public static string PasswordEmpty => Get();
+
+    public static string PasswordPrompt => Get();
+
+    public static string PasswordRefused => Get();
+
     public static string Period => Get();
 
     public static string PermissionDenied => Get();
+
+    public static string Recipient => Get();
+
+    public static string RecipientAddressDescription => Get();
+
+    public static string RecipientDescription => Get();
+
+    public static string RecipientDetailDescription => Get();
+
+    public static string RecipientDigestDescription => Get();
+
+    public static string RecipientImmediateDescription => Get();
+
+    public static string RecipientListDescription => Get();
+
+    public static string RecipientName => Get();
+
+    public static string RecipientNameDescription => Get();
+
+    public static string RecipientNotFoundFormat => Get();
+
+    public static string RecipientRemoveDescription => Get();
+
+    public static string RecipientRemoved => Get();
+
+    public static string RecipientSetDescription => Get();
+
+    public static string ReportDescription => Get();
+
+    public static string ReportFormatDescription => Get();
+
+    public static string ReportGenerateDescription => Get();
+
+    public static string ReportOutputDescription => Get();
+
+    public static string ReportPeriodDescription => Get();
+
+    public static string ReportSavedFormat => Get();
 
     public static string Role => Get();
 
@@ -189,6 +305,18 @@ internal static class Text
 
     public static string SinceFormat => Get();
 
+    public static string SmtpDeletePasswordDescription => Get();
+
+    public static string SmtpDescription => Get();
+
+    public static string SmtpSetPasswordDescription => Get();
+
+    public static string SmtpStatusDescription => Get();
+
+    public static string SmtpTestDescription => Get();
+
+    public static string SmtpTestToDescription => Get();
+
     public static string Source => Get();
 
     public static string SourceFailed => Get();
@@ -206,6 +334,10 @@ internal static class Text
     public static string State => Get();
 
     public static string StatusDescription => Get();
+
+    public static string TestSentFormat => Get();
+
+    public static string TooManyRecipients => Get();
 
     public static string Unknown => Get();
 
@@ -228,6 +360,8 @@ internal static class Text
     public static string UserResetMfaDescription => Get();
 
     public static string Value => Get();
+
+    public static string Weekly => Get();
 
     internal static ResourceManager Resources { get; } = new(typeof(Text));
 
@@ -270,6 +404,24 @@ internal static class Text
 
     public static string UserNotFound(string name) =>
         string.Format(CultureInfo.CurrentCulture, UserNotFoundFormat, name);
+
+    public static string CannotWriteFile(string path) =>
+        string.Format(CultureInfo.CurrentCulture, CannotWriteFileFormat, path);
+
+    public static string InvalidAddress(string address) =>
+        string.Format(CultureInfo.CurrentCulture, InvalidAddressFormat, address);
+
+    public static string InvalidPeriod(int maximum) =>
+        string.Format(CultureInfo.CurrentCulture, InvalidPeriodFormat, maximum);
+
+    public static string RecipientNotFound(string address) =>
+        string.Format(CultureInfo.CurrentCulture, RecipientNotFoundFormat, address);
+
+    public static string ReportSaved(string path) =>
+        string.Format(CultureInfo.CurrentCulture, ReportSavedFormat, path);
+
+    public static string TestSent(string address) =>
+        string.Format(CultureInfo.CurrentCulture, TestSentFormat, address);
 
     private static string Get([CallerMemberName] string name = "") =>
         Resources.GetString(name, CultureInfo.CurrentUICulture)

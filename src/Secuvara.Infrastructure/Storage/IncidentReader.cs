@@ -3,6 +3,7 @@ using Secuvara.Application.Incidents;
 using Secuvara.Domain.Detection;
 using Secuvara.Domain.Events;
 using Secuvara.Domain.Incidents;
+using Secuvara.Domain.Notifications;
 
 namespace Secuvara.Infrastructure.Storage;
 
@@ -61,6 +62,49 @@ internal sealed class IncidentReader(IDbContextFactory<SecuvaraDbContext> contex
         return new IncidentDetails(incident, alerts, evidence, activities);
     }
 
+    public async Task<IReadOnlyList<IncidentSummary>> GetAsync(
+        IReadOnlyCollection<long> ids, CancellationToken cancellationToken)
+    {
+        await using var context = await contextFactory.CreateDbContextAsync(cancellationToken);
+        return await SummarizeAsync(
+            context, context.Incidents.Where(i => ids.Contains(i.Id)), skip: 0, int.MaxValue, cancellationToken);
+    }
+
+    public async Task<IReadOnlyList<IncidentSummary>> ListActiveAsync(
+        ReportPeriod period, CancellationToken cancellationToken)
+    {
+        await using var context = await contextFactory.CreateDbContextAsync(cancellationToken);
+        return await SummarizeAsync(context, ActiveIn(context, period), skip: 0, int.MaxValue, cancellationToken);
+    }
+
+    public async Task<IReadOnlyList<TargetCount>> CountByTargetAsync(
+        ReportPeriod period, CancellationToken cancellationToken)
+    {
+        await using var context = await contextFactory.CreateDbContextAsync(cancellationToken);
+
+        // Only SQL can look into the list of evidence. The network and Secuvara itself are watched
+        // too, but they are not services.
+        var hits = await context.Database.SqlQuery<Hit>(
+            $"""
+            SELECT DISTINCT i."Id" AS "IncidentId", e."Source", e."Host"
+            FROM "Incidents" AS i
+            JOIN "Alerts" AS a ON a."IncidentId" = i."Id"
+            JOIN json_each(a."EvidenceIds") AS evidence
+            JOIN "Events" AS e ON e."Id" = evidence.value
+            WHERE i."LastSeenAtUtc" >= {period.From.UtcTicks} AND i."FirstSeenAtUtc" < {period.To.UtcTicks}
+                AND e."Source" NOT LIKE 'net/%' AND e."Source" <> 'secuvara'
+            """).ToListAsync(cancellationToken);
+
+        return
+        [
+            .. hits.CountBy(hit => (hit.Source, hit.Host))
+                .OrderByDescending(count => count.Value)
+                .ThenBy(count => count.Key.Source, StringComparer.Ordinal)
+                .ThenBy(count => count.Key.Host, StringComparer.Ordinal)
+                .Select(count => new TargetCount(count.Key.Source, count.Key.Host, count.Value)),
+        ];
+    }
+
     public async Task<IReadOnlyDictionary<Severity, int>> CountOpenAsync(CancellationToken cancellationToken)
     {
         await using var context = await contextFactory.CreateDbContextAsync(cancellationToken);
@@ -89,6 +133,9 @@ internal sealed class IncidentReader(IDbContextFactory<SecuvaraDbContext> contex
         return hours.ToDictionary(h => new DateTimeOffset(h.Hour * TimeSpan.TicksPerHour, TimeSpan.Zero), h => h.Count);
     }
 
+    private static IQueryable<Incident> ActiveIn(SecuvaraDbContext context, ReportPeriod period) =>
+        context.Incidents.Where(i => i.LastSeenAtUtc >= period.From && i.FirstSeenAtUtc < period.To);
+
     private static async Task<IReadOnlyList<IncidentSummary>> SummarizeAsync(
         SecuvaraDbContext context,
         IQueryable<Incident> matching,
@@ -112,6 +159,8 @@ internal sealed class IncidentReader(IDbContextFactory<SecuvaraDbContext> contex
 
         return [.. incidents.Select(i => new IncidentSummary(i, [.. ruleIds[i.Id].Distinct()]))];
     }
+
+    private sealed record Hit(long IncidentId, string Source, string Host);
 
     private sealed record HourCount(long Hour, int Count);
 }

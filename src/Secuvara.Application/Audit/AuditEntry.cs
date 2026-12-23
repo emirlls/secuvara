@@ -39,4 +39,9 @@ public static class AuditActions
     public const string RuleEnabledChanged = "rule.enabledChanged";
     public const string GatewayApproved = "gateway.approved";
     public const string GatewayRevoked = "gateway.revoked";
+    public const string RecipientSaved = "recipient.saved";
+    public const string RecipientRemoved = "recipient.removed";
+    public const string MailPasswordChanged = "mailPassword.changed";
+    public const string MailPasswordRemoved = "mailPassword.removed";
+    public const string ReportExported = "report.exported";
 }

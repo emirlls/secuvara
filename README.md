@@ -2,14 +2,14 @@
 
 Secuvara is a free, self-hosted security detector for small companies. It watches a Windows or Linux server for signs of an attack and explains what it found, with the evidence.
 
-> **Status: early development.** Secuvara detects password attacks, suspicious web requests and changes of the network gateway on the machine it runs on. There is no mail or installer yet, and it has not been tested against real attacks, so do not rely on it to protect anything.
+> **Status: early development.** Secuvara detects password attacks, suspicious web requests and changes of the network gateway on the machine it runs on. It can notify people by mail. There is no installer yet, and it has not been tested against real attacks, so do not rely on it to protect anything.
 
 ## How it works
 
 | Program | Job |
 |---|---|
 | `secuvara-sensor` | Reads the operating system's logs and network state. Runs with high privileges and opens no network port. |
-| `secuvara-server` | Detects attacks and stores incidents. Serves the web panel. Will send mail. |
+| `secuvara-server` | Detects attacks and stores incidents. Serves the web panel and sends mail. |
 | `secuvara` | The command line interface. |
 
 They talk over gRPC on a named pipe (Windows) or a Unix domain socket (Linux). Only the service account and administrators or root can connect.
@@ -82,9 +82,40 @@ secuvara network approve 192.168.1.1 00:1a:2b:3c:4d:5e
 - On Linux, only SSH logins are covered, and only on systems that use the systemd journal.
 - Failed SSH public keys are ignored, because ordinary clients try several keys.
 
+## Mail and reports
+
+Secuvara sends mail through the mail server of your company. Set it up in the panel or on the command line. The password is asked for or read from a pipe, never passed as an argument:
+
+```bash
+secuvara config set smtp.host mail.example.com
+secuvara config set smtp.user alerts@example.com
+secuvara config set smtp.senderAddress alerts@example.com
+secuvara smtp set-password
+secuvara smtp test --to you@example.com
+```
+
+Every recipient has their own language and decides what is worth an immediate mail and how often to get a report:
+
+```bash
+secuvara recipient set admin@example.com --lang tr --immediate high --digest weekly
+secuvara recipient set boss@example.com --lang en --immediate never --digest weekly --detail summary
+```
+
+- An incident is mailed once, and again only if it becomes critical or continues after it was resolved. Above ten notices an hour (`mail.hourlyLimit`), the rest is combined into one mail.
+- While the mail server is down, detection goes on and mails wait. Secuvara keeps trying for about two days; `secuvara smtp status` and the panel show the reason.
+- Connections are encrypted with STARTTLS (port 587) or, with `smtp.security` set to `tls`, from the start (port 465). An invalid certificate is always refused. For a certificate authority of your own, set `smtp.certificateAuthority` to its PEM file. Revoked certificates are not recognized, because that needs access to the internet.
+- The password is stored encrypted, is only sent to the server it was entered for, and never without encryption. Its key is in the folder `keys` of the data directory, so protect backups that contain both.
+- Mails and reports contain no log excerpts, requests or account names. They contain a link to the panel if `hostNames` is configured.
+
+Create a report at any time, to read (`html`) or with every incident for a spreadsheet (`csv`):
+
+```bash
+secuvara report generate --period 7d --lang tr --output report.html
+```
+
 ## Web panel
 
-The panel shows incidents with their evidence, the network, what Secuvara can and cannot see, rules, settings, users and an audit log. It is available in English and Turkish, with a light and a dark theme.
+The panel shows incidents with their evidence, the network, reports, what Secuvara can and cannot see, rules, mail, settings, users and an audit log. It is available in English and Turkish, with a light and a dark theme.
 
 There is no default password. Create the first administrator with a code that only an administrator or root of the machine can request, then open the address it prints:
 
@@ -95,8 +126,8 @@ secuvara user setup-code
 | Role | May |
 |---|---|
 | Viewer | See incidents, without log excerpts |
-| Analyst | Also see evidence, change the status of incidents, write notes and approve gateways |
-| Administrator | Also manage settings, rules and users, and read the audit log. Requires an authenticator app. |
+| Analyst | Also see evidence, change the status of incidents, write notes, approve gateways and download reports |
+| Administrator | Also manage settings, rules, mail and users, and read the audit log. Requires an authenticator app. |
 
 The panel listens on `http://127.0.0.1:8470`. To change that, create `/etc/secuvara/secuvara.json` or `%ProgramData%\Secuvara\config\secuvara.json` and restart the server:
 
@@ -166,7 +197,8 @@ dotnet ef migrations add <Name> --project src/Secuvara.Infrastructure -o Storage
 | 3 | Permission denied |
 | 4 | The server cannot be reached |
 | 5 | A value is not valid |
-| 6 | There is no such incident, rule, setting, gateway or user |
+| 6 | There is no such incident, rule, setting, gateway, user or recipient |
+| 7 | The mail server did not accept a test mail |
 
 ## License
 

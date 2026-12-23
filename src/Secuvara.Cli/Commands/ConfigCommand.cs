@@ -85,7 +85,7 @@ internal static class ConfigCommand
 
     private static string Describe(ListSettingsReply reply) => Layout.Table([
         [Text.Key, Text.Value, Text.Allowed],
-        .. reply.Settings.Select(setting => new[] { setting.Key, setting.Value, setting.Allowed }),
+        .. reply.Settings.Select(setting => new[] { setting.Key, Layout.Shorten(setting.Value), setting.Allowed }),
     ]);
 
     private static string ToJson(ListSettingsReply reply) => Json.Write(new

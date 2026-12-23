@@ -12,6 +12,7 @@ public sealed class Retention(IRetentionStore store, ISettingsStore settings, Ti
 
         await store.DeleteUnusedEventsAsync(now.AddDays(-values.EventRetentionDays), cancellationToken);
         await store.DeleteIncidentsAsync(now.AddDays(-values.IncidentRetentionDays), cancellationToken);
+        await store.DeleteMailsAsync(now.AddDays(-values.MailRetentionDays), cancellationToken);
         await store.DeleteAuditEntriesAsync(now.AddDays(-values.AuditRetentionDays), cancellationToken);
     }
 }

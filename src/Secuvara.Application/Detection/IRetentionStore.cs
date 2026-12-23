@@ -8,5 +8,8 @@ public interface IRetentionStore
     /// <summary>Deletes incidents that have been quiet since, with their alerts, evidence and notes.</summary>
     Task<int> DeleteIncidentsAsync(DateTimeOffset before, CancellationToken cancellationToken);
 
+    /// <summary>Deletes mails that were sent or given up.</summary>
+    Task<int> DeleteMailsAsync(DateTimeOffset before, CancellationToken cancellationToken);
+
     Task<int> DeleteAuditEntriesAsync(DateTimeOffset before, CancellationToken cancellationToken);
 }

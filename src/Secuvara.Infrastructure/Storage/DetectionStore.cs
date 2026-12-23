@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Secuvara.Application.Detection;
+using Secuvara.Application.Mail;
 using Secuvara.Domain.Incidents;
 
 namespace Secuvara.Infrastructure.Storage;
@@ -80,6 +81,7 @@ internal sealed class DetectionStore(IDbContextFactory<SecuvaraDbContext> contex
 
         context.Alerts.AddRange(result.NewAlerts);
         context.Alerts.UpdateRange(result.ChangedAlerts);
+        await AddNoticesAsync(context, result.Notices, cancellationToken);
         await SavePositionAsync(context, result, cancellationToken);
         await context.SaveChangesAsync(cancellationToken);
 
@@ -116,10 +118,32 @@ internal sealed class DetectionStore(IDbContextFactory<SecuvaraDbContext> contex
         return count;
     }
 
+    public async Task<int> DeleteMailsAsync(DateTimeOffset before, CancellationToken cancellationToken)
+    {
+        await using var context = await contextFactory.CreateDbContextAsync(cancellationToken);
+
+        return await context.Mails
+            .Where(m => m.CreatedAtUtc < before && m.State != MailState.Waiting)
+            .ExecuteDeleteAsync(cancellationToken);
+    }
+
     public async Task<int> DeleteAuditEntriesAsync(DateTimeOffset before, CancellationToken cancellationToken)
     {
         await using var context = await contextFactory.CreateDbContextAsync(cancellationToken);
         return await context.AuditEntries.Where(e => e.AtUtc < before).ExecuteDeleteAsync(cancellationToken);
+    }
+
+    private static async Task AddNoticesAsync(
+        SecuvaraDbContext context, IReadOnlyCollection<PendingNotice> notices, CancellationToken cancellationToken)
+    {
+        if (notices.Count == 0)
+        {
+            return;
+        }
+
+        // Somebody may have removed a recipient since. That must not keep the incident from being saved.
+        var addresses = await context.Recipients.Select(r => r.Address).ToListAsync(cancellationToken);
+        context.PendingNotices.AddRange(notices.Where(notice => addresses.Contains(notice.RecipientAddress)));
     }
 
     private static async Task SavePositionAsync(

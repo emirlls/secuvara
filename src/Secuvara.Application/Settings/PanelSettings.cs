@@ -16,6 +16,31 @@ public sealed record PanelSettings
     /// <summary>Addresses and networks whose X-Forwarded-For header is believed.</summary>
     public IReadOnlyList<string> TrustedProxies { get; init; } = [];
 
+    public int MailRetentionDays { get; init; } = 90;
+
+    /// <summary>The mail server, or empty when no mail is sent.</summary>
+    public string SmtpHost { get; init; } = string.Empty;
+
+    public int SmtpPort { get; init; } = 587;
+
+    public string SmtpSecurity { get; init; } = "starttls";
+
+    /// <summary>Empty when the mail server does not ask for a user.</summary>
+    public string SmtpUser { get; init; } = string.Empty;
+
+    public string SmtpSenderName { get; init; } = "Secuvara";
+
+    public string SmtpSenderAddress { get; init; } = string.Empty;
+
+    /// <summary>A certificate to trust in addition to those of the system, in Base64, or empty.</summary>
+    public string SmtpCertificateAuthority { get; init; } = string.Empty;
+
+    /// <summary>The most mails about incidents that one recipient gets in an hour.</summary>
+    public int MailHourlyLimit { get; init; } = 10;
+
+    /// <summary>The hour of the day for digests, in the time zone of the server.</summary>
+    public int MailDigestHour { get; init; } = 8;
+
     public IReadOnlyList<string> DisabledRules { get; init; } = [];
 }
 

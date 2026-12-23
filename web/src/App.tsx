@@ -7,8 +7,10 @@ import { AuditPage } from './pages/Audit';
 import { CoveragePage } from './pages/Coverage';
 import { IncidentPage } from './pages/Incident';
 import { IncidentsPage } from './pages/Incidents';
+import { MailPage } from './pages/Mail';
 import { NetworkPage } from './pages/Network';
 import { OverviewPage } from './pages/Overview';
+import { ReportsPage } from './pages/Reports';
 import { RulesPage } from './pages/Rules';
 import { SettingsPage } from './pages/Settings';
 import { UsersPage } from './pages/Users';
@@ -27,8 +29,10 @@ const pages: Page[] = [
   { path: '/', title: 'nav.overview', permission: 'viewIncidents', content: <OverviewPage /> },
   { path: '/incidents', title: 'nav.incidents', permission: 'viewIncidents', content: <IncidentsPage /> },
   { path: '/network', title: 'nav.network', permission: 'viewIncidents', content: <NetworkPage /> },
+  { path: '/reports', title: 'nav.reports', permission: 'viewIncidents', content: <ReportsPage /> },
   { path: '/coverage', title: 'nav.coverage', permission: 'viewIncidents', content: <CoveragePage /> },
   { path: '/rules', title: 'nav.rules', permission: 'viewIncidents', content: <RulesPage /> },
+  { path: '/mail', title: 'nav.mail', permission: 'manageSettings', content: <MailPage /> },
   { path: '/settings', title: 'nav.settings', permission: 'manageSettings', content: <SettingsPage /> },
   { path: '/users', title: 'nav.users', permission: 'manageUsers', content: <UsersPage /> },
   { path: '/audit', title: 'nav.audit', permission: 'viewAudit', content: <AuditPage /> },

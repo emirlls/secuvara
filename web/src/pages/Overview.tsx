@@ -5,14 +5,16 @@ import { IncidentTable } from '../components/IncidentTable';
 import { Severity } from '../components/Severity';
 import { useTexts } from '../i18n';
 import { Link } from '../router';
+import { useSession } from '../session';
 
 export function OverviewPage() {
   const { t, language } = useTexts();
+  const { user } = useSession();
   const overview = useApi<Overview>(`/overview?language=${language}`, 30);
 
   return (
     <Load from={overview}>
-      {({ open, failedLogins, latest, coverage }) => {
+      {({ open, failedLogins, latest, coverage, delayedMails }) => {
         const count = open.reduce((sum, group) => sum + group.count, 0);
 
         return (
@@ -37,6 +39,12 @@ export function OverviewPage() {
               ) : (
                 <p className="warning">
                   {t('overview.blind')} <Link href="/coverage">{t('overview.blindLink')}</Link>
+                </p>
+              )}
+              {delayedMails > 0 && (
+                <p className="warning">
+                  {t('overview.mailDelayed', { count: delayedMails })}{' '}
+                  {user.permissions.includes('manageSettings') && <Link href="/mail">{t('overview.mailLink')}</Link>}
                 </p>
               )}
             </header>

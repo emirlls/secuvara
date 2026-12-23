@@ -30,6 +30,9 @@
   <data name="ApprovedGateway" xml:space="preserve">
     <value>Approved gateway</value>
   </data>
+  <data name="CannotWriteFileFormat" xml:space="preserve">
+    <value>The file {0} cannot be written.</value>
+  </data>
   <data name="Confidence" xml:space="preserve">
     <value>confidence</value>
   </data>
@@ -54,6 +57,21 @@
   <data name="ConfigShowDescription" xml:space="preserve">
     <value>Lists all settings with the values they accept.</value>
   </data>
+  <data name="Daily" xml:space="preserve">
+    <value>daily</value>
+  </data>
+  <data name="Detail" xml:space="preserve">
+    <value>Detail</value>
+  </data>
+  <data name="DetailSummary" xml:space="preserve">
+    <value>summary</value>
+  </data>
+  <data name="DetailTechnical" xml:space="preserve">
+    <value>technical</value>
+  </data>
+  <data name="Digest" xml:space="preserve">
+    <value>Report</value>
+  </data>
   <data name="Disabled" xml:space="preserve">
     <value>off</value>
   </data>
@@ -62,6 +80,33 @@
   </data>
   <data name="EvidenceFormat" xml:space="preserve">
     <value>Evidence (first {0} of {1} events):</value>
+  </data>
+  <data name="FailureCertificateRefused" xml:space="preserve">
+    <value>The certificate of the mail server is not trusted or belongs to another name. For an own authority, set smtp.certificateAuthority.</value>
+  </data>
+  <data name="FailureEncryptionUnavailable" xml:space="preserve">
+    <value>The mail server does not offer encryption on this port. Check smtp.port and smtp.security.</value>
+  </data>
+  <data name="FailureMessageRefused" xml:space="preserve">
+    <value>The mail server refused the message.</value>
+  </data>
+  <data name="FailurePasswordMissing" xml:space="preserve">
+    <value>There is no password for this mail server. Enter it with "secuvara smtp set-password".</value>
+  </data>
+  <data name="FailurePasswordNeedsEncryption" xml:space="preserve">
+    <value>The password is never sent without encryption. Set smtp.security to starttls or tls, or leave smtp.user empty.</value>
+  </data>
+  <data name="FailureRecipientRefused" xml:space="preserve">
+    <value>The mail server refused the recipient.</value>
+  </data>
+  <data name="FailureSenderRefused" xml:space="preserve">
+    <value>The mail server refused the sender. Check smtp.senderAddress.</value>
+  </data>
+  <data name="FailureSignInRefused" xml:space="preserve">
+    <value>The mail server refused the user name or password.</value>
+  </data>
+  <data name="FailureUnreachable" xml:space="preserve">
+    <value>The mail server does not answer. Check smtp.host, smtp.port and the firewall.</value>
   </data>
   <data name="Gateway" xml:space="preserve">
     <value>Gateway</value>
@@ -87,6 +132,9 @@
   <data name="Host" xml:space="preserve">
     <value>Host</value>
   </data>
+  <data name="Immediate" xml:space="preserve">
+    <value>At once from</value>
+  </data>
   <data name="Incident" xml:space="preserve">
     <value>Incident</value>
   </data>
@@ -111,11 +159,20 @@
   <data name="Interface" xml:space="preserve">
     <value>Interface</value>
   </data>
+  <data name="InvalidAddressFormat" xml:space="preserve">
+    <value>"{0}" is not a mail address.</value>
+  </data>
   <data name="InvalidLimitFormat" xml:space="preserve">
     <value>The limit must be between 1 and {0}.</value>
   </data>
   <data name="InvalidMacFormat" xml:space="preserve">
     <value>'{0}' is not the hardware address of a single device.</value>
+  </data>
+  <data name="InvalidPeriodFormat" xml:space="preserve">
+    <value>The period is a number of days between 1d and {0}d, such as 7d.</value>
+  </data>
+  <data name="InvalidRecipient" xml:space="preserve">
+    <value>One of the values is not allowed. A name can have up to 100 characters.</value>
   </data>
   <data name="InvalidValueFormat" xml:space="preserve">
     <value>'{0}' does not accept this value. Allowed: {1}</value>
@@ -125,6 +182,12 @@
   </data>
   <data name="Key" xml:space="preserve">
     <value>Setting</value>
+  </data>
+  <data name="LanguageOptionDescription" xml:space="preserve">
+    <value>The language, en or tr.</value>
+  </data>
+  <data name="LanguageTitle" xml:space="preserve">
+    <value>Language</value>
   </data>
   <data name="LastAdministrator" xml:space="preserve">
     <value>This is the last active administrator. Make somebody else an administrator first.</value>
@@ -143,6 +206,45 @@
   </data>
   <data name="Mac" xml:space="preserve">
     <value>Hardware address (MAC)</value>
+  </data>
+  <data name="MailConfigured" xml:space="preserve">
+    <value>set up</value>
+  </data>
+  <data name="MailCreated" xml:space="preserve">
+    <value>Time</value>
+  </data>
+  <data name="MailEncryption" xml:space="preserve">
+    <value>Encryption</value>
+  </data>
+  <data name="MailFailed" xml:space="preserve">
+    <value>Given up</value>
+  </data>
+  <data name="MailNotConfigured" xml:space="preserve">
+    <value>not set up</value>
+  </data>
+  <data name="MailNotConfiguredHint" xml:space="preserve">
+    <value>There is no mail server yet. Set smtp.host and smtp.senderAddress with "secuvara config set".</value>
+  </data>
+  <data name="MailPassword" xml:space="preserve">
+    <value>Password</value>
+  </data>
+  <data name="MailPasswordNone" xml:space="preserve">
+    <value>none</value>
+  </data>
+  <data name="MailPasswordStored" xml:space="preserve">
+    <value>stored</value>
+  </data>
+  <data name="MailSent" xml:space="preserve">
+    <value>Sent</value>
+  </data>
+  <data name="MailServer" xml:space="preserve">
+    <value>Mail server</value>
+  </data>
+  <data name="MailSubject" xml:space="preserve">
+    <value>Subject</value>
+  </data>
+  <data name="MailWaiting" xml:space="preserve">
+    <value>Waiting</value>
   </data>
   <data name="Mfa" xml:space="preserve">
     <value>Second factor</value>
@@ -165,8 +267,14 @@
   <data name="NetworkShowDescription" xml:space="preserve">
     <value>Shows gateways, other devices and approvals.</value>
   </data>
+  <data name="Never" xml:space="preserve">
+    <value>never</value>
+  </data>
   <data name="NoIncidents" xml:space="preserve">
     <value>No incidents.</value>
+  </data>
+  <data name="NoRecipients" xml:space="preserve">
+    <value>Nobody receives mail yet. Add somebody with "secuvara recipient set".</value>
   </data>
   <data name="NoUsers" xml:space="preserve">
     <value>No users yet. Create the first one with "secuvara user setup-code".</value>
@@ -183,11 +291,77 @@
   <data name="OutcomeLikelySucceeded" xml:space="preserve">
     <value>Likely succeeded</value>
   </data>
+  <data name="PasswordEmpty" xml:space="preserve">
+    <value>No password was entered. Nothing was changed.</value>
+  </data>
+  <data name="PasswordPrompt" xml:space="preserve">
+    <value>Password (not shown): </value>
+  </data>
+  <data name="PasswordRefused" xml:space="preserve">
+    <value>The password was not saved. Set smtp.host first, because the password is only used for that server.</value>
+  </data>
   <data name="Period" xml:space="preserve">
     <value>Time</value>
   </data>
   <data name="PermissionDenied" xml:space="preserve">
     <value>Permission denied. Run this command as an administrator or root.</value>
+  </data>
+  <data name="Recipient" xml:space="preserve">
+    <value>Recipient</value>
+  </data>
+  <data name="RecipientAddressDescription" xml:space="preserve">
+    <value>The mail address.</value>
+  </data>
+  <data name="RecipientDescription" xml:space="preserve">
+    <value>Manages who receives notices and reports.</value>
+  </data>
+  <data name="RecipientDetailDescription" xml:space="preserve">
+    <value>summary leaves out addresses, machines and rules; technical contains them.</value>
+  </data>
+  <data name="RecipientDigestDescription" xml:space="preserve">
+    <value>How often to send a report: never, daily or weekly.</value>
+  </data>
+  <data name="RecipientImmediateDescription" xml:space="preserve">
+    <value>The least serious incidents to report at once: never, low, medium, high or critical.</value>
+  </data>
+  <data name="RecipientListDescription" xml:space="preserve">
+    <value>Lists the recipients.</value>
+  </data>
+  <data name="RecipientName" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="RecipientNameDescription" xml:space="preserve">
+    <value>The name of the recipient.</value>
+  </data>
+  <data name="RecipientNotFoundFormat" xml:space="preserve">
+    <value>There is no recipient {0}.</value>
+  </data>
+  <data name="RecipientRemoveDescription" xml:space="preserve">
+    <value>Removes a recipient, including mails that were not sent yet.</value>
+  </data>
+  <data name="RecipientRemoved" xml:space="preserve">
+    <value>The recipient was removed.</value>
+  </data>
+  <data name="RecipientSetDescription" xml:space="preserve">
+    <value>Adds or changes a recipient. What is not given stays as it is.</value>
+  </data>
+  <data name="ReportDescription" xml:space="preserve">
+    <value>Creates security reports.</value>
+  </data>
+  <data name="ReportFormatDescription" xml:space="preserve">
+    <value>html for reading, csv with every incident for spreadsheets.</value>
+  </data>
+  <data name="ReportGenerateDescription" xml:space="preserve">
+    <value>Creates a report about the last days.</value>
+  </data>
+  <data name="ReportOutputDescription" xml:space="preserve">
+    <value>The file to write. Otherwise the report is printed.</value>
+  </data>
+  <data name="ReportPeriodDescription" xml:space="preserve">
+    <value>How far to look back, such as 7d.</value>
+  </data>
+  <data name="ReportSavedFormat" xml:space="preserve">
+    <value>The report was written to {0}.</value>
   </data>
   <data name="Role" xml:space="preserve">
     <value>Role</value>
@@ -285,6 +459,24 @@
   <data name="SinceFormat" xml:space="preserve">
     <value>since {0}</value>
   </data>
+  <data name="SmtpDeletePasswordDescription" xml:space="preserve">
+    <value>Deletes the password of the mail server.</value>
+  </data>
+  <data name="SmtpDescription" xml:space="preserve">
+    <value>Manages the password of the mail server and tests sending. The server itself is set with "secuvara config set smtp.host".</value>
+  </data>
+  <data name="SmtpSetPasswordDescription" xml:space="preserve">
+    <value>Asks for the password of the mail server, or reads it from a pipe, and stores it encrypted.</value>
+  </data>
+  <data name="SmtpStatusDescription" xml:space="preserve">
+    <value>Shows whether mail works, and the latest mails.</value>
+  </data>
+  <data name="SmtpTestDescription" xml:space="preserve">
+    <value>Sends a test mail now.</value>
+  </data>
+  <data name="SmtpTestToDescription" xml:space="preserve">
+    <value>The mail address to send to.</value>
+  </data>
   <data name="Source" xml:space="preserve">
     <value>Source</value>
   </data>
@@ -311,6 +503,12 @@
   </data>
   <data name="StatusDescription" xml:space="preserve">
     <value>Shows whether the server and the sensor are working.</value>
+  </data>
+  <data name="TestSentFormat" xml:space="preserve">
+    <value>The mail server accepted a test mail to {0}.</value>
+  </data>
+  <data name="TooManyRecipients" xml:space="preserve">
+    <value>There are already 50 recipients. Use a mailing list instead.</value>
   </data>
   <data name="Unknown" xml:space="preserve">
     <value>Unknown</value>
@@ -344,5 +542,8 @@
   </data>
   <data name="Value" xml:space="preserve">
     <value>Value</value>
+  </data>
+  <data name="Weekly" xml:space="preserve">
+    <value>weekly</value>
   </data>
 </root>

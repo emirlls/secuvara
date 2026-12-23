@@ -2,7 +2,13 @@ namespace Secuvara.Cli.Commands;
 
 internal static class Layout
 {
+    private const int MaxCellLength = 80;
+
     public static string Lines(IEnumerable<string> lines) => string.Join(Environment.NewLine, lines);
+
+    /// <summary>Shortens a value that would make a table unreadable, such as a certificate.</summary>
+    public static string Shorten(string value) =>
+        value.Length <= MaxCellLength ? value : $"{value.AsSpan(0, MaxCellLength - 3)}...";
 
     public static string Table(IReadOnlyList<string[]> rows)
     {

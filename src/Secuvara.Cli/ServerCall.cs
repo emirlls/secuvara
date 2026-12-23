@@ -17,35 +17,57 @@ internal static class ServerCall
     /// <param name="format">Turns the reply into text, or throws a <see cref="RefusedException"/>.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
     /// <param name="notFound">The message for something that does not exist.</param>
+    /// <param name="timeout">How long to wait, if five seconds are not enough.</param>
     public static Task<int> RunAsync<TReply>(
         IpcEndpoint endpoint,
         ParseResult result,
         Func<Management.ManagementClient, CallOptions, AsyncUnaryCall<TReply>> call,
         Func<TReply, string> format,
         CancellationToken cancellationToken,
-        string? notFound = null) =>
+        string? notFound = null,
+        TimeSpan? timeout = null) =>
+        RunAsync(
+            endpoint,
+            result,
+            async (client, options) => await call(client, options),
+            format,
+            cancellationToken,
+            notFound,
+            timeout);
+
+    /// <summary>Does the same for a command that asks more than once.</summary>
+    public static Task<int> RunAsync<TReply>(
+        IpcEndpoint endpoint,
+        ParseResult result,
+        Func<Management.ManagementClient, CallOptions, Task<TReply>> call,
+        Func<TReply, string> format,
+        CancellationToken cancellationToken,
+        string? notFound = null,
+        TimeSpan? timeout = null) =>
         RunAsync(
             endpoint,
             call,
             format,
             result.InvocationConfiguration.Output,
             result.InvocationConfiguration.Error,
-            cancellationToken,
-            notFound);
+            timeout ?? s_timeout,
+            notFound,
+            cancellationToken);
 
     private static async Task<int> RunAsync<TReply>(
         IpcEndpoint endpoint,
-        Func<Management.ManagementClient, CallOptions, AsyncUnaryCall<TReply>> call,
+        Func<Management.ManagementClient, CallOptions, Task<TReply>> call,
         Func<TReply, string> format,
         TextWriter output,
         TextWriter error,
-        CancellationToken cancellationToken,
-        string? notFound = null)
+        TimeSpan timeout,
+        string? notFound,
+        CancellationToken cancellationToken)
     {
         try
         {
             using var channel = IpcChannel.Create(endpoint);
-            var options = new CallOptions(deadline: DateTime.UtcNow + s_timeout, cancellationToken: cancellationToken);
+            var options = new CallOptions(deadline: DateTime.UtcNow + timeout, cancellationToken: cancellationToken);
             var reply = await call(new Management.ManagementClient(channel), options);
 
             await output.WriteLineAsync(format(reply));

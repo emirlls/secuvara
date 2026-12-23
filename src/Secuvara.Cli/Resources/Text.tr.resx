@@ -30,6 +30,9 @@
   <data name="ApprovedGateway" xml:space="preserve">
     <value>Onaylı ağ geçidi</value>
   </data>
+  <data name="CannotWriteFileFormat" xml:space="preserve">
+    <value>{0} dosyası yazılamıyor.</value>
+  </data>
   <data name="Confidence" xml:space="preserve">
     <value>güven</value>
   </data>
@@ -54,6 +57,21 @@
   <data name="ConfigShowDescription" xml:space="preserve">
     <value>Tüm ayarları, kabul ettikleri değerlerle listeler.</value>
   </data>
+  <data name="Daily" xml:space="preserve">
+    <value>günlük</value>
+  </data>
+  <data name="Detail" xml:space="preserve">
+    <value>Ayrıntı</value>
+  </data>
+  <data name="DetailSummary" xml:space="preserve">
+    <value>özet</value>
+  </data>
+  <data name="DetailTechnical" xml:space="preserve">
+    <value>teknik</value>
+  </data>
+  <data name="Digest" xml:space="preserve">
+    <value>Rapor</value>
+  </data>
   <data name="Disabled" xml:space="preserve">
     <value>kapalı</value>
   </data>
@@ -62,6 +80,33 @@
   </data>
   <data name="EvidenceFormat" xml:space="preserve">
     <value>Kanıt ({1} olayın ilk {0} tanesi):</value>
+  </data>
+  <data name="FailureCertificateRefused" xml:space="preserve">
+    <value>Posta sunucusunun sertifikasına güvenilmiyor ya da sertifika başka bir ada ait. Kendi sertifika otoriteniz varsa smtp.certificateAuthority ayarını yapın.</value>
+  </data>
+  <data name="FailureEncryptionUnavailable" xml:space="preserve">
+    <value>Posta sunucusu bu bağlantı noktasında şifreleme sunmuyor. smtp.port ve smtp.security ayarlarını kontrol edin.</value>
+  </data>
+  <data name="FailureMessageRefused" xml:space="preserve">
+    <value>Posta sunucusu iletiyi reddetti.</value>
+  </data>
+  <data name="FailurePasswordMissing" xml:space="preserve">
+    <value>Bu posta sunucusu için parola yok. "secuvara smtp set-password" ile girin.</value>
+  </data>
+  <data name="FailurePasswordNeedsEncryption" xml:space="preserve">
+    <value>Parola şifresiz bağlantıda gönderilmez. smtp.security ayarını starttls ya da tls yapın veya smtp.user ayarını boş bırakın.</value>
+  </data>
+  <data name="FailureRecipientRefused" xml:space="preserve">
+    <value>Posta sunucusu alıcıyı reddetti.</value>
+  </data>
+  <data name="FailureSenderRefused" xml:space="preserve">
+    <value>Posta sunucusu göndereni reddetti. smtp.senderAddress ayarını kontrol edin.</value>
+  </data>
+  <data name="FailureSignInRefused" xml:space="preserve">
+    <value>Posta sunucusu kullanıcı adını ya da parolayı reddetti.</value>
+  </data>
+  <data name="FailureUnreachable" xml:space="preserve">
+    <value>Posta sunucusu yanıt vermiyor. smtp.host ve smtp.port ayarlarını ve güvenlik duvarını kontrol edin.</value>
   </data>
   <data name="Gateway" xml:space="preserve">
     <value>Ağ geçidi</value>
@@ -87,6 +132,9 @@
   <data name="Host" xml:space="preserve">
     <value>Makine</value>
   </data>
+  <data name="Immediate" xml:space="preserve">
+    <value>Hemen (en az)</value>
+  </data>
   <data name="Incident" xml:space="preserve">
     <value>Olay</value>
   </data>
@@ -111,11 +159,20 @@
   <data name="Interface" xml:space="preserve">
     <value>Arayüz</value>
   </data>
+  <data name="InvalidAddressFormat" xml:space="preserve">
+    <value>"{0}" bir e-posta adresi değil.</value>
+  </data>
   <data name="InvalidLimitFormat" xml:space="preserve">
     <value>Sınır 1 ile {0} arasında olmalıdır.</value>
   </data>
   <data name="InvalidMacFormat" xml:space="preserve">
     <value>'{0}' tek bir cihazın donanım adresi değil.</value>
+  </data>
+  <data name="InvalidPeriodFormat" xml:space="preserve">
+    <value>Dönem 1d ile {0}d arasında bir gün sayısıdır, örneğin 7d.</value>
+  </data>
+  <data name="InvalidRecipient" xml:space="preserve">
+    <value>Değerlerden birine izin verilmiyor. Ad en fazla 100 karakter olabilir.</value>
   </data>
   <data name="InvalidValueFormat" xml:space="preserve">
     <value>'{0}' bu değeri kabul etmiyor. İzin verilen: {1}</value>
@@ -125,6 +182,12 @@
   </data>
   <data name="Key" xml:space="preserve">
     <value>Ayar</value>
+  </data>
+  <data name="LanguageOptionDescription" xml:space="preserve">
+    <value>Dil, en ya da tr.</value>
+  </data>
+  <data name="LanguageTitle" xml:space="preserve">
+    <value>Dil</value>
   </data>
   <data name="LastAdministrator" xml:space="preserve">
     <value>Bu, son etkin yönetici. Önce başka birini yönetici yapın.</value>
@@ -143,6 +206,45 @@
   </data>
   <data name="Mac" xml:space="preserve">
     <value>Donanım adresi (MAC)</value>
+  </data>
+  <data name="MailConfigured" xml:space="preserve">
+    <value>kurulu</value>
+  </data>
+  <data name="MailCreated" xml:space="preserve">
+    <value>Zaman</value>
+  </data>
+  <data name="MailEncryption" xml:space="preserve">
+    <value>Şifreleme</value>
+  </data>
+  <data name="MailFailed" xml:space="preserve">
+    <value>Vazgeçildi</value>
+  </data>
+  <data name="MailNotConfigured" xml:space="preserve">
+    <value>kurulu değil</value>
+  </data>
+  <data name="MailNotConfiguredHint" xml:space="preserve">
+    <value>Henüz posta sunucusu yok. "secuvara config set" ile smtp.host ve smtp.senderAddress ayarlarını yapın.</value>
+  </data>
+  <data name="MailPassword" xml:space="preserve">
+    <value>Parola</value>
+  </data>
+  <data name="MailPasswordNone" xml:space="preserve">
+    <value>yok</value>
+  </data>
+  <data name="MailPasswordStored" xml:space="preserve">
+    <value>kayıtlı</value>
+  </data>
+  <data name="MailSent" xml:space="preserve">
+    <value>Gönderildi</value>
+  </data>
+  <data name="MailServer" xml:space="preserve">
+    <value>Posta sunucusu</value>
+  </data>
+  <data name="MailSubject" xml:space="preserve">
+    <value>Konu</value>
+  </data>
+  <data name="MailWaiting" xml:space="preserve">
+    <value>Bekliyor</value>
   </data>
   <data name="Mfa" xml:space="preserve">
     <value>Ek doğrulama</value>
@@ -165,8 +267,14 @@
   <data name="NetworkShowDescription" xml:space="preserve">
     <value>Ağ geçitlerini, diğer cihazları ve onayları gösterir.</value>
   </data>
+  <data name="Never" xml:space="preserve">
+    <value>hiçbir zaman</value>
+  </data>
   <data name="NoIncidents" xml:space="preserve">
     <value>Olay yok.</value>
+  </data>
+  <data name="NoRecipients" xml:space="preserve">
+    <value>Henüz kimse posta almıyor. "secuvara recipient set" ile birini ekleyin.</value>
   </data>
   <data name="NoUsers" xml:space="preserve">
     <value>Henüz kullanıcı yok. İlkini "secuvara user setup-code" ile oluşturun.</value>
@@ -183,11 +291,77 @@
   <data name="OutcomeLikelySucceeded" xml:space="preserve">
     <value>Büyük olasılıkla başarılı</value>
   </data>
+  <data name="PasswordEmpty" xml:space="preserve">
+    <value>Parola girilmedi. Hiçbir şey değişmedi.</value>
+  </data>
+  <data name="PasswordPrompt" xml:space="preserve">
+    <value>Parola (gösterilmez): </value>
+  </data>
+  <data name="PasswordRefused" xml:space="preserve">
+    <value>Parola kaydedilmedi. Önce smtp.host ayarını yapın; parola yalnızca o sunucu için kullanılır.</value>
+  </data>
   <data name="Period" xml:space="preserve">
     <value>Zaman</value>
   </data>
   <data name="PermissionDenied" xml:space="preserve">
     <value>Yetki yok. Bu komutu yönetici veya root olarak çalıştırın.</value>
+  </data>
+  <data name="Recipient" xml:space="preserve">
+    <value>Alıcı</value>
+  </data>
+  <data name="RecipientAddressDescription" xml:space="preserve">
+    <value>E-posta adresi.</value>
+  </data>
+  <data name="RecipientDescription" xml:space="preserve">
+    <value>Bildirim ve raporları kimin alacağını yönetir.</value>
+  </data>
+  <data name="RecipientDetailDescription" xml:space="preserve">
+    <value>summary adresleri, makineleri ve kuralları içermez; technical içerir.</value>
+  </data>
+  <data name="RecipientDigestDescription" xml:space="preserve">
+    <value>Ne sıklıkla rapor gönderileceği: never, daily ya da weekly.</value>
+  </data>
+  <data name="RecipientImmediateDescription" xml:space="preserve">
+    <value>Hemen bildirilecek en düşük önem: never, low, medium, high ya da critical.</value>
+  </data>
+  <data name="RecipientListDescription" xml:space="preserve">
+    <value>Alıcıları listeler.</value>
+  </data>
+  <data name="RecipientName" xml:space="preserve">
+    <value>Ad</value>
+  </data>
+  <data name="RecipientNameDescription" xml:space="preserve">
+    <value>Alıcının adı.</value>
+  </data>
+  <data name="RecipientNotFoundFormat" xml:space="preserve">
+    <value>{0} adresli bir alıcı yok.</value>
+  </data>
+  <data name="RecipientRemoveDescription" xml:space="preserve">
+    <value>Bir alıcıyı, henüz gönderilmemiş postalarıyla birlikte kaldırır.</value>
+  </data>
+  <data name="RecipientRemoved" xml:space="preserve">
+    <value>Alıcı kaldırıldı.</value>
+  </data>
+  <data name="RecipientSetDescription" xml:space="preserve">
+    <value>Alıcı ekler ya da değiştirir. Verilmeyen değerler olduğu gibi kalır.</value>
+  </data>
+  <data name="ReportDescription" xml:space="preserve">
+    <value>Güvenlik raporu oluşturur.</value>
+  </data>
+  <data name="ReportFormatDescription" xml:space="preserve">
+    <value>Okumak için html, tüm olayları tabloya aktarmak için csv.</value>
+  </data>
+  <data name="ReportGenerateDescription" xml:space="preserve">
+    <value>Son günler için bir rapor oluşturur.</value>
+  </data>
+  <data name="ReportOutputDescription" xml:space="preserve">
+    <value>Yazılacak dosya. Verilmezse rapor ekrana yazılır.</value>
+  </data>
+  <data name="ReportPeriodDescription" xml:space="preserve">
+    <value>Ne kadar geriye bakılacağı, örneğin 7d.</value>
+  </data>
+  <data name="ReportSavedFormat" xml:space="preserve">
+    <value>Rapor {0} dosyasına yazıldı.</value>
   </data>
   <data name="Role" xml:space="preserve">
     <value>Rol</value>
@@ -285,6 +459,24 @@
   <data name="SinceFormat" xml:space="preserve">
     <value>başlangıç {0}</value>
   </data>
+  <data name="SmtpDeletePasswordDescription" xml:space="preserve">
+    <value>Posta sunucusunun parolasını siler.</value>
+  </data>
+  <data name="SmtpDescription" xml:space="preserve">
+    <value>Posta sunucusunun parolasını yönetir ve gönderimi dener. Sunucunun kendisi "secuvara config set smtp.host" ile ayarlanır.</value>
+  </data>
+  <data name="SmtpSetPasswordDescription" xml:space="preserve">
+    <value>Posta sunucusunun parolasını sorar ya da bir borudan okur ve şifreli saklar.</value>
+  </data>
+  <data name="SmtpStatusDescription" xml:space="preserve">
+    <value>Postanın çalışıp çalışmadığını ve son postaları gösterir.</value>
+  </data>
+  <data name="SmtpTestDescription" xml:space="preserve">
+    <value>Hemen bir deneme postası gönderir.</value>
+  </data>
+  <data name="SmtpTestToDescription" xml:space="preserve">
+    <value>Gönderilecek e-posta adresi.</value>
+  </data>
   <data name="Source" xml:space="preserve">
     <value>Kaynak</value>
   </data>
@@ -311,6 +503,12 @@
   </data>
   <data name="StatusDescription" xml:space="preserve">
     <value>Sunucunun ve sensörün çalışıp çalışmadığını gösterir.</value>
+  </data>
+  <data name="TestSentFormat" xml:space="preserve">
+    <value>Posta sunucusu {0} adresine deneme postasını kabul etti.</value>
+  </data>
+  <data name="TooManyRecipients" xml:space="preserve">
+    <value>Zaten 50 alıcı var. Bunun yerine bir posta listesi kullanın.</value>
   </data>
   <data name="Unknown" xml:space="preserve">
     <value>Bilinmiyor</value>
@@ -344,5 +542,8 @@
   </data>
   <data name="Value" xml:space="preserve">
     <value>Değer</value>
+  </data>
+  <data name="Weekly" xml:space="preserve">
+    <value>haftalık</value>
   </data>
 </root>

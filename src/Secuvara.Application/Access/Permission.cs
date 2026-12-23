@@ -8,6 +8,7 @@ public enum Permission
     ViewEvidence,
     HandleIncidents,
     ApproveGateways,
+    ExportReports,
     ManageSettings,
     ManageUsers,
     ViewAudit,
@@ -24,6 +25,7 @@ public static class RolePermissions
             Permission.ViewEvidence,
             Permission.HandleIncidents,
             Permission.ApproveGateways,
+            Permission.ExportReports,
         ],
         [UserRole.Administrator] = Enum.GetValues<Permission>(),
     };

@@ -3,7 +3,9 @@ using Grpc.Core;
 using Secuvara.Application.Access;
 using Secuvara.Application.Detection;
 using Secuvara.Application.Incidents;
+using Secuvara.Application.Mail;
 using Secuvara.Application.Network;
+using Secuvara.Application.Reports;
 using Secuvara.Application.Sensors;
 using Secuvara.Application.Settings;
 using Secuvara.Application.Users;
@@ -20,6 +22,9 @@ internal sealed class ManagementService(
     RuleCatalog rules,
     SettingsAdministration settings,
     NetworkMonitor network,
+    MailAdministration mail,
+    RecipientAdministration recipients,
+    SecurityReports reports,
     UserAdministration users,
     IUserAccounts accounts) : Management.ManagementBase
 {
@@ -150,6 +155,76 @@ internal sealed class ManagementService(
         GatewayApprovalRequest request, ServerCallContext context) =>
         ToReply(await network.RevokeAsync(
             ToActor(request.SystemUser), request.Address, request.Mac, context.CancellationToken));
+
+    public override async Task<GetMailReply> GetMail(GetMailRequest request, ServerCallContext context)
+    {
+        var status = await mail.GetStatusAsync(context.CancellationToken);
+
+        return new GetMailReply
+        {
+            IsConfigured = status.IsConfigured,
+            HasPassword = status.HasPassword,
+            IsEncrypted = status.IsEncrypted,
+            Waiting = status.Counts.Waiting,
+            Failed = status.Counts.Failed,
+            Mails = { (await mail.ListMailsAsync(context.CancellationToken)).Select(MailMapping.ToMessage) },
+            Recipients = { (await recipients.ListAsync(context.CancellationToken)).Select(MailMapping.ToMessage) },
+        };
+    }
+
+    public override async Task<SetMailPasswordReply> SetMailPassword(
+        SetMailPasswordRequest request, ServerCallContext context)
+    {
+        var actor = ToActor(request.SystemUser);
+
+        if (request.Password.Length == 0)
+        {
+            await mail.RemovePasswordAsync(actor, context.CancellationToken);
+            return new SetMailPasswordReply { Result = ChangeResult.Saved };
+        }
+
+        return new SetMailPasswordReply
+        {
+            Result = await mail.SetPasswordAsync(actor, request.Password, context.CancellationToken)
+                ? ChangeResult.Saved
+                : ChangeResult.Invalid,
+        };
+    }
+
+    public override async Task<SendTestMailReply> SendTestMail(SendTestMailRequest request, ServerCallContext context) =>
+        MailMapping.ToMessage(await mail.SendTestAsync(request.Address, request.Language, context.CancellationToken));
+
+    public override async Task<SaveRecipientReply> SaveRecipient(
+        SaveRecipientRequest request, ServerCallContext context) => new()
+        {
+            Result = MailMapping.ToMessage(await recipients.SaveAsync(
+                ToActor(request.SystemUser),
+                MailMapping.ToValues(request.Recipient ?? new Recipient()),
+                context.CancellationToken)),
+        };
+
+    public override async Task<RemoveRecipientReply> RemoveRecipient(
+        RemoveRecipientRequest request, ServerCallContext context) =>
+        await recipients.RemoveAsync(ToActor(request.SystemUser), request.Address, context.CancellationToken)
+            ? new RemoveRecipientReply()
+            : throw NotFound("recipient");
+
+    public override async Task<GenerateReportReply> GenerateReport(
+        GenerateReportRequest request, ServerCallContext context) =>
+        reports.LastDays(request.Days) is { } period
+            ? new GenerateReportReply
+            {
+                Content = await reports.ExportAsync(
+                    ToActor(request.SystemUser),
+                    period,
+                    request.Format == Contracts.Ipc.V1.ReportFormat.Csv
+                        ? Application.Reports.ReportFormat.Csv
+                        : Application.Reports.ReportFormat.Html,
+                    request.Language,
+                    MailMapping.ToDetail(request.Detail),
+                    context.CancellationToken),
+            }
+            : throw new RpcException(new Status(StatusCode.InvalidArgument, "The number of days is not allowed."));
 
     public override async Task<CreateSetupCodeReply> CreateSetupCode(
         CreateSetupCodeRequest request, ServerCallContext context) => new()
