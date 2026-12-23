@@ -1,0 +1,98 @@
+using Secuvara.Domain.Events;
+
+namespace Secuvara.Domain.Detection;
+
+/// <summary>Applies the rules to events, one at a time. Not safe for concurrent use.</summary>
+public sealed class DetectionEngine
+{
+    private const int DefaultMaxTrackedSources = 20_000;
+
+    private readonly (DetectionRule Rule, RuleEvaluator Evaluator)[] _rules;
+    private readonly Dictionary<(string RuleId, string GroupKey), Alert> _activeAlerts = [];
+    private readonly int _maxTrackedSources;
+
+    public DetectionEngine(IEnumerable<DetectionRule> rules, int maxTrackedSources = DefaultMaxTrackedSources)
+    {
+        _maxTrackedSources = maxTrackedSources;
+        _rules = [.. rules.Select(rule => (rule, new RuleEvaluator(rule, maxTrackedSources)))];
+    }
+
+    /// <summary>Rebuilds the memory of the engine after a restart, without raising alerts.</summary>
+    public void Restore(IEnumerable<SecurityEvent> events, IEnumerable<Alert> alerts)
+    {
+        foreach (var securityEvent in events)
+        {
+            foreach (var (rule, evaluator) in _rules)
+            {
+                if (GroupKey(rule, securityEvent) is { } key)
+                {
+                    evaluator.Observe(key, securityEvent);
+                }
+            }
+        }
+
+        foreach (var alert in alerts.OrderBy(alert => alert.LastEventAtUtc))
+        {
+            _activeAlerts[(alert.RuleId, alert.GroupKey)] = alert;
+        }
+    }
+
+    public IReadOnlyList<DetectionResult> Process(SecurityEvent securityEvent)
+    {
+        List<DetectionResult> detections = [];
+
+        foreach (var (rule, evaluator) in _rules)
+        {
+            if (GroupKey(rule, securityEvent) is { } key
+                && evaluator.Observe(key, securityEvent) is { } evidence)
+            {
+                detections.Add(Report(rule, key, securityEvent, evidence));
+            }
+        }
+
+        return detections;
+    }
+
+    private DetectionResult Report(DetectionRule rule, string key, SecurityEvent trigger, Evidence evidence)
+    {
+        if (_activeAlerts.TryGetValue((rule.Id, key), out var active)
+            && (trigger.OccurredAtUtc - active.LastEventAtUtc).Duration() <= rule.Cooldown)
+        {
+            active.Extend(trigger);
+            return new DetectionResult(active, IsNew: false);
+        }
+
+        if (_activeAlerts.Count >= _maxTrackedSources)
+        {
+            ForgetExpiredAlerts(trigger.OccurredAtUtc);
+        }
+
+        var alert = Alert.Raise(rule, key, trigger, evidence);
+        _activeAlerts[(rule.Id, key)] = alert;
+        return new DetectionResult(alert, IsNew: true);
+    }
+
+    private void ForgetExpiredAlerts(DateTimeOffset now)
+    {
+        foreach (var (rule, _) in _rules)
+        {
+            foreach (var (key, alert) in _activeAlerts)
+            {
+                if (key.RuleId == rule.Id && (now - alert.LastEventAtUtc).Duration() > rule.Cooldown)
+                {
+                    _activeAlerts.Remove(key);
+                }
+            }
+        }
+    }
+
+    private static string? GroupKey(DetectionRule rule, SecurityEvent securityEvent) => rule.GroupBy switch
+    {
+        RuleGrouping.Host => $"host:{securityEvent.Host}",
+        _ when securityEvent.SourceIp is not null => $"ip:{securityEvent.SourceIp}",
+        _ => rule.AllowUnknownSource ? $"unknown:{securityEvent.Host}" : null,
+    };
+}
+
+/// <summary>An alert that was raised or, when not new, extended.</summary>
+public sealed record DetectionResult(Alert Alert, bool IsNew);

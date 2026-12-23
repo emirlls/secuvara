@@ -1,6 +1,4 @@
 using System.CommandLine;
-using System.Globalization;
-using Grpc.Core;
 using Secuvara.Cli.Resources;
 using Secuvara.Contracts.Ipc;
 using Secuvara.Contracts.Ipc.V1;
@@ -9,72 +7,66 @@ namespace Secuvara.Cli.Commands;
 
 internal static class StatusCommand
 {
-    private static readonly TimeSpan s_timeout = TimeSpan.FromSeconds(5);
-
     public static Command Create(IpcEndpoint endpoint)
     {
         var json = new Option<bool>("--json") { Description = Text.JsonOptionDescription };
         var command = new Command("status", Text.StatusDescription) { json };
 
-        command.SetAction((result, cancellationToken) =>
+        command.SetAction(async (result, cancellationToken) =>
         {
-            var configuration = result.InvocationConfiguration;
-            return ExecuteAsync(
-                endpoint, result.GetValue(json), configuration.Output, configuration.Error, cancellationToken);
+            var asJson = result.GetValue(json);
+            var output = result.InvocationConfiguration.Output;
+            var exitCode = await ServerCall.RunAsync(
+                endpoint,
+                (client, options) => client.GetStatusAsync(new GetStatusRequest(), options),
+                status => asJson ? StatusReport.From(status).ToJson() : Describe(status),
+                output,
+                result.InvocationConfiguration.Error,
+                cancellationToken);
+
+            if (asJson && exitCode != ExitCode.Success)
+            {
+                await output.WriteLineAsync(StatusReport.Unreachable.ToJson());
+            }
+
+            return exitCode;
         });
 
         return command;
     }
 
-    private static async Task<int> ExecuteAsync(
-        IpcEndpoint endpoint,
-        bool asJson,
-        TextWriter output,
-        TextWriter error,
-        CancellationToken cancellationToken)
-    {
-        try
-        {
-            using var channel = IpcChannel.Create(endpoint);
-            var status = await new Management.ManagementClient(channel).GetStatusAsync(
-                new GetStatusRequest(),
-                deadline: DateTime.UtcNow + s_timeout,
-                cancellationToken: cancellationToken);
-
-            await output.WriteLineAsync(asJson ? StatusReport.From(status).ToJson() : Describe(status));
-            return ExitCode.Success;
-        }
-        catch (RpcException exception) when (!cancellationToken.IsCancellationRequested)
-        {
-            var exitCode = IpcFailure.ToExitCode(exception);
-
-            if (asJson)
-            {
-                await output.WriteLineAsync(StatusReport.Unreachable.ToJson());
-            }
-
-            await error.WriteLineAsync(
-                exitCode == ExitCode.PermissionDenied ? Text.PermissionDenied : Text.ServerUnreachable);
-            return exitCode;
-        }
-    }
-
     private static string Describe(GetStatusReply status)
     {
         var width = Math.Max(Text.Server.Length, Text.Sensor.Length) + 2;
-        var server = $"{Text.ServerRunning} (v{status.Server.Version}, {Text.Since(Local(status.Server.StartedAt))})";
+        var started = Text.Since(LocalTime.Format(status.Server.StartedAt));
         var sensor = status.Sensor.Connection switch
         {
             SensorConnection.Connected => $"{Text.SensorConnected} (v{status.Sensor.Version})",
             SensorConnection.Lost =>
-                $"{Text.SensorLost} (v{status.Sensor.Version}, {Text.LastSeen(Local(status.Sensor.LastSeenAt))})",
+                $"{Text.SensorLost} (v{status.Sensor.Version}, {Text.LastSeen(LocalTime.Format(status.Sensor.LastSeenAt))})",
             SensorConnection.NeverConnected => Text.SensorNeverConnected,
             _ => Text.Unknown,
         };
 
-        return $"{Text.Server.PadRight(width)}{server}{Environment.NewLine}{Text.Sensor.PadRight(width)}{sensor}";
+        // What a lost sensor said about its sources no longer means anything.
+        var sources = status.Sensor.Connection == SensorConnection.Connected
+            ? status.Sensor.Sources.Select(source => $"{new string(' ', width)}{source.Name}: {Describe(source.State)}")
+            : [];
+
+        return string.Join(Environment.NewLine, [
+            $"{Text.Server.PadRight(width)}{Text.ServerRunning} (v{status.Server.Version}, {started})",
+            $"{Text.Sensor.PadRight(width)}{sensor}",
+            .. sources,
+        ]);
     }
 
-    private static string Local(Google.Protobuf.WellKnownTypes.Timestamp timestamp) =>
-        timestamp.ToDateTimeOffset().ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture);
+    private static string Describe(SourceState state) => state switch
+    {
+        SourceState.Starting => Text.SourceStarting,
+        SourceState.Working => Text.SourceWorking,
+        SourceState.PermissionDenied => Text.SourcePermissionDenied,
+        SourceState.NotFound => Text.SourceNotFound,
+        SourceState.Failed => Text.SourceFailed,
+        _ => Text.Unknown,
+    };
 }

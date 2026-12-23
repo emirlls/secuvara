@@ -1,4 +1,3 @@
-using System.Text.Json;
 using System.Text.Json.Serialization;
 using Secuvara.Contracts.Ipc.V1;
 
@@ -9,14 +8,8 @@ internal sealed record StatusReport(StatusReport.ServerPart Server, StatusReport
 {
     private const int CurrentSchemaVersion = 1;
 
-    private static readonly JsonSerializerOptions s_options = new(JsonSerializerDefaults.Web)
-    {
-        WriteIndented = true,
-        DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
-    };
-
     public static StatusReport Unreachable { get; } =
-        new(new ServerPart("unreachable", null, null), new SensorPart("unknown", null, null));
+        new(new ServerPart("unreachable", null, null), new SensorPart("unknown", null, null, null));
 
     [JsonPropertyOrder(-1)]
     public int SchemaVersion { get; } = CurrentSchemaVersion;
@@ -32,11 +25,15 @@ internal sealed record StatusReport(StatusReport.ServerPart Server, StatusReport
                 _ => "unknown",
             },
             status.Sensor.HasVersion ? status.Sensor.Version : null,
-            status.Sensor.LastSeenAt?.ToDateTimeOffset()));
+            status.Sensor.LastSeenAt?.ToDateTimeOffset(),
+            status.Sensor.Sources.Select(source => new SourcePart(source.Name, Json.Name(source.State)))));
 
-    public string ToJson() => JsonSerializer.Serialize(this, s_options);
+    public string ToJson() => Json.Write(this);
 
     internal sealed record ServerPart(string State, string? Version, DateTimeOffset? StartedAtUtc);
 
-    internal sealed record SensorPart(string State, string? Version, DateTimeOffset? LastSeenAtUtc);
+    internal sealed record SensorPart(
+        string State, string? Version, DateTimeOffset? LastSeenAtUtc, IEnumerable<SourcePart>? Sources);
+
+    internal sealed record SourcePart(string Name, string State);
 }

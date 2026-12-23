@@ -8,6 +8,8 @@
     <ProjectReference Include="../../src/Secuvara.Application/Secuvara.Application.csproj" />
     <ProjectReference Include="../../src/Secuvara.Cli/Secuvara.Cli.csproj" />
     <ProjectReference Include="../../src/Secuvara.Domain/Secuvara.Domain.csproj" />
+    <ProjectReference Include="../../src/Secuvara.Infrastructure/Secuvara.Infrastructure.csproj" />
+    <ProjectReference Include="../../src/Secuvara.Sensor/Secuvara.Sensor.csproj" />
   </ItemGroup>
 
 </Project>

@@ -5,8 +5,13 @@ namespace Secuvara.Cli;
 
 internal static class IpcFailure
 {
-    public static int ToExitCode(RpcException exception) =>
-        IsAccessDenied(exception) ? ExitCode.PermissionDenied : ExitCode.ServiceUnavailable;
+    public static int ToExitCode(RpcException exception) => exception.StatusCode switch
+    {
+        StatusCode.NotFound => ExitCode.NotFound,
+        StatusCode.Unknown => ExitCode.ServerError,
+        _ when IsAccessDenied(exception) => ExitCode.PermissionDenied,
+        _ => ExitCode.ServiceUnavailable,
+    };
 
     private static bool IsAccessDenied(RpcException exception)
     {

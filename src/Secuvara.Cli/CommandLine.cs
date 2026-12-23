@@ -14,7 +14,11 @@ internal static class CommandLine
         TextWriter error,
         CancellationToken cancellationToken)
     {
-        var root = new RootCommand(Text.RootDescription) { StatusCommand.Create(endpoint) };
+        var root = new RootCommand(Text.RootDescription)
+        {
+            StatusCommand.Create(endpoint),
+            IncidentsCommand.Create(endpoint),
+        };
         var result = root.Parse(args);
 
         if (result.Errors.Count > 0)

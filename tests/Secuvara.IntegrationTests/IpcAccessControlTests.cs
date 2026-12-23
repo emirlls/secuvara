@@ -3,7 +3,7 @@ using System.Net.Sockets;
 using System.Runtime.Versioning;
 using System.Security.AccessControl;
 using System.Security.Principal;
-using Secuvara.Server.Ipc;
+using Secuvara.Server.Storage;
 
 namespace Secuvara.IntegrationTests;
 
@@ -18,13 +18,21 @@ public sealed class IpcAccessControlTests : IDisposable
 
     public static bool IsLinux => OperatingSystem.IsLinux();
 
+    [SupportedOSPlatform("windows")]
+    private static HashSet<SecurityIdentifier> ExpectedAccounts =>
+    [
+        new SecurityIdentifier(WellKnownSidType.LocalSystemSid, null),
+        new SecurityIdentifier(WellKnownSidType.BuiltinAdministratorsSid, null),
+        WindowsIdentity.GetCurrent().User!,
+    ];
+
     public void Dispose() => _test.Dispose();
 
     [Fact(SkipUnless = nameof(IsWindows), Skip = "Windows only")]
     [SupportedOSPlatform("windows")]
     public async Task Only_the_system_administrators_and_the_service_account_may_open_the_pipe()
     {
-        await using var server = await RunningServer.StartAsync(_test.Endpoint);
+        await using var server = await RunningServer.StartAsync(_test);
         await using var pipe = new NamedPipeClientStream(
             ".", _test.Endpoint.Address, PipeDirection.InOut, PipeOptions.Asynchronous);
         await pipe.ConnectAsync(TestContext.Current.CancellationToken);
@@ -37,12 +45,7 @@ public sealed class IpcAccessControlTests : IDisposable
             .ToHashSet();
 
         Assert.Equal(
-            new HashSet<SecurityIdentifier>
-            {
-                new SecurityIdentifier(WellKnownSidType.LocalSystemSid, null),
-                new SecurityIdentifier(WellKnownSidType.BuiltinAdministratorsSid, null),
-                WindowsIdentity.GetCurrent().User!,
-            },
+            ExpectedAccounts,
             allowed);
     }
 
@@ -50,9 +53,34 @@ public sealed class IpcAccessControlTests : IDisposable
     [UnsupportedOSPlatform("windows")]
     public async Task The_socket_directory_is_private_to_the_service_account()
     {
-        await using var server = await RunningServer.StartAsync(_test.Endpoint);
+        await using var server = await RunningServer.StartAsync(_test);
 
         Assert.Equal(OwnerOnly, File.GetUnixFileMode(_test.SocketDirectory));
+    }
+
+    [Fact(SkipUnless = nameof(IsLinux), Skip = "Linux only")]
+    [UnsupportedOSPlatform("windows")]
+    public async Task The_data_directory_is_private_to_the_service_account()
+    {
+        await using var server = await RunningServer.StartAsync(_test);
+
+        Assert.Equal(OwnerOnly, File.GetUnixFileMode(_test.DataDirectory));
+    }
+
+    [Fact(SkipUnless = nameof(IsWindows), Skip = "Windows only")]
+    [SupportedOSPlatform("windows")]
+    public async Task Only_the_system_administrators_and_the_service_account_may_read_the_data()
+    {
+        Directory.CreateDirectory(_test.DataDirectory);
+        await using var server = await RunningServer.StartAsync(_test);
+
+        var allowed = new FileInfo(Path.Combine(_test.DataDirectory, "secuvara.db")).GetAccessControl()
+            .GetAccessRules(includeExplicit: true, includeInherited: true, typeof(SecurityIdentifier))
+            .Cast<FileSystemAccessRule>()
+            .Select(rule => (SecurityIdentifier)rule.IdentityReference)
+            .ToHashSet();
+
+        Assert.Equal(ExpectedAccounts, allowed);
     }
 
     [Fact(SkipUnless = nameof(IsLinux), Skip = "Linux only")]
@@ -62,8 +90,8 @@ public sealed class IpcAccessControlTests : IDisposable
         Directory.CreateDirectory(_test.SocketDirectory);
         File.SetUnixFileMode(_test.SocketDirectory, OwnerOnly | UnixFileMode.OtherExecute);
 
-        await Assert.ThrowsAsync<InsecureSocketDirectoryException>(
-            () => RunningServer.StartAsync(_test.Endpoint));
+        await Assert.ThrowsAsync<InsecureDirectoryException>(
+            () => RunningServer.StartAsync(_test));
     }
 
     [Fact(SkipUnless = nameof(IsLinux), Skip = "Linux only")]
@@ -74,7 +102,7 @@ public sealed class IpcAccessControlTests : IDisposable
         LeaveStaleSocket(_test.Endpoint.Address);
         Assert.True(File.Exists(_test.Endpoint.Address));
 
-        await using var server = await RunningServer.StartAsync(_test.Endpoint);
+        await using var server = await RunningServer.StartAsync(_test);
     }
 
     // Renaming the bound socket keeps .NET from deleting it on close, as a crash would.

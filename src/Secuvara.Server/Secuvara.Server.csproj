@@ -13,6 +13,7 @@
   <ItemGroup>
     <ProjectReference Include="../Secuvara.Application/Secuvara.Application.csproj" />
     <ProjectReference Include="../Secuvara.Contracts/Secuvara.Contracts.csproj" />
+    <ProjectReference Include="../Secuvara.Infrastructure/Secuvara.Infrastructure.csproj" />
   </ItemGroup>
 
   <ItemGroup>

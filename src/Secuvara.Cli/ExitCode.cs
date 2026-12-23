@@ -7,4 +7,6 @@ internal static class ExitCode
     public const int InvalidUsage = 2;
     public const int PermissionDenied = 3;
     public const int ServiceUnavailable = 4;
+    public const int NotFound = 5;
+    public const int ServerError = 6;
 }

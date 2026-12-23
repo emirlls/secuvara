@@ -45,7 +45,7 @@ public sealed class StatusCommandTests : IDisposable
     [Fact]
     public async Task Shows_the_server_and_a_sensor_that_never_connected()
     {
-        await using var server = await RunningServer.StartAsync(_test.Endpoint);
+        await using var server = await RunningServer.StartAsync(_test);
 
         var exitCode = await RunAsync("status");
 
@@ -58,7 +58,7 @@ public sealed class StatusCommandTests : IDisposable
     [Fact]
     public async Task Json_output_describes_a_connected_sensor()
     {
-        await using var server = await RunningServer.StartAsync(_test.Endpoint);
+        await using var server = await RunningServer.StartAsync(_test);
         await SendHeartbeatAsync("1.2.3");
 
         var exitCode = await RunAsync("status", "--json");
@@ -77,7 +77,7 @@ public sealed class StatusCommandTests : IDisposable
     public async Task Speaks_turkish_when_the_system_does()
     {
         CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("tr-TR");
-        await using var server = await RunningServer.StartAsync(_test.Endpoint);
+        await using var server = await RunningServer.StartAsync(_test);
 
         await RunAsync("status");
 

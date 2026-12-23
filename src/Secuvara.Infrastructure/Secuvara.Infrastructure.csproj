@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" />
+    <PackageReference Include="YamlDotNet" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Secuvara.Application/Secuvara.Application.csproj" />
+    <ProjectReference Include="../Secuvara.Domain/Secuvara.Domain.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="../../rules/*.yaml" LogicalName="rules/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="../../rules/texts/*.yaml" LogicalName="texts/%(Filename)%(Extension)" WithCulture="false" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Secuvara.IntegrationTests" />
+    <InternalsVisibleTo Include="Secuvara.UnitTests" />
+  </ItemGroup>
+
+</Project>

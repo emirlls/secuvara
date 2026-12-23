@@ -1,0 +1,15 @@
+id: AUTH-003
+version: 1
+type: sequence
+event: auth.failure
+count: 10
+followedBy: auth.success
+within: 10m
+# Without an address there is no way to tell that both came from the same place.
+groupBy: source
+cooldown: 30m
+severity: critical
+confidence: high
+stage: access
+outcome: likelySucceeded
+mitre: [T1110, T1078]

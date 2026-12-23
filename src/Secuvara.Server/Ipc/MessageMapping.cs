@@ -1,0 +1,159 @@
+using System.Diagnostics;
+using Google.Protobuf.WellKnownTypes;
+using Secuvara.Application.Detection;
+using Secuvara.Domain.Events;
+using Secuvara.Domain.Sensors;
+using App = Secuvara.Application;
+using Domain = Secuvara.Domain;
+using V1 = Secuvara.Contracts.Ipc.V1;
+
+namespace Secuvara.Server.Ipc;
+
+/// <summary>Translates between the messages of the contract and the model of the server.</summary>
+internal static class MessageMapping
+{
+    public static SourceHealth ToSourceHealth(V1.SourceStatus source) => new(source.Name, source.State switch
+    {
+        V1.SourceState.Starting => SourceState.Starting,
+        V1.SourceState.Working => SourceState.Working,
+        V1.SourceState.PermissionDenied => SourceState.PermissionDenied,
+        V1.SourceState.NotFound => SourceState.NotFound,
+        _ => SourceState.Failed,
+    });
+
+    public static V1.SensorStatus ToMessage(App.Sensors.SensorStatus status)
+    {
+        var message = new V1.SensorStatus
+        {
+            Connection = status.State switch
+            {
+                SensorState.NeverConnected => V1.SensorConnection.NeverConnected,
+                SensorState.Connected => V1.SensorConnection.Connected,
+                SensorState.Lost => V1.SensorConnection.Lost,
+                _ => throw new UnreachableException(),
+            },
+            LastSeenAt = status.LastSeenAtUtc?.ToTimestamp(),
+            Sources = { status.Sources.Select(ToMessage) },
+        };
+
+        if (status.Version is not null)
+        {
+            message.Version = status.Version.ToString();
+        }
+
+        return message;
+    }
+
+    public static V1.Incident ToMessage(Domain.Incidents.Incident incident, string title)
+    {
+        var message = new V1.Incident
+        {
+            Id = incident.Id,
+            Title = title,
+            Severity = ToMessage(incident.Severity),
+            Outcome = incident.Outcome switch
+            {
+                Domain.Detection.AttackOutcome.Unknown => V1.Outcome.Unknown,
+                Domain.Detection.AttackOutcome.Attempted => V1.Outcome.Attempted,
+                Domain.Detection.AttackOutcome.LikelySucceeded => V1.Outcome.LikelySucceeded,
+                Domain.Detection.AttackOutcome.Confirmed => V1.Outcome.Confirmed,
+                _ => throw new UnreachableException(),
+            },
+            Host = incident.Host,
+            FirstSeenAt = incident.FirstSeenAtUtc.ToTimestamp(),
+            LastSeenAt = incident.LastSeenAtUtc.ToTimestamp(),
+        };
+
+        if (incident.SourceIp is not null)
+        {
+            message.SourceIp = incident.SourceIp;
+        }
+
+        return message;
+    }
+
+    public static V1.IncidentDetails ToMessage(
+        App.Incidents.IncidentDetails details, RuleCatalog rules, string language)
+    {
+        var events = details.Evidence.ToDictionary(e => e.Id);
+        var mostSerious = details.Alerts.MaxBy(alert => alert.Severity)!;
+
+        return new V1.IncidentDetails
+        {
+            Incident = ToMessage(details.Incident, rules.Describe(mostSerious.RuleId, language).Title),
+            Alerts = { details.Alerts.Select(alert => ToMessage(alert, events, rules, language)) },
+        };
+    }
+
+    private static V1.Alert ToMessage(
+        Domain.Detection.Alert alert, Dictionary<Guid, SecurityEvent> events, RuleCatalog rules, string language)
+    {
+        var text = rules.Describe(alert.RuleId, language);
+
+        return new V1.Alert
+        {
+            RuleId = alert.RuleId,
+            Title = text.Title,
+            Description = text.Description,
+            Advice = { text.Advice },
+            MitreTechniques = { rules.MitreTechniques(alert.RuleId) },
+            Severity = ToMessage(alert.Severity),
+            Confidence = alert.Confidence switch
+            {
+                Domain.Detection.Confidence.Low => V1.Confidence.Low,
+                Domain.Detection.Confidence.Medium => V1.Confidence.Medium,
+                Domain.Detection.Confidence.High => V1.Confidence.High,
+                _ => throw new UnreachableException(),
+            },
+            EventCount = alert.EventCount,
+            FirstEventAt = alert.FirstEventAtUtc.ToTimestamp(),
+            LastEventAt = alert.LastEventAtUtc.ToTimestamp(),
+            Evidence = { alert.EvidenceIds.Where(events.ContainsKey).Select(id => ToMessage(events[id])) },
+        };
+    }
+
+    private static V1.Evidence ToMessage(SecurityEvent securityEvent)
+    {
+        var message = new V1.Evidence
+        {
+            OccurredAt = securityEvent.OccurredAtUtc.ToTimestamp(),
+            Source = securityEvent.Source,
+            SourceRef = securityEvent.SourceRef,
+        };
+
+        if (securityEvent.User is not null)
+        {
+            message.User = securityEvent.User;
+        }
+
+        if (securityEvent.Excerpt is not null)
+        {
+            message.Excerpt = securityEvent.Excerpt;
+        }
+
+        return message;
+    }
+
+    private static V1.SourceStatus ToMessage(SourceHealth source) => new()
+    {
+        Name = source.Name,
+        State = source.State switch
+        {
+            SourceState.Starting => V1.SourceState.Starting,
+            SourceState.Working => V1.SourceState.Working,
+            SourceState.PermissionDenied => V1.SourceState.PermissionDenied,
+            SourceState.NotFound => V1.SourceState.NotFound,
+            SourceState.Failed => V1.SourceState.Failed,
+            _ => throw new UnreachableException(),
+        },
+    };
+
+    private static V1.Severity ToMessage(Domain.Detection.Severity severity) => severity switch
+    {
+        Domain.Detection.Severity.Low => V1.Severity.Low,
+        Domain.Detection.Severity.Medium => V1.Severity.Medium,
+        Domain.Detection.Severity.High => V1.Severity.High,
+        Domain.Detection.Severity.Critical => V1.Severity.Critical,
+        _ => throw new UnreachableException(),
+    };
+}

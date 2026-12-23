@@ -1,0 +1,35 @@
+AUTH-001:
+  title: Many failed logins from one source
+  description: The same source failed to log in many times within a few minutes. This is how passwords are guessed automatically. A program with an outdated password can look the same.
+  advice:
+    - Check whether you know the source. An outdated saved password is a common harmless cause.
+    - Limit remote access to a VPN or to known addresses.
+    - Make sure the targeted accounts have strong passwords and multi-factor authentication.
+AUTH-002:
+  title: One source tried many different accounts
+  description: The same source tried to log in with many different account names. Attackers do this to find an account with a weak password without locking any of them.
+  advice:
+    - Check whether several people share this source, for example behind an office router or a VPN.
+    - Look for a successful login from the same source.
+    - Limit remote access to a VPN or to known addresses.
+AUTH-003:
+  title: Successful login after many failures
+  description: The same source logged in successfully right after many failed attempts. A password may have been guessed.
+  advice:
+    - Ask the owner of the account whether this was them. Do not ask by mail from that account.
+    - If it was not, disable the account, end its sessions and change its password.
+    - Look for new users, services and scheduled tasks created after the login.
+SELF-001:
+  title: Secuvara can no longer see everything
+  description: The sensor or one of its data sources stopped working. Attacks may go unnoticed until this is fixed.
+  advice:
+    - Run "secuvara status" to see what is not working.
+    - Check that the sensor service is running with the required rights.
+    - If nobody stopped it on purpose, treat it as suspicious.
+SELF-002:
+  title: The security log was cleared
+  description: Somebody deleted the Windows security log. Attackers do this to hide their traces, and it is rarely needed for maintenance.
+  advice:
+    - Find out who cleared the log. The evidence names the account.
+    - If it was not planned, investigate everything that happened on the server shortly before.
+    - Look for new users, services and scheduled tasks.

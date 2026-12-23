@@ -1,0 +1,35 @@
+AUTH-001:
+  title: Tek kaynaktan çok sayıda başarısız giriş
+  description: Aynı kaynak birkaç dakika içinde birçok kez giriş yapmayı denedi ve başaramadı. Otomatik parola denemeleri böyle görünür. Eski parolayı kullanan bir program da aynı izi bırakabilir.
+  advice:
+    - Kaynağı tanıyıp tanımadığınızı kontrol edin. Kayıtlı kalmış eski bir parola sık görülen zararsız bir nedendir.
+    - Uzaktan erişimi VPN ile veya bilinen adreslerle sınırlayın.
+    - Hedef alınan hesaplarda güçlü parola ve çok adımlı doğrulama kullanıldığından emin olun.
+AUTH-002:
+  title: Tek kaynak birçok farklı hesabı denedi
+  description: Aynı kaynak çok sayıda farklı hesap adıyla giriş yapmayı denedi. Saldırganlar bunu, hesapları kilitlemeden zayıf parolalı bir hesap bulmak için yapar.
+  advice:
+    - Bu kaynağı birden çok kişinin paylaşıp paylaşmadığını kontrol edin; örneğin ofis yönlendiricisi veya VPN.
+    - Aynı kaynaktan başarılı bir giriş olup olmadığına bakın.
+    - Uzaktan erişimi VPN ile veya bilinen adreslerle sınırlayın.
+AUTH-003:
+  title: Çok sayıda başarısızlıktan sonra başarılı giriş
+  description: Aynı kaynak birçok başarısız denemenin hemen ardından giriş yapmayı başardı. Parola tahmin edilmiş olabilir.
+  advice:
+    - Hesabın sahibine girişi kendisinin yapıp yapmadığını sorun. Bunu o hesabın e-postası üzerinden sormayın.
+    - Kendisi değilse hesabı kapatın, oturumlarını sonlandırın ve parolasını değiştirin.
+    - Girişten sonra oluşturulan kullanıcı, servis ve zamanlanmış görevleri arayın.
+SELF-001:
+  title: Secuvara artık her şeyi göremiyor
+  description: Sensör veya veri kaynaklarından biri çalışmayı bıraktı. Bu düzeltilene kadar saldırılar fark edilmeyebilir.
+  advice:
+    - Neyin çalışmadığını görmek için "secuvara status" komutunu çalıştırın.
+    - Sensör servisinin gerekli yetkilerle çalıştığını kontrol edin.
+    - Servisi bilerek durduran biri yoksa durumu şüpheli kabul edin.
+SELF-002:
+  title: Güvenlik logu temizlendi
+  description: Birisi Windows güvenlik logunu sildi. Saldırganlar bunu izlerini gizlemek için yapar; bakım için nadiren gerekir.
+  advice:
+    - Logu kimin temizlediğini bulun. Kanıt, hesabın adını içerir.
+    - Planlı değilse sunucuda hemen öncesinde olan her şeyi inceleyin.
+    - Yeni kullanıcı, servis ve zamanlanmış görev olup olmadığına bakın.

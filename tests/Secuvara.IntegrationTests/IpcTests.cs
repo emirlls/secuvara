@@ -15,7 +15,7 @@ public sealed class IpcTests : IDisposable
     [Fact]
     public async Task Status_shows_that_no_sensor_has_connected_yet()
     {
-        await using var server = await RunningServer.StartAsync(_test.Endpoint);
+        await using var server = await RunningServer.StartAsync(_test);
         using var channel = IpcChannel.Create(_test.Endpoint);
 
         var status = await new Management.ManagementClient(channel)
@@ -28,9 +28,22 @@ public sealed class IpcTests : IDisposable
     }
 
     [Fact]
+    public async Task Status_shows_when_the_server_started_and_not_when_it_was_first_asked()
+    {
+        await using var server = await RunningServer.StartAsync(_test);
+        var started = DateTimeOffset.UtcNow;
+        using var channel = IpcChannel.Create(_test.Endpoint);
+
+        var status = await new Management.ManagementClient(channel)
+            .GetStatusAsync(new GetStatusRequest(), cancellationToken: Token);
+
+        Assert.True(status.Server.StartedAt.ToDateTimeOffset() <= started);
+    }
+
+    [Fact]
     public async Task Status_shows_the_sensor_after_its_heartbeat()
     {
-        await using var server = await RunningServer.StartAsync(_test.Endpoint);
+        await using var server = await RunningServer.StartAsync(_test);
         using var channel = IpcChannel.Create(_test.Endpoint);
 
         var reply = await new SensorGateway.SensorGatewayClient(channel)
@@ -46,7 +59,7 @@ public sealed class IpcTests : IDisposable
     [Fact]
     public async Task Heartbeat_with_an_unsafe_version_is_rejected()
     {
-        await using var server = await RunningServer.StartAsync(_test.Endpoint);
+        await using var server = await RunningServer.StartAsync(_test);
         using var channel = IpcChannel.Create(_test.Endpoint);
 
         var exception = await Assert.ThrowsAsync<RpcException>(async () =>
@@ -60,7 +73,7 @@ public sealed class IpcTests : IDisposable
     [Fact]
     public async Task Oversized_messages_are_rejected()
     {
-        await using var server = await RunningServer.StartAsync(_test.Endpoint);
+        await using var server = await RunningServer.StartAsync(_test);
         using var channel = IpcChannel.Create(_test.Endpoint);
 
         var exception = await Assert.ThrowsAsync<RpcException>(async () =>
@@ -74,9 +87,9 @@ public sealed class IpcTests : IDisposable
     [Fact]
     public async Task A_second_server_cannot_take_over_the_endpoint()
     {
-        await using var first = await RunningServer.StartAsync(_test.Endpoint);
+        await using var first = await RunningServer.StartAsync(_test);
 
-        await Assert.ThrowsAnyAsync<IOException>(() => RunningServer.StartAsync(_test.Endpoint));
+        await Assert.ThrowsAnyAsync<IOException>(() => RunningServer.StartAsync(_test));
 
         using var channel = IpcChannel.Create(_test.Endpoint);
         await new Management.ManagementClient(channel)
@@ -86,8 +99,8 @@ public sealed class IpcTests : IDisposable
     [Fact]
     public async Task The_server_can_be_restarted_on_the_same_endpoint()
     {
-        await (await RunningServer.StartAsync(_test.Endpoint)).DisposeAsync();
-        await using var second = await RunningServer.StartAsync(_test.Endpoint);
+        await (await RunningServer.StartAsync(_test)).DisposeAsync();
+        await using var second = await RunningServer.StartAsync(_test);
         using var channel = IpcChannel.Create(_test.Endpoint);
 
         await new Management.ManagementClient(channel)

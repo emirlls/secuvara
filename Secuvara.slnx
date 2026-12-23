@@ -4,6 +4,7 @@
     <Project Path="src/Secuvara.Cli/Secuvara.Cli.csproj" />
     <Project Path="src/Secuvara.Contracts/Secuvara.Contracts.csproj" />
     <Project Path="src/Secuvara.Domain/Secuvara.Domain.csproj" />
+    <Project Path="src/Secuvara.Infrastructure/Secuvara.Infrastructure.csproj" />
     <Project Path="src/Secuvara.Sensor.Linux/Secuvara.Sensor.Linux.csproj" />
     <Project Path="src/Secuvara.Sensor.Windows/Secuvara.Sensor.Windows.csproj" />
     <Project Path="src/Secuvara.Sensor/Secuvara.Sensor.csproj" />
