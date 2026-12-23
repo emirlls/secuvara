@@ -2,6 +2,7 @@ syntax = "proto3";
 
 package secuvara.ipc.v1;
 
+import "google/protobuf/duration.proto";
 import "google/protobuf/timestamp.proto";
 import "secuvara/ipc/v1/sensor.proto";
 
@@ -12,6 +13,17 @@ service Management {
   rpc GetStatus (GetStatusRequest) returns (GetStatusReply);
   rpc ListIncidents (ListIncidentsRequest) returns (ListIncidentsReply);
   rpc GetIncident (GetIncidentRequest) returns (IncidentDetails);
+
+  rpc ListSettings (ListSettingsRequest) returns (ListSettingsReply);
+  rpc ChangeSetting (ChangeSettingRequest) returns (ChangeSettingReply);
+  rpc ListRules (ListRulesRequest) returns (ListRulesReply);
+  rpc SetRuleEnabled (SetRuleEnabledRequest) returns (SetRuleEnabledReply);
+
+  // Lets somebody create an administrator in the web panel.
+  rpc CreateSetupCode (CreateSetupCodeRequest) returns (CreateSetupCodeReply);
+  rpc ListUsers (ListUsersRequest) returns (ListUsersReply);
+  rpc SetUserEnabled (SetUserEnabledRequest) returns (SetUserEnabledReply);
+  rpc ResetMfa (ResetMfaRequest) returns (ResetMfaReply);
 }
 
 message GetStatusRequest {}
@@ -121,3 +133,107 @@ enum Outcome {
   OUTCOME_LIKELY_SUCCEEDED = 3;
   OUTCOME_CONFIRMED = 4;
 }
+
+// Requests that change something carry the name of the system user, for the audit log.
+
+message ListSettingsRequest {}
+
+message ListSettingsReply {
+  repeated Setting settings = 1;
+}
+
+message Setting {
+  string key = 1;
+  string value = 2;
+  // The values that are accepted, such as "en, tr" or "1-30".
+  string allowed = 3;
+}
+
+message ChangeSettingRequest {
+  string system_user = 1;
+  string key = 2;
+  string value = 3;
+}
+
+message ChangeSettingReply {
+  ChangeResult result = 1;
+  // Set when the value was not accepted.
+  string allowed = 2;
+}
+
+enum ChangeResult {
+  CHANGE_RESULT_UNSPECIFIED = 0;
+  CHANGE_RESULT_SAVED = 1;
+  CHANGE_RESULT_INVALID = 2;
+}
+
+message ListRulesRequest {
+  string language = 1;
+}
+
+message ListRulesReply {
+  repeated Rule rules = 1;
+}
+
+message Rule {
+  string id = 1;
+  string title = 2;
+  Severity severity = 3;
+  bool is_enabled = 4;
+}
+
+message SetRuleEnabledRequest {
+  string system_user = 1;
+  string id = 2;
+  bool is_enabled = 3;
+}
+
+message SetRuleEnabledReply {}
+
+message CreateSetupCodeRequest {
+  string system_user = 1;
+}
+
+message CreateSetupCodeReply {
+  string code = 1;
+  google.protobuf.Duration valid_for = 2;
+  string panel_address = 3;
+}
+
+message ListUsersRequest {}
+
+message ListUsersReply {
+  repeated User users = 1;
+}
+
+message User {
+  string name = 1;
+  Role role = 2;
+  bool is_enabled = 3;
+  bool is_mfa_enabled = 4;
+}
+
+enum Role {
+  ROLE_UNSPECIFIED = 0;
+  ROLE_VIEWER = 1;
+  ROLE_ANALYST = 2;
+  ROLE_ADMINISTRATOR = 3;
+}
+
+message SetUserEnabledRequest {
+  string system_user = 1;
+  string name = 2;
+  bool is_enabled = 3;
+}
+
+message SetUserEnabledReply {
+  // False when this is the last active administrator, who cannot be disabled.
+  bool is_saved = 1;
+}
+
+message ResetMfaRequest {
+  string system_user = 1;
+  string name = 2;
+}
+
+message ResetMfaReply {}

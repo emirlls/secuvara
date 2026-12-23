@@ -1,8 +1,12 @@
 using Secuvara.Application.Detection;
+using Secuvara.Application.Incidents;
 using Secuvara.Application.Sensors;
+using Secuvara.Application.Settings;
+using Secuvara.Application.Users;
 using Secuvara.Contracts.Ipc;
 using Secuvara.Infrastructure;
 using Secuvara.Server.Ipc;
+using Secuvara.Server.Panel;
 using Secuvara.Server.Storage;
 using Secuvara.Server.Workers;
 
@@ -11,7 +15,7 @@ namespace Secuvara.Server;
 /// <summary>Composition root of the server.</summary>
 internal static class ServerHost
 {
-    public static WebApplication Create(IpcEndpoint endpoint, string dataDirectory, string[] args)
+    public static WebApplication Create(IpcEndpoint endpoint, string dataDirectory, PanelOptions panel, string[] args)
     {
         PrivateDirectory.Prepare(dataDirectory);
 
@@ -37,10 +41,22 @@ internal static class ServerHost
         builder.Services.AddHostedService<DatabaseMigration>();
         builder.Services.AddHostedService<VisibilityWorker>();
         builder.Services.AddHostedService<RetentionWorker>();
+        builder.Services.AddSingleton<Retention>();
+        builder.Services.AddSingleton<SettingsAdministration>();
+        builder.Services.AddSingleton<IncidentHandling>();
+        builder.Services.AddSingleton<SetupCodes>();
+        builder.Services.AddScoped<SignIn>();
+        builder.Services.AddScoped<OwnAccount>();
+        builder.Services.AddScoped<UserAdministration>();
         builder.AddIpc(endpoint);
+        builder.AddPanel(panel, dataDirectory);
 
         var app = builder.Build();
+        app.UseRouting();
+        app.Use(IpcConnection.SeparateAsync);
+        app.UsePanel();
         app.MapIpc();
+        app.MapPanel();
         return app;
     }
 }

@@ -1,0 +1,156 @@
+using Secuvara.Application.Access;
+using Secuvara.Application.Detection;
+using Secuvara.Application.Incidents;
+using Secuvara.Domain.Detection;
+using Secuvara.Domain.Incidents;
+
+namespace Secuvara.Server.Panel.Endpoints;
+
+internal static class IncidentEndpoints
+{
+    private const int PageSize = 25;
+    private const int MaxPage = 10_000;
+
+    public static void MapIncidents(this IEndpointRouteBuilder api)
+    {
+        api.MapGet("/incidents", ListAsync).Require(Permission.ViewIncidents);
+        api.MapGet("/incidents/{id:long}", GetAsync).Require(Permission.ViewIncidents);
+        api.MapPost("/incidents/{id:long}/activities", AddActivityAsync).Require(Permission.HandleIncidents);
+    }
+
+    public static IncidentRow ToRow(IncidentSummary summary, RuleCatalog rules, string language) => ToRow(
+        summary.Incident, rules.Describe(summary.RuleIds[0], language).Title);
+
+    private static async Task<IResult> ListAsync(
+        IIncidentReader incidents,
+        RuleCatalog rules,
+        CancellationToken cancellationToken,
+        bool open = true,
+        string minimumSeverity = nameof(Severity.Low),
+        string? source = null,
+        int page = 1,
+        string language = "en")
+    {
+        if (!Enum.TryParse<Severity>(minimumSeverity, ignoreCase: true, out var severity) || !Enum.IsDefined(severity))
+        {
+            return Results.BadRequest(new ApiError("invalid"));
+        }
+
+        var found = await incidents.SearchAsync(
+            new IncidentQuery(
+                open ? [IncidentStatus.New, IncidentStatus.Investigating] : [],
+                severity,
+                string.IsNullOrWhiteSpace(source) ? null : source.Trim(),
+                Math.Clamp(page, 1, MaxPage),
+                PageSize),
+            cancellationToken);
+
+        return Results.Ok(new IncidentList(
+            [.. found.Incidents.Select(summary => ToRow(summary, rules, language))], found.Total, PageSize));
+    }
+
+    private static async Task<IResult> GetAsync(
+        long id,
+        HttpContext context,
+        IIncidentReader incidents,
+        RuleCatalog rules,
+        CancellationToken cancellationToken,
+        string language = "en")
+    {
+        if (await incidents.FindAsync(id, cancellationToken) is not { } details)
+        {
+            return Results.NotFound();
+        }
+
+        var showEvidence = RolePermissions.Allows(context.GetAccount().Role, Permission.ViewEvidence);
+        var events = details.Evidence.ToDictionary(e => e.Id);
+        var mostSerious = details.Alerts.MaxBy(alert => alert.Severity)!;
+
+        return Results.Ok(new IncidentView(
+            ToRow(details.Incident, rules.Describe(mostSerious.RuleId, language).Title),
+            [.. details.Alerts.Select(alert =>
+            {
+                var text = rules.Describe(alert.RuleId, language);
+                return new AlertView(
+                    alert.RuleId,
+                    text.Title,
+                    text.Description,
+                    text.Advice,
+                    rules.MitreTechniques(alert.RuleId),
+                    alert.Severity,
+                    alert.Confidence,
+                    alert.EventCount,
+                    alert.FirstEventAtUtc,
+                    alert.LastEventAtUtc,
+                    showEvidence
+                        ? [.. alert.EvidenceIds.Where(events.ContainsKey).Select(eventId => events[eventId]).Select(e =>
+                            new EvidenceView(e.OccurredAtUtc, e.Type, e.Source, e.User, e.Excerpt))]
+                        : null);
+            })],
+            [.. details.Activities.Select(a => new ActivityView(a.Id, a.AtUtc, a.Author, a.Status, a.Note))]));
+    }
+
+    private static async Task<IResult> AddActivityAsync(
+        long id,
+        ActivityRequest request,
+        HttpContext context,
+        IncidentHandling handling,
+        CancellationToken cancellationToken) =>
+        await handling.AddAsync(context.GetActor(), id, request.Status, request.Note, cancellationToken) switch
+        {
+            HandlingResult.Saved => Results.NoContent(),
+            HandlingResult.NotFound => Results.NotFound(),
+            _ => Results.BadRequest(new ApiError("invalid")),
+        };
+
+    private static IncidentRow ToRow(Incident incident, string title) => new(
+        incident.Id,
+        title,
+        incident.Status,
+        incident.Severity,
+        incident.Stage,
+        incident.Outcome,
+        incident.SourceIp,
+        incident.Host,
+        incident.FirstSeenAtUtc,
+        incident.LastSeenAtUtc);
+
+    internal sealed record IncidentRow(
+        long Id,
+        string Title,
+        IncidentStatus Status,
+        Severity Severity,
+        AttackStage Stage,
+        AttackOutcome Outcome,
+        string? SourceIp,
+        string Host,
+        DateTimeOffset FirstSeenAt,
+        DateTimeOffset LastSeenAt);
+
+    private sealed record IncidentList(IReadOnlyList<IncidentRow> Incidents, int Total, int PageSize);
+
+    private sealed record IncidentView(
+        IncidentRow Incident, IReadOnlyList<AlertView> Alerts, IReadOnlyList<ActivityView> Activities);
+
+    /// <param name="Evidence">Null when the role of the reader does not allow to see it.</param>
+    private sealed record AlertView(
+        string RuleId,
+        string Title,
+        string Description,
+        IReadOnlyList<string> Advice,
+        IReadOnlyList<string> MitreTechniques,
+        Severity Severity,
+        Confidence Confidence,
+        int EventCount,
+        DateTimeOffset FirstEventAt,
+        DateTimeOffset LastEventAt,
+        IReadOnlyList<EvidenceView>? Evidence);
+
+    private sealed record EvidenceView(
+        DateTimeOffset OccurredAt, string Type, string Source, string? User, string? Excerpt);
+
+    private sealed record ActivityView(
+        long Id, DateTimeOffset At, string Author, IncidentStatus? Status, string? Note);
+
+    private sealed record ActivityRequest(IncidentStatus? Status = null, string? Note = null);
+}

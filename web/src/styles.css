@@ -1,0 +1,564 @@
+:root {
+  color-scheme: light dark;
+  --paper: light-dark(#eef3f5, #0f1b21);
+  --surface: light-dark(#ffffff, #17262d);
+  --ink: light-dark(#14262e, #e4ecef);
+  --muted: light-dark(#4c616b, #a2b4bc);
+  --line: light-dark(#cbd7dc, #2f444e);
+  --control: light-dark(#768b95, #6d848f);
+  --accent: light-dark(#006a83, #5cc3da);
+  --on-accent: light-dark(#ffffff, #0f1b21);
+  --bar: light-dark(#0078a0, #1e9fbd);
+  --critical: light-dark(#a81e2c, #ff9a9d);
+  --high: light-dark(#964400, #f5a65b);
+  --medium: light-dark(#6b5700, #dcc25a);
+  --good: light-dark(#1b6b3a, #7fd09c);
+
+  font-family: 'Atkinson Hyperlegible Next Variable', system-ui, sans-serif;
+  font-size: 100%;
+  line-height: 1.5;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+h1,
+h2,
+h3,
+h4,
+p,
+ul,
+ol,
+dl,
+dd {
+  margin: 0;
+}
+
+h1 {
+  font-size: 1.75rem;
+  font-weight: 650;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+h2 {
+  font-size: 1.15rem;
+  font-weight: 650;
+}
+
+h3 {
+  font-size: 1.05rem;
+}
+
+h4 {
+  font-size: 1rem;
+}
+
+p,
+.finding li {
+  max-width: 68ch;
+}
+
+a {
+  color: var(--accent);
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button,
+input:not([type='checkbox'], [type='radio']),
+select,
+textarea {
+  min-height: 2.5rem;
+  padding: 0.35rem 0.75rem;
+  border: 1px solid var(--control);
+  border-radius: 6px;
+  background: var(--surface);
+}
+
+button {
+  cursor: pointer;
+}
+
+button:hover {
+  border-color: var(--accent);
+}
+
+button:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
+button.primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+
+input[type='checkbox'],
+input[type='radio'] {
+  width: 1.15rem;
+  height: 1.15rem;
+  flex: none;
+  accent-color: var(--accent);
+}
+
+summary {
+  width: fit-content;
+  padding: 0.25rem 0;
+  color: var(--accent);
+  cursor: pointer;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+table.narrow {
+  width: auto;
+}
+
+th,
+td {
+  padding: 0.6rem 1rem 0.6rem 0;
+  border-bottom: 1px solid var(--line);
+  text-align: start;
+  vertical-align: baseline;
+}
+
+th {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.error {
+  color: var(--critical);
+  font-weight: 600;
+}
+
+.warning {
+  color: var(--high);
+}
+
+.good {
+  color: var(--good);
+}
+
+/* Addresses, names and log text come from outside and can be of any length. */
+.value {
+  overflow-wrap: anywhere;
+}
+
+.secret {
+  font-weight: 650;
+  letter-spacing: 0.04em;
+}
+
+.panel {
+  display: grid;
+  grid-template-columns: 14rem minmax(0, 1fr);
+  min-height: 100vh;
+}
+
+nav {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.5rem;
+  padding: 1.5rem 1rem;
+}
+
+nav ul {
+  width: 100%;
+  padding: 0;
+  list-style: none;
+}
+
+nav ul a {
+  display: block;
+  padding: 0.45rem 0.75rem;
+  border-radius: 6px;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+nav ul a:hover {
+  text-decoration: underline;
+}
+
+nav ul a[aria-current] {
+  background: var(--surface);
+  color: var(--accent);
+  font-weight: 650;
+}
+
+nav button {
+  margin-inline-start: 0.75rem;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding-inline-start: 0.75rem;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+main {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 1.25rem;
+  padding: 2rem clamp(1rem, 4vw, 3rem) 4rem;
+  background: var(--surface);
+}
+
+main > button {
+  align-self: flex-start;
+}
+
+main:focus {
+  outline: none;
+}
+
+section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.skip {
+  position: absolute;
+  inset-inline-start: 1rem;
+  top: -4rem;
+  padding: 0.5rem 1rem;
+  background: var(--surface);
+}
+
+.skip:focus {
+  top: 1rem;
+}
+
+.welcome {
+  width: min(28rem, 100%);
+  min-height: 100vh;
+  margin-inline: auto;
+  padding: 10vh 1.5rem 3rem;
+}
+
+.welcome .brand {
+  padding: 0;
+}
+
+.command {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border-radius: 6px;
+  background: var(--paper);
+  font-size: 1rem;
+  overflow-x: auto;
+}
+
+/* The answer to "do I have to do something?", readable from across the room. */
+.verdict {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.verdict h1 {
+  max-width: 18ch;
+  font-size: clamp(2rem, 5vw, 3.25rem);
+  line-height: 1.08;
+  letter-spacing: -0.015em;
+}
+
+.verdict-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+  padding: 0;
+  list-style: none;
+  font-size: 1.1rem;
+}
+
+.severity {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--muted);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.severity-medium {
+  color: var(--medium);
+}
+
+.severity-high {
+  color: var(--high);
+}
+
+.severity-critical {
+  color: var(--critical);
+}
+
+.chart {
+  display: flex;
+  height: 9rem;
+  margin-bottom: 1.75rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.chart-slot {
+  position: relative;
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.chart-bar {
+  width: calc(100% - 2px);
+  max-width: 24px;
+  border-radius: 4px 4px 0 0;
+  background: var(--bar);
+}
+
+.chart-slot:hover .chart-bar {
+  background: var(--ink);
+}
+
+.chart-label {
+  position: absolute;
+  top: 100%;
+  inset-inline-start: 0;
+  padding-top: 0.25rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+  white-space: nowrap;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 1rem;
+}
+
+.filters .check {
+  min-height: 2.5rem;
+}
+
+.pages {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  gap: 1rem 1.5rem;
+}
+
+.facts dt {
+  color: var(--muted);
+}
+
+.facts dd {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.finding {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.finding ol {
+  padding-inline-start: 1.4rem;
+}
+
+.activities {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.note {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.rows {
+  padding: 0;
+  list-style: none;
+}
+
+.rows li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem 1.5rem;
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.rows li > :first-child {
+  flex: 1 1 20rem;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  max-width: 28rem;
+}
+
+.form-end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.field label,
+legend {
+  font-weight: 600;
+}
+
+fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+/* Cameras need dark on light, whatever the theme. */
+.qr {
+  width: 13rem;
+  padding: 1rem;
+  border-radius: 6px;
+  background: #fff;
+}
+
+@media (max-width: 48rem) {
+  .panel {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+  }
+
+  nav {
+    flex-flow: row wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.75rem 0.5rem;
+  }
+
+  nav ul {
+    order: 1;
+  }
+
+  nav ul a {
+    padding: 0.35rem 0.6rem;
+  }
+
+  .facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .stacking td[data-label] {
+    flex-basis: 100%;
+  }
+
+  .stacking td[data-label]::before {
+    content: attr(data-label) ': ';
+    color: var(--muted);
+  }
+
+  nav ul {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .stacking thead {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+
+  .stacking tr {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.1rem 1rem;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .stacking td {
+    padding: 0;
+    border: 0;
+  }
+
+  .stacking td:nth-child(2) {
+    flex-basis: 100%;
+  }
+}

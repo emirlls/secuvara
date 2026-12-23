@@ -22,6 +22,9 @@ public sealed class Incident
 
     public string Host { get; private set; } = null!;
 
+    /// <summary>Whether new events made a resolved incident current again.</summary>
+    public bool IsReopened { get; private set; }
+
     public Severity Severity { get; private set; }
 
     public AttackStage Stage { get; private set; }
@@ -58,6 +61,13 @@ public sealed class Incident
         Outcome = Max(Outcome, alert.Outcome);
         FirstSeenAtUtc = alert.FirstEventAtUtc < FirstSeenAtUtc ? alert.FirstEventAtUtc : FirstSeenAtUtc;
         LastSeenAtUtc = alert.LastEventAtUtc > LastSeenAtUtc ? alert.LastEventAtUtc : LastSeenAtUtc;
+
+        // Otherwise an attack that never pauses would stay hidden after somebody resolved it.
+        if (Status == IncidentStatus.Resolved)
+        {
+            Status = IncidentStatus.New;
+            IsReopened = true;
+        }
     }
 
     private static T Max<T>(T left, T right) where T : struct, Enum =>

@@ -1,3 +1,4 @@
+using Secuvara.Application.Settings;
 using Secuvara.Domain.Detection;
 using Secuvara.Domain.Events;
 using Secuvara.Domain.Incidents;
@@ -8,7 +9,8 @@ namespace Secuvara.Application.Detection;
 /// Runs new events through detection and saves them together with their results and the position
 /// of the source. Because that is one transaction, a crash can neither lose nor repeat an event.
 /// </summary>
-public sealed class EventIngestion(IDetectionStore store, RuleCatalog rules, TimeProvider timeProvider) : IDisposable
+public sealed class EventIngestion(
+    IDetectionStore store, RuleCatalog rules, ISettingsStore settings, TimeProvider timeProvider) : IDisposable
 {
     private readonly SemaphoreSlim _lock = new(initialCount: 1);
     private DetectionEngine? _engine;
@@ -50,17 +52,27 @@ public sealed class EventIngestion(IDetectionStore store, RuleCatalog rules, Tim
         }
     }
 
+    /// <summary>Applies a change of the enabled rules from the next event on.</summary>
+    public async Task ReloadRulesAsync(CancellationToken cancellationToken)
+    {
+        await _lock.WaitAsync(cancellationToken);
+        _engine = null;
+        _lock.Release();
+    }
+
     public void Dispose() => _lock.Dispose();
 
     private async Task<DetectionEngine> RestoreEngineAsync(CancellationToken cancellationToken)
     {
-        var memory = rules.Rules
+        var disabled = (await settings.GetAsync(cancellationToken)).Values.DisabledRules;
+        var enabled = rules.Rules.Where(rule => !disabled.Contains(rule.Id)).ToList();
+        var memory = enabled
             .Select(rule => rule.Condition.Within > rule.Cooldown ? rule.Condition.Within : rule.Cooldown)
             .DefaultIfEmpty(TimeSpan.Zero)
             .Max();
 
         var history = await store.LoadHistoryAsync(memory, timeProvider.GetUtcNow(), cancellationToken);
-        var engine = new DetectionEngine(rules.Rules);
+        var engine = new DetectionEngine(enabled);
 
         engine.Restore(history.Events, history.Alerts);
         _lastIncidentId = history.LastIncidentId;

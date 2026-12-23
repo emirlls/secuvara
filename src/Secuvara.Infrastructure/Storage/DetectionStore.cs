@@ -5,7 +5,7 @@ using Secuvara.Domain.Incidents;
 namespace Secuvara.Infrastructure.Storage;
 
 internal sealed class DetectionStore(IDbContextFactory<SecuvaraDbContext> contextFactory)
-    : IDetectionStore, IEventRetention
+    : IDetectionStore, IRetentionStore
 {
     public async Task<string?> GetPositionAsync(string source, CancellationToken cancellationToken)
     {
@@ -71,6 +71,13 @@ internal sealed class DetectionStore(IDbContextFactory<SecuvaraDbContext> contex
         context.Events.AddRange(result.Events);
         context.Incidents.AddRange(result.NewIncidents);
         context.Incidents.UpdateRange(result.ChangedIncidents);
+
+        // Somebody may have changed the status since the incident was read.
+        foreach (var incident in result.ChangedIncidents)
+        {
+            context.Entry(incident).Property(i => i.Status).IsModified = incident.IsReopened;
+        }
+
         context.Alerts.AddRange(result.NewAlerts);
         context.Alerts.UpdateRange(result.ChangedAlerts);
         await SavePositionAsync(context, result, cancellationToken);
@@ -97,6 +104,22 @@ internal sealed class DetectionStore(IDbContextFactory<SecuvaraDbContext> contex
         return await context.Events
             .Where(e => e.OccurredAtUtc < before && !EF.Property<bool>(e, SecuvaraDbContext.IsEvidence))
             .ExecuteDeleteAsync(cancellationToken);
+    }
+
+    public async Task<int> DeleteIncidentsAsync(DateTimeOffset before, CancellationToken cancellationToken)
+    {
+        await using var context = await contextFactory.CreateDbContextAsync(cancellationToken);
+
+        var count = await context.Incidents.Where(i => i.LastSeenAtUtc < before).ExecuteDeleteAsync(cancellationToken);
+        await context.Events.Where(e => e.OccurredAtUtc < before).ExecuteDeleteAsync(cancellationToken);
+
+        return count;
+    }
+
+    public async Task<int> DeleteAuditEntriesAsync(DateTimeOffset before, CancellationToken cancellationToken)
+    {
+        await using var context = await contextFactory.CreateDbContextAsync(cancellationToken);
+        return await context.AuditEntries.Where(e => e.AtUtc < before).ExecuteDeleteAsync(cancellationToken);
     }
 
     private static async Task SavePositionAsync(

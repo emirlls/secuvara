@@ -1,0 +1,27 @@
+namespace Secuvara.Application.Access;
+
+public enum Permission
+{
+    ViewIncidents,
+
+    /// <summary>Evidence contains excerpts of logs, such as account names.</summary>
+    ViewEvidence,
+    HandleIncidents,
+    ManageSettings,
+    ManageUsers,
+    ViewAudit,
+}
+
+public static class RolePermissions
+{
+    private static readonly Dictionary<UserRole, Permission[]> s_permissions = new()
+    {
+        [UserRole.Viewer] = [Permission.ViewIncidents],
+        [UserRole.Analyst] = [Permission.ViewIncidents, Permission.ViewEvidence, Permission.HandleIncidents],
+        [UserRole.Administrator] = Enum.GetValues<Permission>(),
+    };
+
+    public static IReadOnlyList<Permission> Of(UserRole role) => s_permissions[role];
+
+    public static bool Allows(UserRole role, Permission permission) => Of(role).Contains(permission);
+}

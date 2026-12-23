@@ -154,7 +154,7 @@ public sealed class EventIngestionTests : IAsyncLifetime
         await IngestAsync("p1", [.. Failures(0, 10), .. Failures(0, 3, "198.51.100.1")]);
         await IngestAsync("p2", Failures(5000, 2, "198.51.100.2"));
 
-        var deleted = await _services.GetRequiredService<IEventRetention>()
+        var deleted = await _services.GetRequiredService<IRetentionStore>()
             .DeleteUnusedEventsAsync(s_start.AddSeconds(1000), Token);
 
         Assert.Equal(3, deleted);

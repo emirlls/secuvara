@@ -1,0 +1,40 @@
+using Secuvara.Application.Access;
+
+namespace Secuvara.Application.Audit;
+
+/// <summary>Something a person did. Never contains secrets.</summary>
+public sealed record AuditEntry
+{
+    public long Id { get; init; }
+
+    public required DateTimeOffset AtUtc { get; init; }
+
+    public required string Actor { get; init; }
+
+    public required string Action { get; init; }
+
+    public string? Target { get; init; }
+
+    public string? Before { get; init; }
+
+    public string? After { get; init; }
+
+    public static AuditEntry Create(
+        DateTimeOffset now, Actor actor, string action, string? target = null, string? before = null, string? after = null) =>
+        new() { AtUtc = now, Actor = actor.Name, Action = action, Target = target, Before = before, After = after };
+}
+
+public static class AuditActions
+{
+    public const string SignedIn = "session.signedIn";
+    public const string SignInFailed = "session.failed";
+    public const string SetupCodeCreated = "setupCode.created";
+    public const string UserCreated = "user.created";
+    public const string UserRoleChanged = "user.roleChanged";
+    public const string UserEnabledChanged = "user.enabledChanged";
+    public const string UserPasswordChanged = "user.passwordChanged";
+    public const string UserMfaEnabled = "user.mfaEnabled";
+    public const string UserMfaReset = "user.mfaReset";
+    public const string SettingChanged = "setting.changed";
+    public const string RuleEnabledChanged = "rule.enabledChanged";
+}

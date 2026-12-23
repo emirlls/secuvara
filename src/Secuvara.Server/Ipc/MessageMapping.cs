@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using Google.Protobuf.WellKnownTypes;
+using Secuvara.Application.Access;
 using Secuvara.Application.Detection;
 using Secuvara.Domain.Events;
 using Secuvara.Domain.Sensors;
@@ -148,7 +149,15 @@ internal static class MessageMapping
         },
     };
 
-    private static V1.Severity ToMessage(Domain.Detection.Severity severity) => severity switch
+    public static V1.Role ToMessage(UserRole role) => role switch
+    {
+        UserRole.Viewer => V1.Role.Viewer,
+        UserRole.Analyst => V1.Role.Analyst,
+        UserRole.Administrator => V1.Role.Administrator,
+        _ => throw new UnreachableException(),
+    };
+
+    public static V1.Severity ToMessage(Domain.Detection.Severity severity) => severity switch
     {
         Domain.Detection.Severity.Low => V1.Severity.Low,
         Domain.Detection.Severity.Medium => V1.Severity.Medium,

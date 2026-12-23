@@ -20,4 +20,17 @@
     <InternalsVisibleTo Include="Secuvara.IntegrationTests" />
   </ItemGroup>
 
+  <!-- The web panel. Build it first with "npm run build" in the folder "web". -->
+  <PropertyGroup>
+    <PanelDirectory>$(MSBuildThisFileDirectory)../../web/dist/</PanelDirectory>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="$(PanelDirectory)**" LinkBase="wwwroot" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <Target Name="RequirePanel" BeforeTargets="PrepareForPublish">
+    <Error Condition="!Exists('$(PanelDirectory)index.html')" Text="The web panel is missing. Run &quot;npm ci&quot; and &quot;npm run build&quot; in the folder &quot;web&quot; first." />
+  </Target>
+
 </Project>

@@ -89,7 +89,8 @@ internal static partial class SensorEventReader
         return (parsed.IsIPv4MappedToIPv6 ? parsed.MapToIPv4() : parsed).ToString();
     }
 
-    private static string Clean(string text)
+    /// <summary>Shortens text and replaces characters that could harm a terminal.</summary>
+    public static string Clean(string text)
     {
         var result = new StringBuilder(Math.Min(text.Length, MaxTextLength));
 

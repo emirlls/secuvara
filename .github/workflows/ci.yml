@@ -28,8 +28,23 @@ jobs:
       - uses: actions/setup-dotnet@v5
         with:
           global-json-file: global.json
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Build and test the web panel
+        working-directory: web
+        shell: bash
+        run: npm ci && npm run build && npm test
       - run: dotnet build Secuvara.slnx -c Release
       - run: dotnet test --solution Secuvara.slnx -c Release --no-build
+      - name: Test the web panel in a browser
+        working-directory: web
+        env:
+          BROWSER_CHANNEL: chrome
+          CONFIGURATION: Release
+        run: npm run e2e
       - name: Check formatting
         run: dotnet format Secuvara.slnx --verify-no-changes --no-restore
       - name: Check that other users cannot reach the server

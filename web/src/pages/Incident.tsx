@@ -1,0 +1,201 @@
+import { useState } from 'react';
+import { type Activity, type Alert, type IncidentDetails, type Status, send, useApi } from '../api';
+import { Load } from '../components/Feedback';
+import { Form, Select, useAction } from '../components/Form';
+import { Severity } from '../components/Severity';
+import { useTexts } from '../i18n';
+import { Link } from '../router';
+import { useSession } from '../session';
+
+const statuses: Status[] = ['new', 'investigating', 'resolved', 'falsePositive'];
+
+export function IncidentPage({ id }: { id: string }) {
+  const { t, language, formatTime } = useTexts();
+  const { can } = useSession();
+  const details = useApi<IncidentDetails>(`/incidents/${id}?language=${language}`, 30);
+
+  return (
+    <>
+      <p>
+        <Link href="/incidents">{t('incident.back')}</Link>
+      </p>
+      <Load from={details}>
+        {({ incident, alerts, activities }) => (
+          <>
+            <h1>{incident.title}</h1>
+            <dl className="facts">
+              <Fact name={t('incidents.severity')}>
+                <Severity level={incident.severity} />
+              </Fact>
+              <Fact name={t('incidents.status')}>{t(`status.${incident.status}`)}</Fact>
+              <Fact name={t('incident.source')}>{incident.sourceIp ?? t('incident.noSource')}</Fact>
+              <Fact name={t('incident.host')}>{incident.host}</Fact>
+              <Fact name={t('incident.stage')}>{t(`stage.${incident.stage}`)}</Fact>
+              <Fact name={t('incident.outcome')}>{t(`outcome.${incident.outcome}`)}</Fact>
+              <Fact name={t('incident.firstSeen')}>{formatTime(incident.firstSeenAt)}</Fact>
+              <Fact name={t('incidents.lastSeen')}>{formatTime(incident.lastSeenAt)}</Fact>
+            </dl>
+            <section>
+              <h2>{t('incident.findings')}</h2>
+              {alerts.map((alert) => (
+                <Finding key={`${alert.ruleId}-${alert.firstEventAt}`} alert={alert} />
+              ))}
+            </section>
+            <section>
+              <h2>{t('incident.handling')}</h2>
+              <Activities activities={activities} />
+              {can('handleIncidents') && (
+                <Decision key={incident.status} id={incident.id} current={incident.status} onSaved={details.reload} />
+              )}
+            </section>
+          </>
+        )}
+      </Load>
+    </>
+  );
+}
+
+function Fact({ name, children }: { name: string; children: React.ReactNode }) {
+  return (
+    <div>
+      <dt>{name}</dt>
+      <dd>{children}</dd>
+    </div>
+  );
+}
+
+export function Finding({ alert }: { alert: Alert }) {
+  const { t, formatTime } = useTexts();
+
+  return (
+    <article className="finding">
+      <h3>{alert.title}</h3>
+      <p>{alert.description}</p>
+      <p className="muted">
+        {t('incident.events', {
+          count: alert.eventCount,
+          from: formatTime(alert.firstEventAt),
+          to: formatTime(alert.lastEventAt),
+        })}
+        . {t('incident.confidence', { confidence: t(`confidence.${alert.confidence}`) })}.{' '}
+        {[alert.ruleId, ...alert.mitreTechniques].join(', ')}
+      </p>
+      <h4>{t('incident.advice')}</h4>
+      <ol>
+        {alert.advice.map((step) => (
+          <li key={step}>{step}</li>
+        ))}
+      </ol>
+      <EvidenceList alert={alert} />
+    </article>
+  );
+}
+
+function EvidenceList({ alert }: { alert: Alert }) {
+  const { t, formatTime } = useTexts();
+
+  if (alert.evidence === null) {
+    return <p className="muted">{t('incident.evidenceHidden')}</p>;
+  }
+
+  if (alert.evidence.length === 0) {
+    return <p className="muted">{t('incident.evidenceEmpty')}</p>;
+  }
+
+  return (
+    <details>
+      <summary>
+        {t('incident.evidence')} ({alert.evidence.length})
+      </summary>
+      <table className="stacking">
+        <thead>
+          <tr>
+            <th>{t('incident.evidenceTime')}</th>
+            <th>{t('incident.evidenceUser')}</th>
+            <th>{t('incident.evidenceText')}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {alert.evidence.map((event, index) => (
+            <tr key={index}>
+              <td>{formatTime(event.occurredAt)}</td>
+              <td className="value">{event.user}</td>
+              <td className="value">{event.excerpt ?? `${event.type} (${event.source})`}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </details>
+  );
+}
+
+function Activities({ activities }: { activities: Activity[] }) {
+  const { t, formatTime } = useTexts();
+
+  return activities.length === 0 ? (
+    <p className="muted">{t('incident.noActivities')}</p>
+  ) : (
+    <ol className="activities">
+      {activities.map((activity) => (
+        <li key={activity.id}>
+          <strong>
+            {activity.status
+              ? t('incident.changedStatus', { author: activity.author, status: t(`status.${activity.status}`) })
+              : t('incident.wroteNote', { author: activity.author })}
+          </strong>{' '}
+          <time dateTime={activity.at} className="muted">
+            {formatTime(activity.at)}
+          </time>
+          {activity.note && <p className="note">{activity.note}</p>}
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+function Decision({ id, current, onSaved }: { id: number; current: Status; onSaved: () => Promise<void> }) {
+  const { t } = useTexts();
+  const action = useAction();
+  const [status, setStatus] = useState(current);
+  const [note, setNote] = useState('');
+
+  return (
+    <Form
+      action={action}
+      submit={t('incident.record')}
+      onSubmit={() =>
+        void action.run(async () => {
+          await send('POST', `/incidents/${id}/activities`, {
+            status: status === current ? null : status,
+            note: note || null,
+          });
+          setNote('');
+          await onSaved();
+        })
+      }
+    >
+      <Select
+        label={t('incident.newStatus')}
+        value={status}
+        onChange={(event) => setStatus(event.target.value as Status)}
+      >
+        {statuses.map((option) => (
+          <option key={option} value={option}>
+            {t(`status.${option}`)}
+          </option>
+        ))}
+      </Select>
+      <div className="field">
+        <label htmlFor="note">{t('incident.note')}</label>
+        <textarea
+          id="note"
+          rows={3}
+          maxLength={4000}
+          required={status === current}
+          value={note}
+          onChange={(event) => setNote(event.target.value)}
+        />
+      </div>
+    </Form>
+  );
+}

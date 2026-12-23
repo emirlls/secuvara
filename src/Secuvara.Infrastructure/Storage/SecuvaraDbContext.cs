@@ -1,12 +1,17 @@
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
+using Secuvara.Application.Audit;
 using Secuvara.Domain.Detection;
 using Secuvara.Domain.Events;
 using Secuvara.Domain.Incidents;
+using Secuvara.Infrastructure.Users;
 
 namespace Secuvara.Infrastructure.Storage;
 
-internal sealed class SecuvaraDbContext(DbContextOptions<SecuvaraDbContext> options) : DbContext(options)
+internal sealed class SecuvaraDbContext(DbContextOptions<SecuvaraDbContext> options)
+    : IdentityUserContext<PanelUser, Guid>(options)
 {
     /// <summary>Marks events that an alert refers to, so that retention keeps them.</summary>
     public const string IsEvidence = nameof(IsEvidence);
@@ -17,6 +22,12 @@ internal sealed class SecuvaraDbContext(DbContextOptions<SecuvaraDbContext> opti
 
     public DbSet<Incident> Incidents => Set<Incident>();
 
+    public DbSet<IncidentActivity> IncidentActivities => Set<IncidentActivity>();
+
+    public DbSet<AuditEntry> AuditEntries => Set<AuditEntry>();
+
+    public DbSet<SettingsRow> Settings => Set<SettingsRow>();
+
     public DbSet<SourcePosition> Positions => Set<SourcePosition>();
 
     // SQLite cannot compare or sort DateTimeOffset, so times are stored as UTC ticks.
@@ -25,6 +36,12 @@ internal sealed class SecuvaraDbContext(DbContextOptions<SecuvaraDbContext> opti
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        base.OnModelCreating(modelBuilder);
+        modelBuilder.Entity<PanelUser>().ToTable("Users");
+        modelBuilder.Entity<IdentityUserToken<Guid>>().ToTable("UserTokens");
+        modelBuilder.Entity<IdentityUserClaim<Guid>>().ToTable("UserClaims");
+        modelBuilder.Entity<IdentityUserLogin<Guid>>().ToTable("UserLogins");
+
         modelBuilder.Entity<SecurityEvent>(entity =>
         {
             entity.Property(e => e.Id).ValueGeneratedNever();
@@ -46,7 +63,13 @@ internal sealed class SecuvaraDbContext(DbContextOptions<SecuvaraDbContext> opti
             entity.Property(i => i.Id).ValueGeneratedNever();
             entity.HasIndex(i => new { i.GroupKey, i.LastSeenAtUtc });
             entity.HasIndex(i => i.LastSeenAtUtc);
+            entity.Ignore(i => i.IsReopened);
         });
+
+        modelBuilder.Entity<IncidentActivity>()
+            .HasOne<Incident>().WithMany().HasForeignKey(a => a.IncidentId).OnDelete(DeleteBehavior.Cascade);
+        modelBuilder.Entity<AuditEntry>().HasIndex(e => e.AtUtc);
+        modelBuilder.Entity<SettingsRow>().Property(s => s.Id).ValueGeneratedNever();
 
         modelBuilder.Entity<SourcePosition>().HasKey(p => p.Source);
     }

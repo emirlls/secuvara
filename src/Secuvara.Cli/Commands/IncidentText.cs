@@ -16,7 +16,7 @@ internal static class IncidentText
             return Text.NoIncidents;
         }
 
-        return Table([
+        return Layout.Table([
             [Text.IncidentId, Text.Severity, Text.LastSeenLabel, Text.Source, Text.Incident],
             .. reply.Incidents.Select(incident => new[]
             {
@@ -32,7 +32,7 @@ internal static class IncidentText
     public static string Describe(IncidentDetails details)
     {
         var incident = details.Incident;
-        var facts = Table([
+        var facts = Layout.Table([
             [Text.Severity, Describe(incident.Severity)],
             [Text.Outcome, Describe(incident.Outcome)],
             [Text.Source, Source(incident)],
@@ -40,7 +40,7 @@ internal static class IncidentText
             [Text.Period, Period(incident.FirstSeenAt, incident.LastSeenAt)],
         ]);
 
-        return Lines([$"#{incident.Id}  {incident.Title}", "", facts, .. details.Alerts.SelectMany(Describe)]);
+        return Layout.Lines([$"#{incident.Id}  {incident.Title}", "", facts, .. details.Alerts.SelectMany(Describe)]);
     }
 
     private static IEnumerable<string> Describe(Alert alert) =>
@@ -57,21 +57,12 @@ internal static class IncidentText
         .. alert.Evidence.Select(e => $"{Indent}{LocalTime.Format(e.OccurredAt)}  {e.Excerpt}"),
     ];
 
-    private static string Lines(IEnumerable<string> lines) => string.Join(Environment.NewLine, lines);
-
-    private static string Table(string[][] rows)
-    {
-        var widths = Enumerable.Range(0, rows[0].Length).Select(column => rows.Max(row => row[column].Length)).ToList();
-
-        return Lines(rows.Select(row => string.Join("  ", row.Select((cell, i) => cell.PadRight(widths[i]))).TrimEnd()));
-    }
-
     private static string Period(Timestamp first, Timestamp last) =>
         first.Equals(last) ? LocalTime.Format(first) : $"{LocalTime.Format(first)} - {LocalTime.Format(last)}";
 
     private static string Source(Incident incident) => incident.HasSourceIp ? incident.SourceIp : Text.Unknown;
 
-    private static string Describe(Severity severity) => severity switch
+    public static string Describe(Severity severity) => severity switch
     {
         Severity.Low => Text.SeverityLow,
         Severity.Medium => Text.SeverityMedium,

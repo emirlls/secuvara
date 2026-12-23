@@ -1,5 +1,4 @@
 using System.CommandLine;
-using System.Globalization;
 using Secuvara.Cli.Resources;
 using Secuvara.Contracts.Ipc;
 using Secuvara.Contracts.Ipc.V1;
@@ -10,8 +9,6 @@ internal static class IncidentsCommand
 {
     private const int DefaultLimit = 20;
     private const int MaxLimit = 1000;
-
-    private static string Language => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
 
     public static Command Create(IpcEndpoint endpoint) => new("incidents", Text.IncidentsDescription)
     {
@@ -39,11 +36,10 @@ internal static class IncidentsCommand
 
         command.SetAction((result, cancellationToken) => ServerCall.RunAsync(
             endpoint,
+            result,
             (client, options) => client.ListIncidentsAsync(
-                new ListIncidentsRequest { Language = Language, Limit = result.GetValue(limit) }, options),
+                new ListIncidentsRequest { Language = Caller.Language, Limit = result.GetValue(limit) }, options),
             result.GetValue(json) ? IncidentReport.ToJson : IncidentText.Describe,
-            result.InvocationConfiguration.Output,
-            result.InvocationConfiguration.Error,
             cancellationToken));
 
         return command;
@@ -57,11 +53,10 @@ internal static class IncidentsCommand
 
         command.SetAction((result, cancellationToken) => ServerCall.RunAsync(
             endpoint,
+            result,
             (client, options) => client.GetIncidentAsync(
-                new GetIncidentRequest { Id = result.GetValue(id), Language = Language }, options),
+                new GetIncidentRequest { Id = result.GetValue(id), Language = Caller.Language }, options),
             result.GetValue(json) ? IncidentReport.ToJson : IncidentText.Describe,
-            result.InvocationConfiguration.Output,
-            result.InvocationConfiguration.Error,
             cancellationToken,
             notFound: Text.IncidentNotFound(result.GetValue(id))));
 

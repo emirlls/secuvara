@@ -18,10 +18,9 @@ internal static class StatusCommand
             var output = result.InvocationConfiguration.Output;
             var exitCode = await ServerCall.RunAsync(
                 endpoint,
+                result,
                 (client, options) => client.GetStatusAsync(new GetStatusRequest(), options),
                 status => asJson ? StatusReport.From(status).ToJson() : Describe(status),
-                output,
-                result.InvocationConfiguration.Error,
                 cancellationToken);
 
             if (asJson && exitCode != ExitCode.Success)

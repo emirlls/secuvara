@@ -22,6 +22,11 @@ internal static class PrivateDirectory
         }
     }
 
+    [SupportedOSPlatform("windows")]
+    public static bool IsOwnedByTrustedAccount(string path) =>
+        new FileInfo(path).GetAccessControl(AccessControlSections.Owner).GetOwner(typeof(SecurityIdentifier))
+            is SecurityIdentifier owner && TrustedAccounts.Get().Contains(owner);
+
     [UnsupportedOSPlatform("windows")]
     private static void PrepareOnUnix(string path)
     {
@@ -43,8 +48,7 @@ internal static class PrivateDirectory
 
         // An owner can always change the permissions back, so it must be somebody we trust. By
         // default every user may create directories where the data is stored.
-        if (directory.GetAccessControl().GetOwner(typeof(SecurityIdentifier)) is not SecurityIdentifier owner
-            || !accounts.Contains(owner))
+        if (!IsOwnedByTrustedAccount(path))
         {
             throw new InsecureDirectoryException(path);
         }

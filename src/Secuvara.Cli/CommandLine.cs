@@ -18,6 +18,9 @@ internal static class CommandLine
         {
             StatusCommand.Create(endpoint),
             IncidentsCommand.Create(endpoint),
+            RulesCommand.Create(endpoint),
+            ConfigCommand.Create(endpoint),
+            UserCommand.Create(endpoint),
         };
         var result = root.Parse(args);
 
