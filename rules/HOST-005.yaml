@@ -1,0 +1,11 @@
+id: HOST-005
+version: 1
+type: match
+event: file.uploaded-script
+groupBy: account
+cooldown: 1h
+severity: high
+confidence: medium
+stage: access
+outcome: likelySucceeded
+mitre: [T1505.003]

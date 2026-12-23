@@ -21,10 +21,17 @@ public interface IDetectionStore
     Task<IReadOnlySet<string>> FindKnownReferencesAsync(
         string source, IReadOnlyCollection<string> sourceRefs, CancellationToken cancellationToken);
 
+    /// <summary>Returns the latest open incident that shares a link.</summary>
     Task<Incident?> FindOpenIncidentAsync(
-        string groupKey, DateTimeOffset seenAfter, CancellationToken cancellationToken);
+        IReadOnlyCollection<string> links, DateTimeOffset seenAfter, CancellationToken cancellationToken);
 
     Task<Incident> GetIncidentAsync(long id, CancellationToken cancellationToken);
+
+    /// <summary>Returns the alerts of an incident, or nothing when it does not exist.</summary>
+    Task<IReadOnlyList<Alert>> ListAlertsAsync(long incidentId, CancellationToken cancellationToken);
+
+    /// <summary>Saves an incident that was split off, together with what is left of the other one.</summary>
+    Task SeparateAsync(Incident remaining, Incident separated, Alert alert, CancellationToken cancellationToken);
 
     /// <summary>Saves everything or nothing.</summary>
     Task CommitAsync(IngestionResult result, CancellationToken cancellationToken);

@@ -89,6 +89,11 @@ public static class WebRequestClassifier
             types.Add(EventTypes.WebExposure);
         }
 
+        if (request.Status is >= 200 and < 400 && UploadedScript.FindName(path) is not null)
+        {
+            types.Add(EventTypes.WebUploadedScript);
+        }
+
         return types;
     }
 

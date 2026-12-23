@@ -22,8 +22,30 @@ request.Events.AddRange(Enumerable.Range(0, 12).Select(i => new Event
     Excerpt = $"Failed password for {Attack} from 203.0.113.7 port {50000 + i}",
 }));
 
+request.Events.Add(new Event
+{
+    Type = "auth.success",
+    OccurredAt = start.AddSeconds(20).ToTimestamp(),
+    SourceRef = "20",
+    SourceIp = "203.0.113.7",
+    User = "root",
+    Excerpt = "Accepted password for root from 203.0.113.7 port 50020",
+});
+
+var change = new SendEventsRequest { Source = "journal/accounts", Host = "server-1", Position = "1" };
+change.Events.Add(new Event
+{
+    Type = "account.administrator-added",
+    OccurredAt = start.AddSeconds(40).ToTimestamp(),
+    SourceRef = "1",
+    User = "root",
+    Target = "mallory",
+    Excerpt = "add 'mallory' to group 'sudo' (by root)",
+});
+
 var sensor = new SensorGateway.SensorGatewayClient(channel);
 await sensor.SendEventsAsync(request);
+await sensor.SendEventsAsync(change);
 await sensor.ReportNetworkAsync(new ReportNetworkRequest
 {
     Host = "server-1",

@@ -67,6 +67,7 @@ internal static class StatusCommand
         SourceState.NotFound => Text.SourceNotFound,
         SourceState.Failed => Text.SourceFailed,
         SourceState.NotConfigured => Text.SourceNotConfigured,
+        SourceState.TurnedOff => Text.SourceTurnedOff,
         _ => Text.Unknown,
     };
 }

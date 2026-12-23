@@ -58,7 +58,7 @@ public sealed class DetectionEngine
         if (_activeAlerts.TryGetValue((rule.Id, key), out var active)
             && (trigger.OccurredAtUtc - active.LastEventAtUtc).Duration() <= rule.Cooldown)
         {
-            active.Extend(trigger);
+            active.Extend(trigger, isEvidence: rule.Condition is MatchCondition);
             return new DetectionResult(active, IsNew: false);
         }
 
@@ -89,9 +89,12 @@ public sealed class DetectionEngine
     private static string? GroupKey(DetectionRule rule, SecurityEvent securityEvent) => rule.GroupBy switch
     {
         RuleGrouping.Host => $"host:{securityEvent.Host}",
-        _ when securityEvent.SourceIp is not null => $"ip:{securityEvent.SourceIp}",
-        _ => rule.AllowUnknownSource ? $"unknown:{securityEvent.Host}" : null,
+        RuleGrouping.Account => EventLinks.Account(securityEvent) ?? $"host:{securityEvent.Host}",
+        _ => EventLinks.Address(securityEvent) ?? UnknownSource(rule, securityEvent),
     };
+
+    private static string? UnknownSource(DetectionRule rule, SecurityEvent securityEvent) =>
+        rule.AllowUnknownSource ? $"unknown:{securityEvent.Host}" : null;
 }
 
 /// <summary>An alert that was raised or, when not new, extended.</summary>

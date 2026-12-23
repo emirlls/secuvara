@@ -5,6 +5,9 @@ namespace Secuvara.Domain.Detection;
 /// <summary>A rule that was satisfied, together with the events that satisfied it.</summary>
 public sealed class Alert
 {
+    /// <summary>How many events of a rule that matches single events are kept as evidence.</summary>
+    private const int MaxEvidence = 20;
+
     private Alert()
     {
     }
@@ -36,10 +39,13 @@ public sealed class Alert
 
     public DateTimeOffset LastEventAtUtc { get; private set; }
 
-    /// <summary>All events counted so far; <see cref="EvidenceIds"/> only holds the first ones.</summary>
+    /// <summary>All events counted so far. <see cref="EvidenceIds"/> does not grow without end.</summary>
     public int EventCount { get; private set; }
 
     public IReadOnlyList<Guid> EvidenceIds { get; private set; } = [];
+
+    /// <summary>What connects this alert to others, see <see cref="EventLinks"/>.</summary>
+    public IReadOnlyList<string> Links { get; private set; } = [];
 
     internal static Alert Raise(
         DetectionRule rule, string groupKey, SecurityEvent trigger, Evidence evidence) => new()
@@ -58,11 +64,20 @@ public sealed class Alert
             LastEventAtUtc = trigger.OccurredAtUtc,
             EventCount = evidence.EventIds.Count,
             EvidenceIds = evidence.EventIds,
+            Links = [.. EventLinks.Of(trigger).Prepend(groupKey).Distinct()],
         };
 
-    internal void Extend(SecurityEvent securityEvent)
+    /// <param name="securityEvent">The event to add.</param>
+    /// <param name="isEvidence">Whether it says something new, instead of being one more of many.</param>
+    internal void Extend(SecurityEvent securityEvent, bool isEvidence)
     {
         EventCount++;
+
+        if (isEvidence && EvidenceIds.Count < MaxEvidence)
+        {
+            EvidenceIds = [.. EvidenceIds, securityEvent.Id];
+            Links = [.. Links.Union(EventLinks.Of(securityEvent))];
+        }
 
         if (securityEvent.OccurredAtUtc > LastEventAtUtc)
         {

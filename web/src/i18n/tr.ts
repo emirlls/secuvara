@@ -90,6 +90,7 @@ export const tr: Texts = {
   'incident.firstSeen': 'İlk hareket',
   'incident.findings': 'Ne oldu',
   'incident.advice': 'Ne yapmalı',
+  'incident.oneEvent': '{time} zamanında tek kayıt',
   'incident.events': '{from} ile {to} arasında {count} kayıt',
   'incident.confidence': 'Güven: {confidence}',
   'incident.evidence': 'Kanıt',
@@ -104,6 +105,11 @@ export const tr: Texts = {
   'incident.wroteNote': '{author} not yazdı',
   'incident.newStatus': 'Durum',
   'incident.note': 'Not',
+  'incident.story': 'Adım adım',
+  'incident.related': 'İlişkili olabilecek olaylar',
+  'incident.relatedHelp': 'Bu olaylar aynı kaynaktan geliyor veya aynı hesapla ya da dosyayla ilgili.',
+  'incident.separate': 'Ayrı bir olaya taşı',
+  'incident.separateHelp': 'Yalnızca ilişkili görünen bulgular için.',
   'incident.record': 'Kararı kaydet',
 
   'status.new': 'Yeni',
@@ -176,6 +182,8 @@ export const tr: Texts = {
   'source.permissionDenied': 'Sensörün okuma yetkisi yok. Sensörü yönetici ya da root yetkili bir hizmet olarak çalıştırın.',
   'source.notFound': 'Bu makinede yok',
   'source.failed': 'Okuma başarısız. Nedeni sensörün günlüğünde yazar.',
+  'source.turnedOff':
+    'İşletim sisteminde kapalı, bu yüzden bu tür saldırılar fark edilmez. Nasıl açılacağı README dosyasında yazar.',
   'source.notConfigured': 'Bu makinede okunacak bir şey yok',
 
   'rules.title': 'Kurallar',
@@ -341,6 +349,7 @@ export const tr: Texts = {
   'action.mailPassword.changed': 'E-posta parolası değiştirildi',
   'action.mailPassword.removed': 'E-posta parolası silindi',
   'action.report.exported': 'Rapor indirildi',
+  'action.incident.separated': 'Bulgu ayrı bir olaya taşındı',
   'action.backup.created': 'Yedek alındı',
   'action.backup.restored': 'Yedek geri yüklendi',
 

@@ -1,82 +1,87 @@
-using System.Globalization;
-using System.Xml;
-using System.Xml.Linq;
+using System.Text.RegularExpressions;
 
 namespace Secuvara.Sensor.Parsing;
 
 /// <summary>Reads records of the Windows security log from their XML form.</summary>
-public static class WindowsSecurityEventParser
+public static partial class WindowsSecurityEventParser
 {
     public const int LogCleared = 1102;
     public const int LogonSucceeded = 4624;
     public const int LogonFailed = 4625;
+    public const int GlobalGroupMemberAdded = 4728;
+    public const int LocalGroupMemberAdded = 4732;
+    public const int UniversalGroupMemberAdded = 4756;
 
     // Network, network with a clear text password, and remote desktop.
     private static readonly HashSet<string> s_remoteLogonTypes = ["3", "8", "10"];
 
-    // Account names may contain characters that XML does not allow.
-    private static readonly XmlReaderSettings s_xmlSettings = new() { CheckCharacters = false };
-
-    public static CollectedEvent? Parse(string xml)
+    /// <param name="xml">The record.</param>
+    /// <param name="findAccount">Finds the name for the number (SID) of an account.</param>
+    public static CollectedEvent? Parse(string xml, Func<string, string?>? findAccount = null)
     {
-        using var reader = XmlReader.Create(new StringReader(xml), s_xmlSettings);
-        var root = XDocument.Load(reader).Root!;
-        var system = Child(root, "System");
+        var record = WindowsEventRecord.Parse(xml);
 
-        return int.Parse(Child(system, "EventID").Value, CultureInfo.InvariantCulture) switch
+        return record.Id switch
         {
-            LogonFailed => ParseLogon(root, system, CollectedEventTypes.AuthenticationFailure),
-            LogonSucceeded => ParseLogon(root, system, CollectedEventTypes.AuthenticationSuccess),
-            LogCleared => ParseLogCleared(root, system),
+            LogonFailed => ParseLogon(record, CollectedEventTypes.AuthenticationFailure),
+            LogonSucceeded => ParseLogon(record, CollectedEventTypes.AuthenticationSuccess),
+            LogCleared => ParseLogCleared(record),
+            GlobalGroupMemberAdded or LocalGroupMemberAdded or UniversalGroupMemberAdded =>
+                ParseMemberAdded(record, findAccount),
             _ => null,
         };
     }
 
-    private static CollectedEvent? ParseLogon(XElement root, XElement system, string type)
+    private static CollectedEvent? ParseLogon(WindowsEventRecord record, string type)
     {
-        var data = Child(root, "EventData").Elements()
-            .Where(element => element.Attribute("Name") is not null)
-            .ToDictionary(element => element.Attribute("Name")!.Value, element => element.Value);
-        var logonType = data.GetValueOrDefault("LogonType", string.Empty);
-        var user = data.GetValueOrDefault("TargetUserName", string.Empty);
-        var ip = data.GetValueOrDefault("IpAddress") is { Length: > 1 } address ? address : null;
+        var logonType = record.Find("LogonType") ?? string.Empty;
+        var user = record.Find("TargetUserName") ?? string.Empty;
+        var ip = record.Find("IpAddress");
 
         if (!s_remoteLogonTypes.Contains(logonType)
-            || (type == CollectedEventTypes.AuthenticationSuccess && (ip is null || IsBackgroundAccount(user))))
+            || (type == CollectedEventTypes.AuthenticationSuccess
+                && (ip is null || WindowsEventRecord.IsBackgroundAccount(user))))
         {
             return null;
         }
 
-        var status = data.TryGetValue("Status", out var code) ? $" Status={code}" : string.Empty;
+        var status = record.Find("Status") is { } code ? $" Status={code}" : string.Empty;
 
-        return Create(system, type, ip, user, $"LogonType={logonType}{status}");
+        return Create(record, type, ip, user, $"LogonType={logonType}{status}");
     }
 
-    // Computers and anonymous sessions log on constantly, and never with a guessed password.
-    private static bool IsBackgroundAccount(string user) =>
-        user.EndsWith('$') || user.Equals("ANONYMOUS LOGON", StringComparison.OrdinalIgnoreCase);
+    private static CollectedEvent ParseLogCleared(WindowsEventRecord record) =>
+        Create(record, CollectedEventTypes.LogCleared, ip: null, record.Find("SubjectUserName"), details: string.Empty);
 
-    private static CollectedEvent ParseLogCleared(XElement root, XElement system)
+    // The numbers of the groups are the same everywhere. Their names depend on the language of Windows.
+    private static CollectedEvent? ParseMemberAdded(WindowsEventRecord record, Func<string, string?>? findAccount)
     {
-        var user = root.Descendants().FirstOrDefault(element => element.Name.LocalName == "SubjectUserName")?.Value;
-        return Create(system, CollectedEventTypes.LogCleared, ip: null, user, details: string.Empty);
+        if (record.Find("TargetSid") is not { } group || !AdministratorGroup().IsMatch(group))
+        {
+            return null;
+        }
+
+        var member = record.Find("MemberSid") is { } sid ? findAccount?.Invoke(sid) ?? sid : record.Find("MemberName");
+        var collected = Create(
+            record,
+            CollectedEventTypes.AdministratorAdded,
+            ip: null,
+            record.Find("SubjectUserName"),
+            $"Added={member} Group={record.Find("TargetUserName")}");
+
+        return collected with { User = record.FindPerson("SubjectUserName"), Target = member };
     }
 
-    private static CollectedEvent Create(XElement system, string type, string? ip, string? user, string details)
-    {
-        var time = DateTimeOffset.Parse(
-            Child(system, "TimeCreated").Attribute("SystemTime")!.Value,
-            CultureInfo.InvariantCulture,
-            DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal);
+    private static CollectedEvent Create(
+        WindowsEventRecord record, string type, string? ip, string? user, string details) => new(
+            type,
+            record.TimeUtc,
+            record.Reference("Security"),
+            ip,
+            user,
+            $"EventID={record.Id} User={user} Ip={ip ?? "-"} {details}".TrimEnd());
 
-        // Record numbers can start over when the log is cleared, so the time is part of the reference.
-        var sourceRef = $"Security#{Child(system, "EventRecordID").Value}@{time.UtcTicks}";
-        var excerpt = $"EventID={Child(system, "EventID").Value} User={user} Ip={ip ?? "-"} {details}".TrimEnd();
-
-        return new CollectedEvent(type, time, sourceRef, ip, user, excerpt);
-    }
-
-    private static XElement Child(XElement parent, string name) =>
-        parent.Elements().FirstOrDefault(element => element.Name.LocalName == name)
-        ?? throw new FormatException($"The record has no '{name}'.");
+    // Local administrators, and the domain, schema and enterprise administrators
+    [GeneratedRegex(@"\A(S-1-5-32-544|S-1-5-21-[0-9-]+-(512|518|519))\z")]
+    private static partial Regex AdministratorGroup();
 }

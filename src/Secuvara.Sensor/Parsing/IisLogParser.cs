@@ -3,7 +3,7 @@ using System.Globalization;
 namespace Secuvara.Sensor.Parsing;
 
 /// <summary>The W3C format of IIS. Administrators choose the fields, and IIS announces them.</summary>
-internal sealed class IisLogParser : IWebLogParser
+internal sealed class IisLogParser : ILogLineParser
 {
     private const string FieldsPrefix = "#Fields:";
     private const string ForwardedFor = "X-Forwarded-For";

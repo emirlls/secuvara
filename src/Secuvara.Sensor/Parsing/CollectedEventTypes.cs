@@ -6,5 +6,14 @@ internal static class CollectedEventTypes
     public const string AuthenticationFailure = "auth.failure";
     public const string AuthenticationSuccess = "auth.success";
     public const string LogCleared = "log.cleared";
+    public const string ConnectionBlocked = "net.blocked";
+    public const string AdministratorAdded = "account.administrator-added";
+    public const string ServiceAdded = "host.service-added";
+    public const string TaskAdded = "host.task-added";
+    public const string WebServerShell = "process.web-server-shell";
+
+    /// <summary>A script appeared in the folder of a website. The server decides whether it belongs there.</summary>
+    public const string ScriptAdded = "file.script";
+
     public const string WebRequest = "http.request";
 }

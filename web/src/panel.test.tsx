@@ -21,11 +21,13 @@ test('HTML in logs is shown as text', () => {
   const html = renderToStaticMarkup(
     <Finding
       alert={{
+        id: '1',
         ruleId: 'AUTH-001',
         title: 'title',
         description: 'description',
         advice: [],
         mitreTechniques: [],
+        stage: 'accessAttempt',
         severity: 'high',
         confidence: 'high',
         eventCount: 1,

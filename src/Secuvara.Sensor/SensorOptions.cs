@@ -11,6 +11,9 @@ public sealed class SensorOptions
 {
     public WebLogOptions WebLogs { get; init; } = new();
 
+    /// <summary>The folders of the websites. The usual places apply when this is null.</summary>
+    public string[]? WebFolders { get; init; }
+
     /// <exception cref="InvalidSensorOptionsException">The file contains a mistake.</exception>
     public static SensorOptions Load() => Load(StartupFileLocation.Find());
 
@@ -30,7 +33,8 @@ public sealed class SensorOptions
                 .GetSection("sensor")
                 .Get<SensorOptions>(binder => binder.ErrorOnUnknownConfiguration = true) ?? new SensorOptions();
 
-            return options.WebLogs.FindInvalidPath() is { } invalid
+            return (options.WebLogs.FindInvalidPath()
+                ?? options.WebFolders?.FirstOrDefault(folder => !Path.IsPathFullyQualified(folder))) is { } invalid
                 ? throw new InvalidSensorOptionsException($"'{invalid}' is not a full path.")
                 : options;
         }

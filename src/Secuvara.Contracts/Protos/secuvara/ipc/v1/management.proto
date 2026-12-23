@@ -100,6 +100,8 @@ message IncidentDetails {
   Incident incident = 1;
   // Oldest first.
   repeated Alert alerts = 2;
+  // Other incidents of the same source, account or file, most recently active first.
+  repeated Incident related = 3;
 }
 
 message Alert {
@@ -115,6 +117,7 @@ message Alert {
   google.protobuf.Timestamp last_event_at = 10;
   // The first events that caused the alert, oldest first.
   repeated Evidence evidence = 11;
+  Stage stage = 12;
 }
 
 message Evidence {
@@ -131,6 +134,16 @@ enum Severity {
   SEVERITY_MEDIUM = 2;
   SEVERITY_HIGH = 3;
   SEVERITY_CRITICAL = 4;
+}
+
+enum Stage {
+  STAGE_UNSPECIFIED = 0;
+  STAGE_NONE = 1;
+  STAGE_RECONNAISSANCE = 2;
+  STAGE_ACCESS_ATTEMPT = 3;
+  STAGE_ACCESS = 4;
+  STAGE_PERSISTENCE = 5;
+  STAGE_IMPACT = 6;
 }
 
 enum Confidence {

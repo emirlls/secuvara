@@ -399,6 +399,9 @@
   <data name="RecipientSetDescription" xml:space="preserve">
     <value>Adds or changes a recipient. What is not given stays as it is.</value>
   </data>
+  <data name="RelatedIncidents" xml:space="preserve">
+    <value>Other incidents of the same source, account or file:</value>
+  </data>
   <data name="ReportDescription" xml:space="preserve">
     <value>Creates security reports.</value>
   </data>
@@ -570,8 +573,29 @@
   <data name="SourceStarting" xml:space="preserve">
     <value>Starting</value>
   </data>
+  <data name="SourceTurnedOff" xml:space="preserve">
+    <value>Turned off in the operating system. The README explains how to turn it on.</value>
+  </data>
   <data name="SourceWorking" xml:space="preserve">
     <value>Working</value>
+  </data>
+  <data name="StageAccess" xml:space="preserve">
+    <value>Inside</value>
+  </data>
+  <data name="StageAccessAttempt" xml:space="preserve">
+    <value>Trying to get in</value>
+  </data>
+  <data name="StageImpact" xml:space="preserve">
+    <value>Causing damage</value>
+  </data>
+  <data name="StageNone" xml:space="preserve">
+    <value>Not an attack step</value>
+  </data>
+  <data name="StagePersistence" xml:space="preserve">
+    <value>Settling in</value>
+  </data>
+  <data name="StageReconnaissance" xml:space="preserve">
+    <value>Looking around</value>
   </data>
   <data name="State" xml:space="preserve">
     <value>State</value>

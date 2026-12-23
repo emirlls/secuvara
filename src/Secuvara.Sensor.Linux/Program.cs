@@ -26,9 +26,17 @@ var builder = Host.CreateApplicationBuilder(new HostApplicationBuilderSettings
     ContentRootPath = AppContext.BaseDirectory,
 });
 
+string[] webFolders = options.WebFolders ?? ["/var/www", "/srv/www", "/srv/http", "/usr/share/nginx/html"];
+
 builder.Services.AddSystemd();
 builder.Services.AddSensor(IpcEndpoint.FromEnvironment());
-builder.Services.AddSingleton<ILogSource, JournalSource>();
+builder.Services.AddSingleton<ILogSource>(_ => JournalSources.CreateLogins());
+builder.Services.AddSingleton<ILogSource>(_ => JournalSources.CreateAccounts(LinuxAccounts.FindName));
+builder.Services.AddSwitched(
+    services => JournalSources.CreateFirewall(services.GetRequiredService<TimeProvider>()), LinuxSwitches.Firewall);
+builder.Services.AddAuditLog(LinuxAccounts.FindName, () => LinuxSwitches.Audit(webFolders));
+builder.Services.AddFiles<LinuxFileFacts>("files/autostart", LinuxAutostart.Watches);
+builder.Services.AddFiles<LinuxFileFacts>("files/web", FileWatch.Scripts(webFolders));
 builder.Services.AddNetwork<ProcNeighborTable>();
 builder.Services.AddCombinedLogs("web/nginx", options.WebLogs.Nginx ?? WebLogOptions.DefaultNginx);
 builder.Services.AddCombinedLogs("web/apache", options.WebLogs.Apache ?? WebLogOptions.DefaultApache);

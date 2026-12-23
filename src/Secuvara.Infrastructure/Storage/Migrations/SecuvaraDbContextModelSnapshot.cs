@@ -224,6 +224,10 @@ namespace Secuvara.Infrastructure.Storage.Migrations
                     b.Property<long>("LastEventAtUtc")
                         .HasColumnType("INTEGER");
 
+                    b.PrimitiveCollection<string>("Links")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
                     b.Property<int>("Outcome")
                         .HasColumnType("INTEGER");
 
@@ -258,6 +262,9 @@ namespace Secuvara.Infrastructure.Storage.Migrations
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Excerpt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("File")
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Host")
@@ -312,16 +319,16 @@ namespace Secuvara.Infrastructure.Storage.Migrations
                     b.Property<long>("FirstSeenAtUtc")
                         .HasColumnType("INTEGER");
 
-                    b.Property<string>("GroupKey")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
-
                     b.Property<string>("Host")
                         .IsRequired()
                         .HasColumnType("TEXT");
 
                     b.Property<long>("LastSeenAtUtc")
                         .HasColumnType("INTEGER");
+
+                    b.PrimitiveCollection<string>("Links")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
 
                     b.Property<int>("Outcome")
                         .HasColumnType("INTEGER");
@@ -341,8 +348,6 @@ namespace Secuvara.Infrastructure.Storage.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("LastSeenAtUtc");
-
-                    b.HasIndex("GroupKey", "LastSeenAtUtc");
 
                     b.ToTable("Incidents");
                 });

@@ -1,0 +1,12 @@
+id: HOST-002
+version: 1
+type: match
+event: host.service-added
+# Installing software does this too, so it is only a hint. Its value is in the story around it.
+groupBy: account
+cooldown: 1h
+severity: medium
+confidence: medium
+stage: persistence
+outcome: unknown
+mitre: [T1543]

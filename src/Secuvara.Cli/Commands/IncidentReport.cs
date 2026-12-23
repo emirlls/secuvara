@@ -11,7 +11,8 @@ internal static class IncidentReport
         Json.Write(new ListPart(CurrentSchemaVersion, reply.Incidents.Select(ToPart)));
 
     public static string ToJson(IncidentDetails details) =>
-        Json.Write(new DetailsPart(CurrentSchemaVersion, ToPart(details.Incident), details.Alerts.Select(ToPart)));
+        Json.Write(new DetailsPart(
+            CurrentSchemaVersion, ToPart(details.Incident), details.Alerts.Select(ToPart), details.Related.Select(ToPart)));
 
     private static IncidentPart ToPart(Incident incident) => new(
         incident.Id,
@@ -29,6 +30,7 @@ internal static class IncidentReport
         alert.Description,
         alert.Advice,
         alert.MitreTechniques,
+        Json.Name(alert.Stage),
         Json.Name(alert.Severity),
         Json.Name(alert.Confidence),
         alert.EventCount,
@@ -43,7 +45,7 @@ internal static class IncidentReport
 
     private sealed record ListPart(int SchemaVersion, IEnumerable<IncidentPart> Incidents);
 
-    private sealed record DetailsPart(int SchemaVersion, IncidentPart Incident, IEnumerable<AlertPart> Alerts);
+    private sealed record DetailsPart(int SchemaVersion, IncidentPart Incident, IEnumerable<AlertPart> Alerts, IEnumerable<IncidentPart> Related);
 
     private sealed record IncidentPart(
         long Id,
@@ -61,6 +63,7 @@ internal static class IncidentReport
         string Description,
         IEnumerable<string> Advice,
         IEnumerable<string> MitreTechniques,
+        string Stage,
         string Severity,
         string Confidence,
         int EventCount,

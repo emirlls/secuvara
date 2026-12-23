@@ -1,0 +1,16 @@
+id: SCAN-001
+version: 1
+type: threshold
+event: net.blocked
+# Background noise of the internet tries one or two ports per address. A scan tries hundreds, but
+# ufw only logs the first ten of them unless its log level is high.
+count: 8
+distinct: target
+within: 10m
+groupBy: source
+cooldown: 30m
+severity: low
+confidence: high
+stage: reconnaissance
+outcome: attempted
+mitre: [T1046]

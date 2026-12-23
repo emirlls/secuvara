@@ -137,7 +137,9 @@ jobs:
         run: packaging/windows/test-package.ps1 (Get-Item packages/release/*.msi) (Get-Item packages/upgrade/*.msi)
       - name: Test on Ubuntu
         if: runner.os == 'Linux' && !matrix.container
-        run: sudo bash packaging/linux/test-package.sh packages/release/*.deb packages/upgrade/*.deb
+        run: |
+          sudo apt-get update && sudo apt-get install --yes auditd
+          sudo bash packaging/linux/test-package.sh packages/release/*.deb packages/upgrade/*.deb
       - name: Test in a container with systemd
         if: matrix.container
         run: |

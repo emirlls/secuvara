@@ -132,7 +132,7 @@ public sealed partial class PanelAccessTests : PanelTestBase
         var url = RouteParameter().Replace(path, match => match.Value switch
         {
             "{id:long}" => "999999",
-            "{id:guid}" => $"{Guid.NewGuid()}",
+            "{id:guid}" or "{alertId:guid}" => $"{Guid.NewGuid()}",
             _ => "none",
         });
         using var response = await client.SendAsync(

@@ -40,6 +40,48 @@ AUTH-003:
     - Hesabın sahibine girişi kendisinin yapıp yapmadığını sorun. Bunu o hesabın e-postası üzerinden sormayın.
     - Kendisi değilse hesabı kapatın, oturumlarını sonlandırın ve parolasını değiştirin.
     - Girişten sonra oluşturulan kullanıcı, servis ve zamanlanmış görevleri arayın.
+HOST-001:
+  title: Bir hesap yönetici oldu
+  description: Bir hesap, makine veya etki alanı üzerinde tam yetki aldı. Saldırganlar bunu geri dönebilmek için yapar. Linux hesap dosyalarında doğrudan yapılan değişiklikler fark edilmez.
+  advice:
+    - Sunucuyu yöneten kişiye bunun planlı olup olmadığını sorun. Kanıtta iki hesabın da adı yazar.
+    - Planlı değilse yetkiyi geri alın, hesabı kapatın ve yetkiyi veren hesabın parolasını değiştirin.
+    - O andan beri iki hesabın neler yaptığına bakın.
+HOST-002:
+  title: Yeni bir hizmet kuruldu
+  description: Artık bir program, yeniden başlatmadan sonra bile arka planda çalışıyor. Yazılım kurmak veya güncellemek de buna yol açar. Sürücüler ve sistem paketlerinden gelen hizmetler bildirilmez.
+  advice:
+    - O sırada yazılım kurulup kurulmadığını kontrol edin.
+    - Kanıttaki programa bakın. Rastgele bir ad, geçici bir klasör veya bir komut satırı şüphelidir.
+    - Kimse bilmiyorsa hizmeti durdurun, programın bir kopyasını saklayın ve nasıl geldiğini araştırın.
+HOST-003:
+  title: Yeni bir zamanlanmış görev oluşturuldu
+  description: Artık bir program belirli zamanlarda kendiliğinden başlıyor. Saldırganlar geri dönmek için, birçok program da güncellemeleri için bunu kullanır. Windows'un Microsoft klasöründeki görevler bildirilmez.
+  advice:
+    - O sırada yazılım kurulup kurulmadığını veya bir iş tanımlanıp tanımlanmadığını kontrol edin.
+    - Kanıttaki komuta bakın. İndirme komutları ve okunamayan metinler şüphelidir.
+    - Kimse bilmiyorsa görevi kapatın ve nasıl geldiğini araştırın.
+HOST-004:
+  title: Web sunucusu komut satırı başlattı
+  description: Bir web sitesi, sunucuya komut çalıştırttı. Saldırganlar başarılı bir saldırıdan sonra etrafa böyle bakar. Bazı siteler bunu bilerek yapar, örneğin resim boyutlandırmak için.
+  advice:
+    - Kanıttaki komuta bakın. whoami, id, curl veya wget gibi komutlar bir web sitesinin parçası değildir.
+    - Komutu tanımıyorsanız siteyi yayından kaldırın, dosyalarını ve loglarını saklayın.
+    - Web sunucusunun logunda aynı saniyede gönderilen isteği arayın.
+HOST-005:
+  title: Yükleme klasöründe bir program belirdi
+  description: Ziyaretçilerin resim gibi dosyaları için ayrılmış bir klasöre betik kaydedildi. Saldırganlar arka kapıyı böyle yerleştirir. Sitenin diğer klasörlerindeki betikler bildirilmez, çünkü her güncelleme yenilerini ekler.
+  advice:
+    - Dosyayı tarayıcıda değil bir metin düzenleyicide açın ve siteye ait olup olmadığını kontrol edin.
+    - Ait değilse erişimi kapatın, bir kopyasını saklayın ve aynı tarihli başka dosyaları arayın.
+    - Web sunucusunu, yükleme klasörlerinde hiçbir zaman betik çalıştırmayacak biçimde ayarlayın.
+SCAN-001:
+  title: Tek kaynak çok sayıda port deniyor
+  description: Aynı kaynak, güvenlik duvarının hepsini reddettiği çok sayıda farklı port denedi. Saldırganlar hangi hizmetlerin olduğunu böyle öğrenir. İnternette bu sürekli olur; kendi ağınızın içinden geliyorsa ilgilenmeyi hak eder. Yalnızca güvenlik duvarının reddettikleri görülür, çok yavaş taramalar fark edilmez.
+  advice:
+    - Kaynağın kendi ağınıza veya bir güvenlik testine ait olup olmadığını kontrol edin.
+    - Kendi cihazınızsa bunu hangi programın yaptığını bulun. Cihaza zararlı yazılım bulaşmış olabilir.
+    - Yalnızca erişilmesi gereken hizmetlerin açık olduğundan emin olun.
 SELF-001:
   title: Secuvara artık her şeyi göremiyor
   description: Sensör veya veri kaynaklarından biri çalışmayı bıraktı. Bu düzeltilene kadar saldırılar fark edilmeyebilir.
@@ -89,3 +131,10 @@ WEB-005:
     - Kanıttaki adresi kendiniz açın ve ne gösterdiğine bakın.
     - Dosya oradaysa erişimi hemen kapatın, içindeki her parolayı ve anahtarı değiştirin.
     - Aynı kaynaktan gelen diğer istekleri inceleyin.
+WEB-006:
+  title: Yükleme klasöründeki bir betik yanıt verdi
+  description: Bir ziyaretçi, resim ve belgeler için ayrılmış bir klasördeki programı çağırdı ve sunucu bunu reddetmedi. Saldırganlar arka kapıyı böyle kullanır. Bu bir kanıt değildir; bazı siteler her adrese başarılı yanıt döner.
+  advice:
+    - Kanıttaki dosyanın var olup olmadığını ve siteye ait olup olmadığını kontrol edin.
+    - Tanımıyorsanız erişimi hemen kapatın ve bir kopyasını saklayın.
+    - Bu kaynağın başka neler istediğine bakın.

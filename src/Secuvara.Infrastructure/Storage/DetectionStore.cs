@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Secuvara.Application.Detection;
 using Secuvara.Application.Mail;
+using Secuvara.Domain.Detection;
 using Secuvara.Domain.Incidents;
 
 namespace Secuvara.Infrastructure.Storage;
@@ -47,12 +48,12 @@ internal sealed class DetectionStore(IDbContextFactory<SecuvaraDbContext> contex
     }
 
     public async Task<Incident?> FindOpenIncidentAsync(
-        string groupKey, DateTimeOffset seenAfter, CancellationToken cancellationToken)
+        IReadOnlyCollection<string> links, DateTimeOffset seenAfter, CancellationToken cancellationToken)
     {
         await using var context = await contextFactory.CreateDbContextAsync(cancellationToken);
 
         return await context.Incidents.AsNoTracking()
-            .Where(i => i.GroupKey == groupKey && i.LastSeenAtUtc >= seenAfter)
+            .Where(i => i.LastSeenAtUtc >= seenAfter && i.Links.Any(link => links.Contains(link)))
             .Where(i => i.Status == IncidentStatus.New || i.Status == IncidentStatus.Investigating)
             .OrderByDescending(i => i.LastSeenAtUtc)
             .FirstOrDefaultAsync(cancellationToken);
@@ -62,6 +63,25 @@ internal sealed class DetectionStore(IDbContextFactory<SecuvaraDbContext> contex
     {
         await using var context = await contextFactory.CreateDbContextAsync(cancellationToken);
         return await context.Incidents.AsNoTracking().SingleAsync(i => i.Id == id, cancellationToken);
+    }
+
+    public async Task<IReadOnlyList<Alert>> ListAlertsAsync(long incidentId, CancellationToken cancellationToken)
+    {
+        await using var context = await contextFactory.CreateDbContextAsync(cancellationToken);
+        return await context.Alerts.AsNoTracking()
+            .Where(a => a.IncidentId == incidentId)
+            .ToListAsync(cancellationToken);
+    }
+
+    public async Task SeparateAsync(
+        Incident remaining, Incident separated, Alert alert, CancellationToken cancellationToken)
+    {
+        await using var context = await contextFactory.CreateDbContextAsync(cancellationToken);
+
+        context.Incidents.Add(separated);
+        context.Incidents.Update(remaining).Property(i => i.Status).IsModified = false;
+        context.Alerts.Update(alert);
+        await context.SaveChangesAsync(cancellationToken);
     }
 
     public async Task CommitAsync(IngestionResult result, CancellationToken cancellationToken)
@@ -85,10 +105,10 @@ internal sealed class DetectionStore(IDbContextFactory<SecuvaraDbContext> contex
         await SavePositionAsync(context, result, cancellationToken);
         await context.SaveChangesAsync(cancellationToken);
 
-        if (result.NewAlerts.Count > 0)
-        {
-            var evidence = result.NewAlerts.SelectMany(a => a.EvidenceIds).Distinct().ToList();
+        var evidence = result.NewAlerts.Concat(result.ChangedAlerts).SelectMany(a => a.EvidenceIds).Distinct().ToList();
 
+        if (evidence.Count > 0)
+        {
             await context.Events
                 .Where(e => evidence.Contains(e.Id))
                 .ExecuteUpdateAsync(

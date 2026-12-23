@@ -1,0 +1,11 @@
+id: HOST-003
+version: 1
+type: match
+event: host.task-added
+groupBy: account
+cooldown: 1h
+severity: medium
+confidence: medium
+stage: persistence
+outcome: unknown
+mitre: [T1053]

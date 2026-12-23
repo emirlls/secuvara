@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { type Activity, type Alert, type IncidentDetails, type Status, send, useApi } from '../api';
-import { Load } from '../components/Feedback';
+import { ErrorText, Load } from '../components/Feedback';
 import { Form, Select, useAction } from '../components/Form';
+import { IncidentTable } from '../components/IncidentTable';
 import { Severity } from '../components/Severity';
 import { useTexts } from '../i18n';
-import { Link } from '../router';
+import { Link, navigate } from '../router';
 import { useSession } from '../session';
 
 const statuses: Status[] = ['new', 'investigating', 'resolved', 'falsePositive'];
@@ -20,7 +21,7 @@ export function IncidentPage({ id }: { id: string }) {
         <Link href="/incidents">{t('incident.back')}</Link>
       </p>
       <Load from={details}>
-        {({ incident, alerts, activities }) => (
+        {({ incident, alerts, activities, related }) => (
           <>
             <h1>{incident.title}</h1>
             <dl className="facts">
@@ -35,12 +36,27 @@ export function IncidentPage({ id }: { id: string }) {
               <Fact name={t('incident.firstSeen')}>{formatTime(incident.firstSeenAt)}</Fact>
               <Fact name={t('incidents.lastSeen')}>{formatTime(incident.lastSeenAt)}</Fact>
             </dl>
+            {alerts.length > 1 && (
+              <section>
+                <h2>{t('incident.story')}</h2>
+                <Story alerts={alerts} />
+              </section>
+            )}
             <section>
               <h2>{t('incident.findings')}</h2>
               {alerts.map((alert) => (
-                <Finding key={`${alert.ruleId}-${alert.firstEventAt}`} alert={alert} />
+                <Finding key={alert.id} alert={alert}>
+                  {alerts.length > 1 && can('handleIncidents') && <Separate id={incident.id} alert={alert} />}
+                </Finding>
               ))}
             </section>
+            {related.length > 0 && (
+              <section>
+                <h2>{t('incident.related')}</h2>
+                <p>{t('incident.relatedHelp')}</p>
+                <IncidentTable incidents={related} />
+              </section>
+            )}
             <section>
               <h2>{t('incident.handling')}</h2>
               <Activities activities={activities} />
@@ -64,19 +80,63 @@ function Fact({ name, children }: { name: string; children: React.ReactNode }) {
   );
 }
 
-export function Finding({ alert }: { alert: Alert }) {
+/** The findings in the order in which they happened, each as one step. */
+function Story({ alerts }: { alerts: Alert[] }) {
   const { t, formatTime } = useTexts();
 
   return (
-    <article className="finding">
+    <ol className="story">
+      {alerts.map((alert) => (
+        <li key={alert.id}>
+          <time dateTime={alert.firstEventAt}>{formatTime(alert.firstEventAt)}</time>
+          <strong>{t(`stage.${alert.stage}`)}</strong>
+          <a href={`#${alert.id}`}>{alert.title}</a>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+function Separate({ id, alert }: { id: number; alert: Alert }) {
+  const { t } = useTexts();
+  const action = useAction();
+
+  return (
+    <div>
+      <button
+        type="button"
+        disabled={action.isBusy}
+        aria-label={`${t('incident.separate')}: ${alert.title}`}
+        title={t('incident.separateHelp')}
+        onClick={() =>
+          void action.run(async () => {
+            const separated = await send<{ id: number }>('POST', `/incidents/${id}/alerts/${alert.id}/separate`);
+            navigate(`/incidents/${separated.id}`);
+          })
+        }
+      >
+        {t('incident.separate')}
+      </button>
+      {action.error && <ErrorText error={action.error} />}
+    </div>
+  );
+}
+
+export function Finding({ alert, children }: { alert: Alert; children?: React.ReactNode }) {
+  const { t, formatTime } = useTexts();
+
+  return (
+    <article className="finding" id={alert.id}>
       <h3>{alert.title}</h3>
       <p>{alert.description}</p>
       <p className="muted">
-        {t('incident.events', {
-          count: alert.eventCount,
-          from: formatTime(alert.firstEventAt),
-          to: formatTime(alert.lastEventAt),
-        })}
+        {alert.eventCount === 1
+          ? t('incident.oneEvent', { time: formatTime(alert.firstEventAt) })
+          : t('incident.events', {
+              count: alert.eventCount,
+              from: formatTime(alert.firstEventAt),
+              to: formatTime(alert.lastEventAt),
+            })}
         . {t('incident.confidence', { confidence: t(`confidence.${alert.confidence}`) })}.{' '}
         {[alert.ruleId, ...alert.mitreTechniques].join(', ')}
       </p>
@@ -87,6 +147,7 @@ export function Finding({ alert }: { alert: Alert }) {
         ))}
       </ol>
       <EvidenceList alert={alert} />
+      {children}
     </article>
   );
 }

@@ -4,7 +4,11 @@ using System.Text.Json;
 
 namespace Secuvara.Sensor.Parsing;
 
-public sealed record JournalEntry(string Cursor, DateTimeOffset TimeUtc, string Message);
+/// <param name="Cursor">Identifies the entry.</param>
+/// <param name="TimeUtc">When the journal received it.</param>
+/// <param name="Message">What the program wrote.</param>
+/// <param name="LoginUserId">Who logged in, even if that person became somebody else since. Null for services.</param>
+public sealed record JournalEntry(string Cursor, DateTimeOffset TimeUtc, string Message, string? LoginUserId = null);
 
 /// <summary>Reads one line of <c>journalctl --output=json</c>.</summary>
 public static class JournalEntryParser
@@ -21,7 +25,8 @@ public static class JournalEntryParser
             return new JournalEntry(
                 root.GetProperty("__CURSOR").GetString()!,
                 DateTimeOffset.UnixEpoch.AddMicroseconds(microseconds),
-                root.TryGetProperty("MESSAGE", out var message) ? ReadMessage(message) : string.Empty);
+                root.TryGetProperty("MESSAGE", out var message) ? ReadMessage(message) : string.Empty,
+                root.TryGetProperty("_AUDIT_LOGINUID", out var login) ? login.GetString() : null);
         }
         catch (Exception exception) when (exception is JsonException or KeyNotFoundException or InvalidOperationException)
         {

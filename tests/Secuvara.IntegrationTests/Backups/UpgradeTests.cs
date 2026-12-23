@@ -33,6 +33,26 @@ public sealed class UpgradeTests : IDisposable
     }
 
     [Fact]
+    public async Task Alerts_of_an_older_version_still_belong_together()
+    {
+        await CreateDatabaseAsync(migration: "Mail");
+        await using (var old = Open(Database))
+        {
+            await old.Database.ExecuteSqlAsync($"""
+                INSERT INTO Incidents (Id, Status, GroupKey, SourceIp, Host, Severity, Stage, Outcome, FirstSeenAtUtc, LastSeenAtUtc)
+                VALUES (7, 0, 'ip:203.0.113.7', '203.0.113.7', 'server-1', 2, 2, 1, 1, 1)
+                """, Token);
+        }
+
+        await using (await RunningServer.StartAsync(_test))
+        {
+        }
+
+        await using var context = Open(Database);
+        Assert.Equal(["ip:203.0.113.7"], (await context.Incidents.SingleAsync(Token)).Links);
+    }
+
+    [Fact]
     public async Task A_current_database_is_not_copied()
     {
         await using (await RunningServer.StartAsync(_test))

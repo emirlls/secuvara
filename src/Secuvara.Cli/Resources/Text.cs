@@ -265,6 +265,8 @@ internal static class Text
 
     public static string RecipientSetDescription => Get();
 
+    public static string RelatedIncidents => Get();
+
     public static string ReportDescription => Get();
 
     public static string ReportFormatDescription => Get();
@@ -379,7 +381,21 @@ internal static class Text
 
     public static string SourceStarting => Get();
 
+    public static string SourceTurnedOff => Get();
+
     public static string SourceWorking => Get();
+
+    public static string StageAccess => Get();
+
+    public static string StageAccessAttempt => Get();
+
+    public static string StageImpact => Get();
+
+    public static string StageNone => Get();
+
+    public static string StagePersistence => Get();
+
+    public static string StageReconnaissance => Get();
 
     public static string State => Get();
 

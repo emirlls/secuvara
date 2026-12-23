@@ -40,6 +40,48 @@ AUTH-003:
     - Ask the owner of the account whether this was them. Do not ask by mail from that account.
     - If it was not, disable the account, end its sessions and change its password.
     - Look for new users, services and scheduled tasks created after the login.
+HOST-001:
+  title: An account became an administrator
+  description: An account got full control over the machine or the domain. Attackers do this to be able to come back. Changes made directly in the account files of Linux are not noticed.
+  advice:
+    - Ask whoever manages the server whether this was planned. The evidence names both accounts.
+    - If not, remove the rights, disable the account and change the password of whoever gave them.
+    - Look at what both accounts did since.
+HOST-002:
+  title: A new service was installed
+  description: From now on a program runs in the background, even after a restart. Installing or updating software does this too. Drivers and services from packages of the system are not reported.
+  advice:
+    - Check whether software was installed at that time.
+    - Look at the program in the evidence. A random name, a temporary folder or a command line is suspicious.
+    - If nobody knows it, stop the service, keep a copy of the program and look for how it got there.
+HOST-003:
+  title: A new scheduled task was created
+  description: From now on a program starts by itself at certain times. Attackers use this to come back, and many programs use it for their updates. Tasks in the Microsoft folder of Windows are not reported.
+  advice:
+    - Check whether software was installed or a job was set up at that time.
+    - Look at the command in the evidence. Downloads and unreadable text are suspicious.
+    - If nobody knows it, disable the task and look for how it got there.
+HOST-004:
+  title: The web server started a command line
+  description: A website made the server run a command. After a successful attack this is how attackers look around. Some websites do it on purpose, for example to resize pictures.
+  advice:
+    - Look at the command in the evidence. Commands such as whoami, id, curl or wget are not part of a website.
+    - If you do not know the command, take the website offline and keep its files and logs.
+    - Look in the log of the web server for the request that was sent at the same second.
+HOST-005:
+  title: A program appeared in an upload folder
+  description: A script was stored in a folder that is meant for files of visitors, such as pictures. This is how attackers place a back door. Scripts in other folders of the website are not reported, because every update adds some.
+  advice:
+    - Open the file in an editor, not in a browser, and check whether it belongs to the website.
+    - If not, block access to it, keep a copy and look for more files with the same date.
+    - Configure the web server so that it never runs scripts in upload folders.
+SCAN-001:
+  title: One source is trying many ports
+  description: The same source tried many different ports, all of which the firewall refused. This is how attackers find out which services exist. On the internet this happens all the time. From inside your own network it deserves attention. Only what the firewall refuses is visible, and very slow scans are not noticed.
+  advice:
+    - Check whether the source belongs to your own network or to a security test.
+    - If it is a device of your own, find out which program does this. It may be infected.
+    - Make sure that only services that must be reachable are open.
 SELF-001:
   title: Secuvara can no longer see everything
   description: The sensor or one of its data sources stopped working. Attacks may go unnoticed until this is fixed.
@@ -89,3 +131,10 @@ WEB-005:
     - Open the address in the evidence yourself and look at what it shows.
     - If the file is there, block it at once and change every password and key it contains.
     - Look for other requests from the same source.
+WEB-006:
+  title: A script in an upload folder answered
+  description: A visitor called a program in a folder that is meant for pictures and documents, and the server did not refuse. This is how attackers use a back door. This is no proof, because some websites answer every address with success.
+  advice:
+    - Check whether the file in the evidence exists and belongs to the website.
+    - If it is unknown, block access to it at once and keep a copy.
+    - Look at everything else that this source requested.

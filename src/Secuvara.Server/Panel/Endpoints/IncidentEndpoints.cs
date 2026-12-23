@@ -15,6 +15,8 @@ internal static class IncidentEndpoints
     {
         api.MapGet("/incidents", ListAsync).Require(Permission.ViewIncidents);
         api.MapGet("/incidents/{id:long}", GetAsync).Require(Permission.ViewIncidents);
+        api.MapPost("/incidents/{id:long}/alerts/{alertId:guid}/separate", SeparateAsync)
+            .Require(Permission.HandleIncidents);
         api.MapPost("/incidents/{id:long}/activities", AddActivityAsync).Require(Permission.HandleIncidents);
     }
 
@@ -72,11 +74,13 @@ internal static class IncidentEndpoints
             {
                 var text = rules.Describe(alert.RuleId, language);
                 return new AlertView(
+                    alert.Id,
                     alert.RuleId,
                     text.Title,
                     text.Description,
                     text.Advice,
                     rules.MitreTechniques(alert.RuleId),
+                    alert.Stage,
                     alert.Severity,
                     alert.Confidence,
                     alert.EventCount,
@@ -87,8 +91,15 @@ internal static class IncidentEndpoints
                             new EvidenceView(e.OccurredAtUtc, e.Type, e.Source, e.User, e.Excerpt))]
                         : null);
             })],
-            [.. details.Activities.Select(a => new ActivityView(a.Id, a.AtUtc, a.Author, a.Status, a.Note))]));
+            [.. details.Activities.Select(a => new ActivityView(a.Id, a.AtUtc, a.Author, a.Status, a.Note))],
+            [.. details.Related.Select(summary => ToRow(summary, rules, language))]));
     }
+
+    private static async Task<IResult> SeparateAsync(
+        long id, Guid alertId, HttpContext context, IncidentHandling handling, CancellationToken cancellationToken) =>
+        await handling.SeparateAsync(context.GetActor(), id, alertId, cancellationToken) is { } separated
+            ? Results.Ok(new SeparatedIncident(separated))
+            : Results.NotFound();
 
     private static async Task<IResult> AddActivityAsync(
         long id,
@@ -130,15 +141,20 @@ internal static class IncidentEndpoints
     private sealed record IncidentList(IReadOnlyList<IncidentRow> Incidents, int Total, int PageSize);
 
     private sealed record IncidentView(
-        IncidentRow Incident, IReadOnlyList<AlertView> Alerts, IReadOnlyList<ActivityView> Activities);
+        IncidentRow Incident,
+        IReadOnlyList<AlertView> Alerts,
+        IReadOnlyList<ActivityView> Activities,
+        IReadOnlyList<IncidentRow> Related);
 
     /// <param name="Evidence">Null when the role of the reader does not allow to see it.</param>
     private sealed record AlertView(
+        Guid Id,
         string RuleId,
         string Title,
         string Description,
         IReadOnlyList<string> Advice,
         IReadOnlyList<string> MitreTechniques,
+        AttackStage Stage,
         Severity Severity,
         Confidence Confidence,
         int EventCount,
@@ -151,6 +167,8 @@ internal static class IncidentEndpoints
 
     private sealed record ActivityView(
         long Id, DateTimeOffset At, string Author, IncidentStatus? Status, string? Note);
+
+    private sealed record SeparatedIncident(long Id);
 
     private sealed record ActivityRequest(IncidentStatus? Status = null, string? Note = null);
 }

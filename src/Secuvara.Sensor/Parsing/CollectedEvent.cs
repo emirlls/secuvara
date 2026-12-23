@@ -4,6 +4,12 @@ namespace Secuvara.Sensor.Parsing;
 public sealed record CollectedEvent(
     string Type, DateTimeOffset OccurredAtUtc, string SourceRef, string? SourceIp, string? User, string Excerpt)
 {
+    /// <summary>What was aimed at or added, such as a port, an account or a service.</summary>
+    public string? Target { get; init; }
+
+    /// <summary>The path of the file the event is about.</summary>
+    public string? File { get; init; }
+
     /// <summary>Set for web requests, which the server examines itself.</summary>
     public CollectedWebRequest? Web { get; init; }
 }

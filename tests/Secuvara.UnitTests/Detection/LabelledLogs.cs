@@ -13,6 +13,8 @@ internal enum LogKind
     Sshd,
     Windows,
     Combined,
+    Firewall,
+    Accounts,
 }
 
 /// <summary>
@@ -94,7 +96,27 @@ internal static class LabelledLogs
         Web("a published key", "WEB-005", [(0, Get("/.ssh/id_rsa", 200))]),
         Web("a published AWS profile", "WEB-005", [(0, Get("/.aws/credentials", 200))]),
 
+        Web("a web shell in the uploads of WordPress", "WEB-006", [(0, Get("/wp-content/uploads/2026/01/x.php?c=id", 200))]),
+
+        // Port scans
+        Firewall("nmap, as far as ufw logs it", "SCAN-001", Repeat(10, 0, i => Refused(Attacker, 20 + i))),
+        Firewall("nmap without SYN", "SCAN-001", Repeat(20, 0, i => Refused(Attacker, 20 + i, "FIN PSH"))),
+        Firewall("a scan of services over UDP", "SCAN-001", Repeat(20, 1, i => Refused(Attacker, 100 + i, protocol: "UDP"))),
+        Firewall("a very slow scan", "SCAN-001", Repeat(20, 120, i => Refused(Attacker, 20 + i))),
+
+        // Changes on the machine
+        Accounts("a new administrator on Linux", "HOST-001", [(0, "add 'mallory' to group 'sudo'")]),
+        Accounts("a second root", "HOST-001", [(0, "new user: name=toor, UID=0, GID=0, home=/root, shell=/bin/sh, from=none")]),
+        Windows("a new administrator on Windows", "HOST-001", [(0, NewAdministrator)]),
+
         // Ordinary days
+        Firewall("background noise of the internet", null,
+            Repeat(200, 5, i => Refused($"198.51.100.{i % 100}", i % 2 == 0 ? 23 : 445))),
+        Firewall("late answers of websites", null, Repeat(100, 1, i => Refused(Visitor, 40000 + i, "ACK FIN"))),
+        Firewall("late answers of a name server", null, Repeat(100, 1, i => Refused(Visitor, 40000 + i, protocol: "UDP", from: 53))),
+        Accounts("a new employee", null,
+            [(0, "new user: name=carla, UID=1005, GID=1005, home=/home/carla, shell=/bin/bash, from=/dev/pts/0"), (1, "add 'carla' to group 'office'")]),
+        Web("an upload form", null, [(0, Get("/upload.php", 200, ip: Visitor)), (5, Get("/uploads/photo.jpg", 200, ip: Visitor))]),
         Ssh("a forgotten password", null,
             [.. Repeat(3, 10, i => Failed("anna", i, Visitor)), (40, $"Accepted password for anna from {Visitor} port 50010 ssh2")]),
         Ssh("one mistake an hour", null, Repeat(24, 3600, i => Failed("anna", i, Visitor))),
@@ -121,6 +143,18 @@ internal static class LabelledLogs
         Web("filters with numbers", null, [(0, Get("/shop?size=1&and=2&price=10-20&sort=price%20asc", 200, ip: Visitor))]),
     ];
 
+    private const string NewAdministrator = """
+        <Event xmlns="http://schemas.microsoft.com/win/2004/08/events/event">
+          <System>
+            <EventID>4732</EventID><TimeCreated SystemTime="2026-01-01T12:00:00.0000000Z" /><EventRecordID>1</EventRecordID>
+          </System>
+          <EventData>
+            <Data Name="MemberSid">S-1-5-21-1-2-3-1005</Data><Data Name="TargetSid">S-1-5-32-544</Data>
+            <Data Name="SubjectUserName">anna</Data>
+          </EventData>
+        </Event>
+        """;
+
     private const string LogCleared = """
         <Event xmlns="http://schemas.microsoft.com/win/2004/08/events/event">
           <System>
@@ -141,6 +175,16 @@ internal static class LabelledLogs
 
     private static LabelledLog Windows(string name, string? rule, IReadOnlyList<(int, string)> lines) =>
         new(name, rule, LogKind.Windows, lines);
+
+    private static LabelledLog Firewall(string name, string? rule, IReadOnlyList<(int, string)> lines) =>
+        new(name, rule, LogKind.Firewall, lines);
+
+    private static LabelledLog Accounts(string name, string? rule, IReadOnlyList<(int, string)> lines) =>
+        new(name, rule, LogKind.Accounts, lines);
+
+    private static string Refused(string source, int port, string flags = "SYN", string protocol = "TCP", int from = 50000) =>
+        $"[UFW BLOCK] IN=eth0 OUT= SRC={source} DST=10.0.0.5 LEN=60 PROTO={protocol} SPT={from} DPT={port} "
+        + (protocol == "TCP" ? $"WINDOW=1024 RES=0x00 {flags} URGP=0" : "LEN=8");
 
     private static LabelledLog Web(string name, string? rule, IReadOnlyList<(int, string)> lines) =>
         new(name, rule, LogKind.Combined, lines);

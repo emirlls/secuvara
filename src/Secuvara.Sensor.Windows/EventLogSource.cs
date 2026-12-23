@@ -12,7 +12,7 @@ namespace Secuvara.Sensor.Windows;
 
 /// <summary>Polls a Windows event log. Its position is the number of the last record it looked at.</summary>
 internal sealed partial class EventLogSource(
-    string logName, string query, Func<string, CollectedEvent?> parse, ILogger<EventLogSource> logger) : ILogSource
+    string name, string logName, string query, Func<string, CollectedEvent?> parse, ILogger<EventLogSource> logger) : ILogSource
 {
     private const int MaxBatchSize = 200;
 
@@ -20,15 +20,23 @@ internal sealed partial class EventLogSource(
     private static readonly TimeSpan s_positionInterval = TimeSpan.FromMinutes(1);
 
     /// <summary>
-    /// Failed logons, a cleared log, and successful logons that came over the network. The last
+    /// Failed logons, a cleared log, new members of groups, and successful logons that came over the network. The last
     /// ones are narrowed down here because a domain controller writes a great many of them.
     /// </summary>
     public static string SecurityQuery { get; } =
-        $"*[System[EventID={WindowsSecurityEventParser.LogonFailed} or EventID={WindowsSecurityEventParser.LogCleared}]]"
+        $"*[System[EventID={WindowsSecurityEventParser.LogonFailed} or EventID={WindowsSecurityEventParser.LogCleared}"
+        + $" or EventID={WindowsSecurityEventParser.GlobalGroupMemberAdded}"
+        + $" or EventID={WindowsSecurityEventParser.LocalGroupMemberAdded}"
+        + $" or EventID={WindowsSecurityEventParser.UniversalGroupMemberAdded}]]"
         + $" or *[System[EventID={WindowsSecurityEventParser.LogonSucceeded}]"
         + " and EventData[Data[@Name='LogonType']='3' or Data[@Name='LogonType']='8' or Data[@Name='LogonType']='10']]";
 
-    public string Name => $"eventlog/{logName}";
+    public static string ServiceQuery { get; } =
+        $"*[System[Provider[@Name='Service Control Manager'] and EventID={WindowsServiceEventParser.ServiceInstalled}]]";
+
+    public static string ProcessQuery { get; } = $"*[System[EventID={WindowsProcessEventParser.ProcessCreated}]]";
+
+    public string Name => name;
 
     public async IAsyncEnumerable<LogBatch> ReadAsync(
         string? position, [EnumeratorCancellation] CancellationToken cancellationToken)

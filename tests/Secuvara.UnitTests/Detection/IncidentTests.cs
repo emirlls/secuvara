@@ -1,5 +1,7 @@
 using Secuvara.Domain.Detection;
+using Secuvara.Domain.Events;
 using Secuvara.Domain.Incidents;
+using Secuvara.Infrastructure.Rules;
 using static Secuvara.UnitTests.Detection.TestEvents;
 
 namespace Secuvara.UnitTests.Detection;
@@ -39,6 +41,39 @@ public sealed class IncidentTests
 
         Assert.Equal(42, alert.IncidentId);
     }
+
+    [Fact]
+    public void Knows_everything_that_connects_its_alerts()
+    {
+        var engine = new DetectionEngine(BuiltInRules.Load());
+        var created = Alert(engine, Create(EventTypes.AdministratorAdded, 0, user: "anna", target: "mallory"));
+        var incident = Incident.Open(1, created);
+        Assert.Null(incident.SourceIp);
+
+        incident.Include(Alert(engine, Create(EventTypes.WebUploadedScript, 5, Attacker) with { File = "/uploads/x.php" }));
+
+        Assert.Equal(
+            ["user:server-1:anna", $"ip:{Attacker}", "file:server-1:uploads/x.php"], incident.Links);
+        Assert.Equal(Attacker, incident.SourceIp);
+    }
+
+    [Fact]
+    public void Only_keeps_what_belongs_to_the_alerts_that_are_left()
+    {
+        var first = Alert(Severity.Low, AttackStage.Reconnaissance, AttackOutcome.Unknown, second: 10);
+        var incident = Incident.Open(1, first);
+        incident.Include(Alert(Severity.Critical, AttackStage.Access, AttackOutcome.LikelySucceeded, second: 90));
+
+        incident.Recalculate([first]);
+
+        Assert.Equal(
+            (Severity.Low, AttackStage.Reconnaissance, AttackOutcome.Unknown),
+            (incident.Severity, incident.Stage, incident.Outcome));
+        Assert.Equal((Start.AddSeconds(10), Start.AddSeconds(10)), (incident.FirstSeenAtUtc, incident.LastSeenAtUtc));
+    }
+
+    private static Alert Alert(DetectionEngine engine, SecurityEvent trigger) =>
+        Assert.Single(engine.Process(trigger)).Alert;
 
     private static Alert Alert(
         Severity severity = Severity.Medium,

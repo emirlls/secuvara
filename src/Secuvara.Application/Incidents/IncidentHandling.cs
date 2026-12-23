@@ -1,10 +1,13 @@
 using Secuvara.Application.Access;
+using Secuvara.Application.Audit;
+using Secuvara.Application.Detection;
 using Secuvara.Domain.Incidents;
 
 namespace Secuvara.Application.Incidents;
 
 /// <summary>Records what people decide about incidents.</summary>
-public sealed class IncidentHandling(IIncidentActivityStore store, TimeProvider timeProvider)
+public sealed class IncidentHandling(
+    IIncidentActivityStore store, EventIngestion ingestion, IAuditLog auditLog, TimeProvider timeProvider)
 {
     public const int MaxNoteLength = 4000;
 
@@ -30,6 +33,22 @@ public sealed class IncidentHandling(IIncidentActivityStore store, TimeProvider 
             cancellationToken);
 
         return saved ? HandlingResult.Saved : HandlingResult.NotFound;
+    }
+
+    /// <summary>Returns the ID of the new incident, or null when the alert cannot be separated.</summary>
+    public async Task<long?> SeparateAsync(
+        Actor actor, long incidentId, Guid alertId, CancellationToken cancellationToken)
+    {
+        if (await ingestion.SeparateAsync(incidentId, alertId, cancellationToken) is not { } separated)
+        {
+            return null;
+        }
+
+        await auditLog.WriteAsync(
+            AuditEntry.Create(
+                timeProvider.GetUtcNow(), actor, AuditActions.IncidentSeparated, $"#{incidentId}", after: $"#{separated}"),
+            cancellationToken);
+        return separated;
     }
 }
 

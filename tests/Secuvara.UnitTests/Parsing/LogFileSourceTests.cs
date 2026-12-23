@@ -7,7 +7,7 @@ using Secuvara.Sensor.Sources;
 namespace Secuvara.UnitTests.Parsing;
 
 /// <summary>Reads real files while they grow and are rotated.</summary>
-public sealed class WebLogSourceTests : IDisposable
+public sealed class LogFileSourceTests : IDisposable
 {
     private readonly string _directory = Directory.CreateTempSubdirectory("scv-").FullName;
     private int _next;
@@ -353,10 +353,10 @@ public sealed class WebLogSourceTests : IDisposable
     private Task<Reader> OpenAsync(string? position = null) =>
         OpenAsync(position, "*access*.log", () => new CombinedLogParser());
 
-    private Task<Reader> OpenAsync(string? position, string pattern, Func<IWebLogParser> createParser) =>
+    private Task<Reader> OpenAsync(string? position, string pattern, Func<ILogLineParser> createParser) =>
         Reader.OpenAsync(
-            new WebLogSource(
-                "web/test", [Path.Combine(_directory, pattern)], createParser, TimeProvider.System, NullLogger<WebLogSource>.Instance)
+            new LogFileSource(
+                "web/test", [Path.Combine(_directory, pattern)], createParser, TimeProvider.System, NullLogger<LogFileSource>.Instance)
             { PollInterval = TimeSpan.FromMilliseconds(20) },
             position);
 
@@ -367,7 +367,7 @@ public sealed class WebLogSourceTests : IDisposable
 
         public string Position => batches.Current.Position;
 
-        public static async Task<Reader> OpenAsync(WebLogSource source, string? position)
+        public static async Task<Reader> OpenAsync(LogFileSource source, string? position)
         {
             var stop = CancellationTokenSource.CreateLinkedTokenSource(Token);
             var batches = source.ReadAsync(position, stop.Token).GetAsyncEnumerator(stop.Token);

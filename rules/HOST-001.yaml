@@ -1,0 +1,11 @@
+id: HOST-001
+version: 1
+type: match
+event: account.administrator-added
+groupBy: account
+cooldown: 1h
+severity: high
+confidence: high
+stage: persistence
+outcome: unknown
+mitre: [T1098]
