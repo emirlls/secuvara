@@ -1,4 +1,5 @@
 using System.Net;
+using System.Net.Http.Json;
 using Secuvara.Application.Access;
 using Secuvara.Application.Audit;
 using Secuvara.Application.Users;
@@ -61,7 +62,7 @@ public sealed class SessionTests : PanelTestBase
     {
         using var administrator = await PanelClient.SetUpAdministratorAsync(Server);
         using var client = new PanelClient(Server);
-        var used = Totp.Create(administrator.MfaSecret!);
+        var used = administrator.UsedMfaCode;
         await client.ExpectAsync(
             HttpStatusCode.NoContent,
             HttpMethod.Post,
@@ -91,8 +92,18 @@ public sealed class SessionTests : PanelTestBase
     {
         using var client = new PanelClient(Server);
 
-        await client.ExpectAsync(
-            HttpStatusCode.RequestEntityTooLarge, HttpMethod.Post, "/api/session", SignIn(new string('x', 100_000)));
+        using var request = new HttpRequestMessage(HttpMethod.Post, "/api/session")
+        {
+            Content = JsonContent.Create(SignIn(new string('x', 100_000))),
+        };
+
+        // Waits for the answer before sending the content. Otherwise, the server may close the
+        // connection while the client is still sending, and the answer is lost.
+        request.Headers.ExpectContinue = true;
+
+        using var response = await client.SendAsync(request);
+
+        Assert.Equal(HttpStatusCode.RequestEntityTooLarge, response.StatusCode);
     }
 
     [Fact]

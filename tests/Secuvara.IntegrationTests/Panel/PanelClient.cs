@@ -28,6 +28,9 @@ internal sealed class PanelClient : IDisposable
     /// <summary>The secret of the second factor, once it is set up.</summary>
     public string? MfaSecret { get; private set; }
 
+    /// <summary>The code that confirmed the second factor, which must not work again.</summary>
+    public string? UsedMfaCode { get; private set; }
+
     /// <summary>Creates the first administrator, with a second factor, and signs in.</summary>
     public static async Task<PanelClient> SetUpAdministratorAsync(RunningServer server, string name = "admin")
     {
@@ -43,7 +46,8 @@ internal sealed class PanelClient : IDisposable
     {
         var response = await SendAsync(HttpMethod.Post, "/api/account/mfa", new { password = Password });
         MfaSecret = (await ReadAsync(response)).GetProperty("secret").GetString()!;
-        await ExpectAsync(HttpStatusCode.NoContent, HttpMethod.Put, "/api/account/mfa", new { code = Totp.Create(MfaSecret) });
+        UsedMfaCode = Totp.Create(MfaSecret);
+        await ExpectAsync(HttpStatusCode.NoContent, HttpMethod.Put, "/api/account/mfa", new { code = UsedMfaCode });
     }
 
     /// <summary>Creates a user as this administrator and returns the user's own browser.</summary>
