@@ -1,14 +1,17 @@
-using System.Diagnostics;
 using Google.Protobuf.WellKnownTypes;
 using Grpc.Core;
+using Secuvara.Application.Detection;
+using Secuvara.Application.Incidents;
 using Secuvara.Application.Sensors;
 using Secuvara.Contracts.Ipc.V1;
-using Secuvara.Domain.Sensors;
 
 namespace Secuvara.Server.Ipc;
 
-internal sealed class ManagementService(SensorMonitor monitor, ServerInfo server) : Management.ManagementBase
+internal sealed class ManagementService(
+    SensorMonitor monitor, ServerInfo server, IIncidentReader incidents, RuleCatalog rules) : Management.ManagementBase
 {
+    private const int MaxIncidents = 1000;
+
     public override Task<GetStatusReply> GetStatus(GetStatusRequest request, ServerCallContext context) =>
         Task.FromResult(new GetStatusReply
         {
@@ -17,28 +20,27 @@ internal sealed class ManagementService(SensorMonitor monitor, ServerInfo server
                 Version = server.Version,
                 StartedAt = server.StartedAtUtc.ToTimestamp(),
             },
-            Sensor = ToMessage(monitor.GetStatus()),
+            Sensor = MessageMapping.ToMessage(monitor.GetStatus()),
         });
 
-    private static Contracts.Ipc.V1.SensorStatus ToMessage(Application.Sensors.SensorStatus status)
+    public override async Task<ListIncidentsReply> ListIncidents(
+        ListIncidentsRequest request, ServerCallContext context)
     {
-        var message = new Contracts.Ipc.V1.SensorStatus
+        var found = await incidents.ListAsync(Math.Clamp(request.Limit, 1, MaxIncidents), context.CancellationToken);
+
+        return new ListIncidentsReply
         {
-            Connection = status.State switch
+            Incidents =
             {
-                SensorState.NeverConnected => SensorConnection.NeverConnected,
-                SensorState.Connected => SensorConnection.Connected,
-                SensorState.Lost => SensorConnection.Lost,
-                _ => throw new UnreachableException(),
+                found.Select(summary => MessageMapping.ToMessage(
+                    summary.Incident, rules.Describe(summary.RuleIds[0], request.Language).Title)),
             },
-            LastSeenAt = status.LastSeenAtUtc?.ToTimestamp(),
         };
-
-        if (status.Version is not null)
-        {
-            message.Version = status.Version.ToString();
-        }
-
-        return message;
     }
+
+    public override async Task<Contracts.Ipc.V1.IncidentDetails> GetIncident(
+        GetIncidentRequest request, ServerCallContext context) =>
+        await incidents.FindAsync(request.Id, context.CancellationToken) is { } details
+            ? MessageMapping.ToMessage(details, rules, request.Language)
+            : throw new RpcException(new Status(StatusCode.NotFound, "There is no such incident."));
 }

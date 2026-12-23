@@ -6,7 +6,8 @@ set -euo pipefail
 binaries=$1
 permission_denied=3
 SECUVARA_IPC_ENDPOINT=$(mktemp -d)/server.sock
-export SECUVARA_IPC_ENDPOINT
+SECUVARA_DATA_DIRECTORY=$(mktemp -d)
+export SECUVARA_IPC_ENDPOINT SECUVARA_DATA_DIRECTORY
 
 "$binaries/server/secuvara-server" &
 server=$!

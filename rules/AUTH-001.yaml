@@ -1,0 +1,15 @@
+id: AUTH-001
+version: 1
+type: threshold
+event: auth.failure
+count: 10
+within: 5m
+groupBy: source
+# Windows does not always record the address of a failed logon.
+allowUnknownSource: true
+cooldown: 30m
+severity: medium
+confidence: medium
+stage: accessAttempt
+outcome: attempted
+mitre: [T1110.001]

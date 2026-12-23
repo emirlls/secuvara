@@ -3,19 +3,70 @@ syntax = "proto3";
 package secuvara.ipc.v1;
 
 import "google/protobuf/duration.proto";
+import "google/protobuf/timestamp.proto";
 
 option csharp_namespace = "Secuvara.Contracts.Ipc.V1";
 
 // Called by the sensor.
 service SensorGateway {
   rpc SendHeartbeat (HeartbeatRequest) returns (HeartbeatReply);
+
+  // Tells the sensor where to continue reading a source.
+  rpc GetPosition (GetPositionRequest) returns (GetPositionReply);
+
+  // Saves the events and the new position together, or neither.
+  rpc SendEvents (SendEventsRequest) returns (SendEventsReply);
 }
 
 message HeartbeatRequest {
   string sensor_version = 1;
+  repeated SourceStatus sources = 2;
 }
 
 message HeartbeatReply {
   // How long the sensor should wait before the next heartbeat.
   google.protobuf.Duration next_heartbeat_in = 1;
+}
+
+message SourceStatus {
+  string name = 1;
+  SourceState state = 2;
+}
+
+enum SourceState {
+  SOURCE_STATE_UNSPECIFIED = 0;
+  SOURCE_STATE_STARTING = 1;
+  SOURCE_STATE_WORKING = 2;
+  SOURCE_STATE_PERMISSION_DENIED = 3;
+  SOURCE_STATE_NOT_FOUND = 4;
+  SOURCE_STATE_FAILED = 5;
+}
+
+message GetPositionRequest {
+  string source = 1;
+}
+
+message GetPositionReply {
+  // Not set when the source has never been read.
+  optional string position = 1;
+}
+
+message SendEventsRequest {
+  string source = 1;
+  string host = 2;
+  // Only the sensor understands this value.
+  string position = 3;
+  repeated Event events = 4;
+}
+
+message SendEventsReply {}
+
+message Event {
+  string type = 1;
+  google.protobuf.Timestamp occurred_at = 2;
+  // Identifies the record within its source.
+  string source_ref = 3;
+  optional string source_ip = 4;
+  optional string user = 5;
+  optional string excerpt = 6;
 }

@@ -1,0 +1,11 @@
+id: SELF-002
+version: 1
+type: match
+event: log.cleared
+groupBy: host
+cooldown: 1h
+severity: critical
+confidence: high
+stage: persistence
+outcome: unknown
+mitre: [T1070.001]

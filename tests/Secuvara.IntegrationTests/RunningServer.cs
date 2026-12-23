@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Builder;
-using Secuvara.Contracts.Ipc;
+using Microsoft.Data.Sqlite;
+using Microsoft.Extensions.DependencyInjection;
 using Secuvara.Server;
 
 namespace Secuvara.IntegrationTests;
@@ -10,9 +11,9 @@ internal sealed class RunningServer : IAsyncDisposable
 
     private RunningServer(WebApplication app) => _app = app;
 
-    public static async Task<RunningServer> StartAsync(IpcEndpoint endpoint)
+    public static async Task<RunningServer> StartAsync(TestEndpoint test)
     {
-        var app = ServerHost.Create(endpoint, []);
+        var app = ServerHost.Create(test.Endpoint, test.DataDirectory, []);
 
         try
         {
@@ -27,9 +28,12 @@ internal sealed class RunningServer : IAsyncDisposable
         return new RunningServer(app);
     }
 
+    public T GetService<T>() where T : notnull => _app.Services.GetRequiredService<T>();
+
     public async ValueTask DisposeAsync()
     {
         await _app.StopAsync(CancellationToken.None);
         await _app.DisposeAsync();
+        SqliteConnection.ClearAllPools();
     }
 }

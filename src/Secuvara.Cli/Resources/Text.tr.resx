@@ -12,11 +12,80 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="Advice" xml:space="preserve">
+    <value>Ne yapmalı:</value>
+  </data>
+  <data name="Confidence" xml:space="preserve">
+    <value>güven</value>
+  </data>
+  <data name="ConfidenceHigh" xml:space="preserve">
+    <value>yüksek</value>
+  </data>
+  <data name="ConfidenceLow" xml:space="preserve">
+    <value>düşük</value>
+  </data>
+  <data name="ConfidenceMedium" xml:space="preserve">
+    <value>orta</value>
+  </data>
+  <data name="EvidenceFormat" xml:space="preserve">
+    <value>Kanıt ({1} olayın ilk {0} tanesi):</value>
+  </data>
+  <data name="Host" xml:space="preserve">
+    <value>Makine</value>
+  </data>
+  <data name="Incident" xml:space="preserve">
+    <value>Olay</value>
+  </data>
+  <data name="IncidentId" xml:space="preserve">
+    <value>No</value>
+  </data>
+  <data name="IncidentIdDescription" xml:space="preserve">
+    <value>Olayın "incidents list" komutunda görünen numarası.</value>
+  </data>
+  <data name="IncidentNotFoundFormat" xml:space="preserve">
+    <value>{0} numaralı olay yok.</value>
+  </data>
+  <data name="IncidentsDescription" xml:space="preserve">
+    <value>Secuvara'nın tespit ettiklerini gösterir.</value>
+  </data>
+  <data name="IncidentsListDescription" xml:space="preserve">
+    <value>Olayları listeler; en son hareket görülen en üsttedir.</value>
+  </data>
+  <data name="IncidentsShowDescription" xml:space="preserve">
+    <value>Bir olayı açıklar ve kanıtlarını gösterir.</value>
+  </data>
+  <data name="InvalidLimitFormat" xml:space="preserve">
+    <value>Sınır 1 ile {0} arasında olmalıdır.</value>
+  </data>
   <data name="JsonOptionDescription" xml:space="preserve">
     <value>Sonucu JSON olarak yazar.</value>
   </data>
   <data name="LastSeenFormat" xml:space="preserve">
     <value>son görülme {0}</value>
+  </data>
+  <data name="LastSeenLabel" xml:space="preserve">
+    <value>Son görülme</value>
+  </data>
+  <data name="LimitOptionDescription" xml:space="preserve">
+    <value>En fazla kaç olay gösterileceği.</value>
+  </data>
+  <data name="NoIncidents" xml:space="preserve">
+    <value>Olay yok.</value>
+  </data>
+  <data name="Outcome" xml:space="preserve">
+    <value>Sonuç</value>
+  </data>
+  <data name="OutcomeAttempted" xml:space="preserve">
+    <value>Denendi</value>
+  </data>
+  <data name="OutcomeConfirmed" xml:space="preserve">
+    <value>Doğrulandı</value>
+  </data>
+  <data name="OutcomeLikelySucceeded" xml:space="preserve">
+    <value>Büyük olasılıkla başarılı</value>
+  </data>
+  <data name="Period" xml:space="preserve">
+    <value>Zaman</value>
   </data>
   <data name="PermissionDenied" xml:space="preserve">
     <value>Yetki yok. Bu komutu yönetici veya root olarak çalıştırın.</value>
@@ -39,14 +108,50 @@
   <data name="Server" xml:space="preserve">
     <value>Sunucu</value>
   </data>
+  <data name="ServerError" xml:space="preserve">
+    <value>Sunucu hata bildirdi. Ayrıntılar sunucunun logundadır.</value>
+  </data>
   <data name="ServerRunning" xml:space="preserve">
     <value>Çalışıyor</value>
   </data>
   <data name="ServerUnreachable" xml:space="preserve">
     <value>Secuvara sunucusuna ulaşılamıyor. Servisin çalıştığını kontrol edin.</value>
   </data>
+  <data name="Severity" xml:space="preserve">
+    <value>Önem</value>
+  </data>
+  <data name="SeverityCritical" xml:space="preserve">
+    <value>Kritik</value>
+  </data>
+  <data name="SeverityHigh" xml:space="preserve">
+    <value>Yüksek</value>
+  </data>
+  <data name="SeverityLow" xml:space="preserve">
+    <value>Düşük</value>
+  </data>
+  <data name="SeverityMedium" xml:space="preserve">
+    <value>Orta</value>
+  </data>
   <data name="SinceFormat" xml:space="preserve">
     <value>başlangıç {0}</value>
+  </data>
+  <data name="Source" xml:space="preserve">
+    <value>Kaynak</value>
+  </data>
+  <data name="SourceFailed" xml:space="preserve">
+    <value>Hata. Ayrıntılar sensörün logundadır.</value>
+  </data>
+  <data name="SourceNotFound" xml:space="preserve">
+    <value>Bulunamadı</value>
+  </data>
+  <data name="SourcePermissionDenied" xml:space="preserve">
+    <value>Okuma yetkisi yok</value>
+  </data>
+  <data name="SourceStarting" xml:space="preserve">
+    <value>Başlıyor</value>
+  </data>
+  <data name="SourceWorking" xml:space="preserve">
+    <value>Çalışıyor</value>
   </data>
   <data name="StatusDescription" xml:space="preserve">
     <value>Sunucunun ve sensörün çalışıp çalışmadığını gösterir.</value>

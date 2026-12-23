@@ -16,7 +16,7 @@ public sealed class HeartbeatWorkerTests : IDisposable
     [Fact]
     public async Task The_sensor_reports_to_a_running_server()
     {
-        await using var server = await RunningServer.StartAsync(_test.Endpoint);
+        await using var server = await RunningServer.StartAsync(_test);
         using var sensor = await StartSensorAsync();
 
         await WaitUntilConnectedAsync();
@@ -27,7 +27,7 @@ public sealed class HeartbeatWorkerTests : IDisposable
     {
         using var sensor = await StartSensorAsync();
         await Task.Delay(TimeSpan.FromSeconds(3), TestContext.Current.CancellationToken);
-        await using var server = await RunningServer.StartAsync(_test.Endpoint);
+        await using var server = await RunningServer.StartAsync(_test);
 
         await WaitUntilConnectedAsync();
     }

@@ -1,0 +1,86 @@
+using System.Diagnostics;
+using Secuvara.Domain.Events;
+
+namespace Secuvara.Domain.Detection;
+
+/// <summary>Remembers what one rule needs to know about each source.</summary>
+internal sealed class RuleEvaluator(DetectionRule rule, int maxTrackedSources)
+{
+    private readonly Dictionary<string, RecentEvents> _recent = [];
+
+    /// <summary>Returns the events that satisfy the rule, or nothing.</summary>
+    public Evidence? Observe(string key, SecurityEvent securityEvent) => rule.Condition switch
+    {
+        MatchCondition match => match.EventType == securityEvent.Type
+            ? new Evidence([securityEvent.Id], securityEvent.OccurredAtUtc)
+            : null,
+        ThresholdCondition threshold => ObserveThreshold(threshold, key, securityEvent),
+        SequenceCondition sequence => ObserveSequence(sequence, key, securityEvent),
+        _ => throw new UnreachableException(),
+    };
+
+    private Evidence? ObserveThreshold(ThresholdCondition condition, string key, SecurityEvent securityEvent)
+    {
+        if (securityEvent.Type != condition.EventType || (condition.DistinctUsers && securityEvent.User is null))
+        {
+            return null;
+        }
+
+        var recent = Track(key, condition.Count);
+
+        if (condition.DistinctUsers)
+        {
+            recent.RemoveUser(securityEvent.User!);
+        }
+
+        recent.Add(securityEvent);
+
+        return recent.IsFullWithin(condition.Within, securityEvent.OccurredAtUtc) ? recent.ToEvidence() : null;
+    }
+
+    private Evidence? ObserveSequence(SequenceCondition condition, string key, SecurityEvent securityEvent)
+    {
+        if (securityEvent.Type == condition.EventType)
+        {
+            Track(key, condition.Count).Add(securityEvent);
+            return null;
+        }
+
+        if (securityEvent.Type != condition.FollowedBy
+            || !_recent.TryGetValue(key, out var recent)
+            || !recent.IsFullWithin(condition.Within, securityEvent.OccurredAtUtc))
+        {
+            return null;
+        }
+
+        var preceding = recent.ToEvidence();
+        recent.Clear();
+        return preceding with { EventIds = [.. preceding.EventIds, securityEvent.Id] };
+    }
+
+    private RecentEvents Track(string key, int capacity)
+    {
+        if (_recent.TryGetValue(key, out var existing))
+        {
+            return existing;
+        }
+
+        if (_recent.Count >= maxTrackedSources)
+        {
+            ForgetOldest();
+        }
+
+        return _recent[key] = new RecentEvents(capacity);
+    }
+
+    // Forgetting a tenth at once keeps the cost of sorting rare.
+    private void ForgetOldest()
+    {
+        var count = Math.Max(1, maxTrackedSources / 10);
+
+        foreach (var (key, _) in _recent.OrderBy(pair => pair.Value.LastAddedAt).Take(count).ToList())
+        {
+            _recent.Remove(key);
+        }
+    }
+}

@@ -3,12 +3,14 @@ using Grpc.Core;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Secuvara.Contracts.Ipc.V1;
+using Secuvara.Sensor.Sources;
 
 namespace Secuvara.Sensor;
 
 /// <summary>Tells the server that the sensor is alive, and keeps trying while the server is away.</summary>
 internal sealed partial class HeartbeatWorker(
     SensorGateway.SensorGatewayClient client,
+    SourceStatusBoard sources,
     TimeProvider timeProvider,
     ILogger<HeartbeatWorker> logger) : BackgroundService
 {
@@ -35,7 +37,7 @@ internal sealed partial class HeartbeatWorker(
         try
         {
             var reply = await client.SendHeartbeatAsync(
-                new HeartbeatRequest { SensorVersion = s_version },
+                new HeartbeatRequest { SensorVersion = s_version, Sources = { sources.GetAll() } },
                 deadline: DateTime.UtcNow + s_callTimeout,
                 cancellationToken: stoppingToken);
 

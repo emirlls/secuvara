@@ -12,11 +12,80 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="Advice" xml:space="preserve">
+    <value>What to do:</value>
+  </data>
+  <data name="Confidence" xml:space="preserve">
+    <value>confidence</value>
+  </data>
+  <data name="ConfidenceHigh" xml:space="preserve">
+    <value>high</value>
+  </data>
+  <data name="ConfidenceLow" xml:space="preserve">
+    <value>low</value>
+  </data>
+  <data name="ConfidenceMedium" xml:space="preserve">
+    <value>medium</value>
+  </data>
+  <data name="EvidenceFormat" xml:space="preserve">
+    <value>Evidence (first {0} of {1} events):</value>
+  </data>
+  <data name="Host" xml:space="preserve">
+    <value>Host</value>
+  </data>
+  <data name="Incident" xml:space="preserve">
+    <value>Incident</value>
+  </data>
+  <data name="IncidentId" xml:space="preserve">
+    <value>ID</value>
+  </data>
+  <data name="IncidentIdDescription" xml:space="preserve">
+    <value>The number of the incident, as shown by "incidents list".</value>
+  </data>
+  <data name="IncidentNotFoundFormat" xml:space="preserve">
+    <value>There is no incident {0}.</value>
+  </data>
+  <data name="IncidentsDescription" xml:space="preserve">
+    <value>Shows what Secuvara detected.</value>
+  </data>
+  <data name="IncidentsListDescription" xml:space="preserve">
+    <value>Lists incidents, most recently active first.</value>
+  </data>
+  <data name="IncidentsShowDescription" xml:space="preserve">
+    <value>Explains one incident and shows its evidence.</value>
+  </data>
+  <data name="InvalidLimitFormat" xml:space="preserve">
+    <value>The limit must be between 1 and {0}.</value>
+  </data>
   <data name="JsonOptionDescription" xml:space="preserve">
     <value>Print the result as JSON.</value>
   </data>
   <data name="LastSeenFormat" xml:space="preserve">
     <value>last seen {0}</value>
+  </data>
+  <data name="LastSeenLabel" xml:space="preserve">
+    <value>Last seen</value>
+  </data>
+  <data name="LimitOptionDescription" xml:space="preserve">
+    <value>How many incidents to show at most.</value>
+  </data>
+  <data name="NoIncidents" xml:space="preserve">
+    <value>No incidents.</value>
+  </data>
+  <data name="Outcome" xml:space="preserve">
+    <value>Outcome</value>
+  </data>
+  <data name="OutcomeAttempted" xml:space="preserve">
+    <value>Attempted</value>
+  </data>
+  <data name="OutcomeConfirmed" xml:space="preserve">
+    <value>Confirmed</value>
+  </data>
+  <data name="OutcomeLikelySucceeded" xml:space="preserve">
+    <value>Likely succeeded</value>
+  </data>
+  <data name="Period" xml:space="preserve">
+    <value>Time</value>
   </data>
   <data name="PermissionDenied" xml:space="preserve">
     <value>Permission denied. Run this command as an administrator or root.</value>
@@ -39,14 +108,50 @@
   <data name="Server" xml:space="preserve">
     <value>Server</value>
   </data>
+  <data name="ServerError" xml:space="preserve">
+    <value>The server reported an error. Its log has the details.</value>
+  </data>
   <data name="ServerRunning" xml:space="preserve">
     <value>Running</value>
   </data>
   <data name="ServerUnreachable" xml:space="preserve">
     <value>The Secuvara server cannot be reached. Check that the service is running.</value>
   </data>
+  <data name="Severity" xml:space="preserve">
+    <value>Severity</value>
+  </data>
+  <data name="SeverityCritical" xml:space="preserve">
+    <value>Critical</value>
+  </data>
+  <data name="SeverityHigh" xml:space="preserve">
+    <value>High</value>
+  </data>
+  <data name="SeverityLow" xml:space="preserve">
+    <value>Low</value>
+  </data>
+  <data name="SeverityMedium" xml:space="preserve">
+    <value>Medium</value>
+  </data>
   <data name="SinceFormat" xml:space="preserve">
     <value>since {0}</value>
+  </data>
+  <data name="Source" xml:space="preserve">
+    <value>Source</value>
+  </data>
+  <data name="SourceFailed" xml:space="preserve">
+    <value>Failed. The sensor's log has the details.</value>
+  </data>
+  <data name="SourceNotFound" xml:space="preserve">
+    <value>Not found</value>
+  </data>
+  <data name="SourcePermissionDenied" xml:space="preserve">
+    <value>No permission to read</value>
+  </data>
+  <data name="SourceStarting" xml:space="preserve">
+    <value>Starting</value>
+  </data>
+  <data name="SourceWorking" xml:space="preserve">
+    <value>Working</value>
   </data>
   <data name="StatusDescription" xml:space="preserve">
     <value>Shows whether the server and the sensor are working.</value>

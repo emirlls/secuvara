@@ -26,3 +26,6 @@ dotnet_diagnostic.CA1863.severity = none
 [tests/**.cs]
 # Test names read as sentences.
 dotnet_diagnostic.CA1707.severity = none
+
+[**/Migrations/*.cs]
+generated_code = true

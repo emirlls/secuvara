@@ -1,0 +1,10 @@
+id: SELF-001
+version: 1
+type: match
+event: visibility.lost
+groupBy: host
+cooldown: 1h
+severity: high
+confidence: high
+stage: none
+outcome: unknown

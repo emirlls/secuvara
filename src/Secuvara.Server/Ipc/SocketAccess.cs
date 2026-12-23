@@ -1,5 +1,6 @@
 using System.Net.Sockets;
 using System.Runtime.Versioning;
+using Secuvara.Server.Storage;
 
 namespace Secuvara.Server.Ipc;
 
@@ -10,19 +11,9 @@ namespace Secuvara.Server.Ipc;
 [UnsupportedOSPlatform("windows")]
 internal static class SocketAccess
 {
-    private const UnixFileMode OwnerOnly =
-        UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute;
-
     public static void Prepare(string socketPath)
     {
-        var directory = Path.GetDirectoryName(Path.GetFullPath(socketPath))!;
-
-        Directory.CreateDirectory(directory, OwnerOnly);
-
-        if ((File.GetUnixFileMode(directory) & ~OwnerOnly) != UnixFileMode.None)
-        {
-            throw new InsecureSocketDirectoryException(directory);
-        }
+        PrivateDirectory.Prepare(Path.GetDirectoryName(Path.GetFullPath(socketPath))!);
 
         if (File.Exists(socketPath))
         {

@@ -1,0 +1,40 @@
+using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Secuvara.Application.Detection;
+using Secuvara.Application.Incidents;
+using Secuvara.Infrastructure.Rules;
+using Secuvara.Infrastructure.Storage;
+
+namespace Secuvara.Infrastructure;
+
+public static class InfrastructureRegistration
+{
+    private const string DatabaseFile = "secuvara.db";
+
+    public static IServiceCollection AddInfrastructure(this IServiceCollection services, string dataDirectory)
+    {
+        var connection = new SqliteConnectionStringBuilder
+        {
+            DataSource = Path.Combine(dataDirectory, DatabaseFile),
+            ForeignKeys = true,
+        };
+
+        services.AddPooledDbContextFactory<SecuvaraDbContext>(
+            options => options.UseSqlite(connection.ConnectionString));
+        services.AddSingleton<DetectionStore>();
+        services.AddSingleton<IDetectionStore>(provider => provider.GetRequiredService<DetectionStore>());
+        services.AddSingleton<IEventRetention>(provider => provider.GetRequiredService<DetectionStore>());
+        services.AddSingleton<IIncidentReader, IncidentReader>();
+        services.AddSingleton(_ => BuiltInRules.LoadCatalog());
+
+        return services;
+    }
+
+    public static async Task MigrateDatabaseAsync(this IServiceProvider services, CancellationToken cancellationToken)
+    {
+        var factory = services.GetRequiredService<IDbContextFactory<SecuvaraDbContext>>();
+        await using var context = await factory.CreateDbContextAsync(cancellationToken);
+        await context.Database.MigrateAsync(cancellationToken);
+    }
+}

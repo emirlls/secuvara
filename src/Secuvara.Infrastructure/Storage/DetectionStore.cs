@@ -1,0 +1,119 @@
+using Microsoft.EntityFrameworkCore;
+using Secuvara.Application.Detection;
+using Secuvara.Domain.Incidents;
+
+namespace Secuvara.Infrastructure.Storage;
+
+internal sealed class DetectionStore(IDbContextFactory<SecuvaraDbContext> contextFactory)
+    : IDetectionStore, IEventRetention
+{
+    public async Task<string?> GetPositionAsync(string source, CancellationToken cancellationToken)
+    {
+        await using var context = await contextFactory.CreateDbContextAsync(cancellationToken);
+        return (await context.Positions.FindAsync([source], cancellationToken))?.Position;
+    }
+
+    public async Task<DetectionHistory> LoadHistoryAsync(
+        TimeSpan duration, DateTimeOffset now, CancellationToken cancellationToken)
+    {
+        await using var context = await contextFactory.CreateDbContextAsync(cancellationToken);
+
+        var end = await context.Events
+            .Where(e => e.OccurredAtUtc <= now)
+            .MaxAsync(e => (DateTimeOffset?)e.OccurredAtUtc, cancellationToken) ?? now;
+        var since = end - duration;
+
+        return new DetectionHistory(
+            await context.Events.AsNoTracking()
+                .Where(e => e.OccurredAtUtc >= since)
+                .OrderBy(e => e.OccurredAtUtc)
+                .ToListAsync(cancellationToken),
+            await context.Alerts.AsNoTracking()
+                .Where(a => a.LastEventAtUtc >= since)
+                .ToListAsync(cancellationToken),
+            await context.Incidents.MaxAsync(i => (long?)i.Id, cancellationToken) ?? 0);
+    }
+
+    public async Task<IReadOnlySet<string>> FindKnownReferencesAsync(
+        string source, IReadOnlyCollection<string> sourceRefs, CancellationToken cancellationToken)
+    {
+        await using var context = await contextFactory.CreateDbContextAsync(cancellationToken);
+
+        return await context.Events
+            .Where(e => e.Source == source && sourceRefs.Contains(e.SourceRef))
+            .Select(e => e.SourceRef)
+            .ToHashSetAsync(cancellationToken);
+    }
+
+    public async Task<Incident?> FindOpenIncidentAsync(
+        string groupKey, DateTimeOffset seenAfter, CancellationToken cancellationToken)
+    {
+        await using var context = await contextFactory.CreateDbContextAsync(cancellationToken);
+
+        return await context.Incidents.AsNoTracking()
+            .Where(i => i.GroupKey == groupKey && i.LastSeenAtUtc >= seenAfter)
+            .Where(i => i.Status == IncidentStatus.New || i.Status == IncidentStatus.Investigating)
+            .OrderByDescending(i => i.LastSeenAtUtc)
+            .FirstOrDefaultAsync(cancellationToken);
+    }
+
+    public async Task<Incident> GetIncidentAsync(long id, CancellationToken cancellationToken)
+    {
+        await using var context = await contextFactory.CreateDbContextAsync(cancellationToken);
+        return await context.Incidents.AsNoTracking().SingleAsync(i => i.Id == id, cancellationToken);
+    }
+
+    public async Task CommitAsync(IngestionResult result, CancellationToken cancellationToken)
+    {
+        await using var context = await contextFactory.CreateDbContextAsync(cancellationToken);
+        await using var transaction = await context.Database.BeginTransactionAsync(cancellationToken);
+
+        context.Events.AddRange(result.Events);
+        context.Incidents.AddRange(result.NewIncidents);
+        context.Incidents.UpdateRange(result.ChangedIncidents);
+        context.Alerts.AddRange(result.NewAlerts);
+        context.Alerts.UpdateRange(result.ChangedAlerts);
+        await SavePositionAsync(context, result, cancellationToken);
+        await context.SaveChangesAsync(cancellationToken);
+
+        if (result.NewAlerts.Count > 0)
+        {
+            var evidence = result.NewAlerts.SelectMany(a => a.EvidenceIds).Distinct().ToList();
+
+            await context.Events
+                .Where(e => evidence.Contains(e.Id))
+                .ExecuteUpdateAsync(
+                    set => set.SetProperty(e => EF.Property<bool>(e, SecuvaraDbContext.IsEvidence), true),
+                    cancellationToken);
+        }
+
+        await transaction.CommitAsync(cancellationToken);
+    }
+
+    public async Task<int> DeleteUnusedEventsAsync(DateTimeOffset before, CancellationToken cancellationToken)
+    {
+        await using var context = await contextFactory.CreateDbContextAsync(cancellationToken);
+
+        return await context.Events
+            .Where(e => e.OccurredAtUtc < before && !EF.Property<bool>(e, SecuvaraDbContext.IsEvidence))
+            .ExecuteDeleteAsync(cancellationToken);
+    }
+
+    private static async Task SavePositionAsync(
+        SecuvaraDbContext context, IngestionResult result, CancellationToken cancellationToken)
+    {
+        if (result.Position is null)
+        {
+            return;
+        }
+
+        if (await context.Positions.FindAsync([result.Source], cancellationToken) is { } existing)
+        {
+            existing.Position = result.Position;
+        }
+        else
+        {
+            context.Positions.Add(new SourcePosition { Source = result.Source, Position = result.Position });
+        }
+    }
+}

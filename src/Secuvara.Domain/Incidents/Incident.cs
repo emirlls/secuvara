@@ -1,0 +1,73 @@
+using Secuvara.Domain.Detection;
+
+namespace Secuvara.Domain.Incidents;
+
+/// <summary>Related alerts, told as one story.</summary>
+public sealed class Incident
+{
+    /// <summary>A quiet period after which the same source starts a new incident.</summary>
+    public static readonly TimeSpan CorrelationWindow = TimeSpan.FromHours(24);
+
+    private Incident()
+    {
+    }
+
+    public long Id { get; private set; }
+
+    public IncidentStatus Status { get; private set; }
+
+    public string GroupKey { get; private set; } = null!;
+
+    public string? SourceIp { get; private set; }
+
+    public string Host { get; private set; } = null!;
+
+    public Severity Severity { get; private set; }
+
+    public AttackStage Stage { get; private set; }
+
+    public AttackOutcome Outcome { get; private set; }
+
+    public DateTimeOffset FirstSeenAtUtc { get; private set; }
+
+    public DateTimeOffset LastSeenAtUtc { get; private set; }
+
+    public static Incident Open(long id, Alert alert)
+    {
+        var incident = new Incident
+        {
+            Id = id,
+            Status = IncidentStatus.New,
+            GroupKey = alert.GroupKey,
+            SourceIp = alert.SourceIp,
+            Host = alert.Host,
+            FirstSeenAtUtc = alert.FirstEventAtUtc,
+            LastSeenAtUtc = alert.LastEventAtUtc,
+        };
+
+        incident.Include(alert);
+        return incident;
+    }
+
+    /// <summary>Adds an alert, or takes over what changed in one that already belongs here.</summary>
+    public void Include(Alert alert)
+    {
+        alert.IncidentId = Id;
+        Severity = Max(Severity, alert.Severity);
+        Stage = Max(Stage, alert.Stage);
+        Outcome = Max(Outcome, alert.Outcome);
+        FirstSeenAtUtc = alert.FirstEventAtUtc < FirstSeenAtUtc ? alert.FirstEventAtUtc : FirstSeenAtUtc;
+        LastSeenAtUtc = alert.LastEventAtUtc > LastSeenAtUtc ? alert.LastEventAtUtc : LastSeenAtUtc;
+    }
+
+    private static T Max<T>(T left, T right) where T : struct, Enum =>
+        Comparer<T>.Default.Compare(left, right) >= 0 ? left : right;
+}
+
+public enum IncidentStatus
+{
+    New = 0,
+    Investigating = 1,
+    Resolved = 2,
+    FalsePositive = 3,
+}

@@ -3,12 +3,15 @@ syntax = "proto3";
 package secuvara.ipc.v1;
 
 import "google/protobuf/timestamp.proto";
+import "secuvara/ipc/v1/sensor.proto";
 
 option csharp_namespace = "Secuvara.Contracts.Ipc.V1";
 
 // Called by the command line interface.
 service Management {
   rpc GetStatus (GetStatusRequest) returns (GetStatusReply);
+  rpc ListIncidents (ListIncidentsRequest) returns (ListIncidentsReply);
+  rpc GetIncident (GetIncidentRequest) returns (IncidentDetails);
 }
 
 message GetStatusRequest {}
@@ -28,6 +31,7 @@ message SensorStatus {
   // Not set until the sensor has connected once.
   optional string version = 2;
   google.protobuf.Timestamp last_seen_at = 3;
+  repeated SourceStatus sources = 4;
 }
 
 enum SensorConnection {
@@ -35,4 +39,85 @@ enum SensorConnection {
   SENSOR_CONNECTION_NEVER_CONNECTED = 1;
   SENSOR_CONNECTION_CONNECTED = 2;
   SENSOR_CONNECTION_LOST = 3;
+}
+
+message ListIncidentsRequest {
+  // Two-letter language code for the texts in the reply.
+  string language = 1;
+  int32 limit = 2;
+}
+
+message ListIncidentsReply {
+  // Most recently active first.
+  repeated Incident incidents = 1;
+}
+
+message GetIncidentRequest {
+  int64 id = 1;
+  string language = 2;
+}
+
+message Incident {
+  int64 id = 1;
+  // The title of its most serious alert.
+  string title = 2;
+  Severity severity = 3;
+  Outcome outcome = 4;
+  // Not set when the address is unknown or the incident is about the host itself.
+  optional string source_ip = 5;
+  string host = 6;
+  google.protobuf.Timestamp first_seen_at = 7;
+  google.protobuf.Timestamp last_seen_at = 8;
+}
+
+message IncidentDetails {
+  Incident incident = 1;
+  // Oldest first.
+  repeated Alert alerts = 2;
+}
+
+message Alert {
+  string rule_id = 1;
+  string title = 2;
+  string description = 3;
+  repeated string advice = 4;
+  repeated string mitre_techniques = 5;
+  Severity severity = 6;
+  Confidence confidence = 7;
+  int32 event_count = 8;
+  google.protobuf.Timestamp first_event_at = 9;
+  google.protobuf.Timestamp last_event_at = 10;
+  // The first events that caused the alert, oldest first.
+  repeated Evidence evidence = 11;
+}
+
+message Evidence {
+  google.protobuf.Timestamp occurred_at = 1;
+  string source = 2;
+  string source_ref = 3;
+  optional string user = 4;
+  optional string excerpt = 5;
+}
+
+enum Severity {
+  SEVERITY_UNSPECIFIED = 0;
+  SEVERITY_LOW = 1;
+  SEVERITY_MEDIUM = 2;
+  SEVERITY_HIGH = 3;
+  SEVERITY_CRITICAL = 4;
+}
+
+enum Confidence {
+  CONFIDENCE_UNSPECIFIED = 0;
+  CONFIDENCE_LOW = 1;
+  CONFIDENCE_MEDIUM = 2;
+  CONFIDENCE_HIGH = 3;
+}
+
+enum Outcome {
+  OUTCOME_UNSPECIFIED = 0;
+  OUTCOME_UNKNOWN = 1;
+  OUTCOME_ATTEMPTED = 2;
+  OUTCOME_LIKELY_SUCCEEDED = 3;
+  OUTCOME_CONFIRMED = 4;
 }
