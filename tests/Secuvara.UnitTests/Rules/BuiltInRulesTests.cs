@@ -12,7 +12,7 @@ public sealed class BuiltInRulesTests
     [Fact]
     public void All_expected_rules_are_present() =>
         Assert.Equal(
-            ["AUTH-001", "AUTH-002", "AUTH-003", "SELF-001", "SELF-002"],
+            ["ARP-001", "ARP-002", "ARP-003", "AUTH-001", "AUTH-002", "AUTH-003", "SELF-001", "SELF-002", "WEB-001", "WEB-002", "WEB-003", "WEB-004", "WEB-005"],
             s_rules.Select(rule => rule.Id).Order());
 
     [Theory]
@@ -79,6 +79,37 @@ public sealed class BuiltInRulesTests
     [Fact]
     public void A_normal_login_is_not_reported() =>
         Assert.Empty(Detect(Success(0)));
+
+    [Fact]
+    public void Searching_for_hidden_pages_is_detected() =>
+        Assert.Equal(["WEB-002"], Detect(Missing(30, i => $"/{i}")));
+
+    [Fact]
+    public void One_broken_link_is_not_reported() =>
+        Assert.Empty(Detect(Missing(100, _ => "/favicon.ico")));
+
+    [Theory]
+    [InlineData(EventTypes.WebScanner, "WEB-001")]
+    [InlineData(EventTypes.WebInjection, "WEB-003")]
+    [InlineData(EventTypes.WebTraversal, "WEB-004")]
+    [InlineData(EventTypes.WebExposure, "WEB-005")]
+    [InlineData(EventTypes.GatewayChanged, "ARP-001")]
+    [InlineData(EventTypes.GatewayShared, "ARP-002")]
+    public void A_single_event_is_enough(string type, string ruleId) =>
+        Assert.Equal([ruleId], Detect(Create(type, 0, Attacker)));
+
+    [Fact]
+    public void An_address_that_keeps_changing_is_detected()
+    {
+        Assert.Empty(Detect(Changes(3)));
+        Assert.Equal(["ARP-003"], Detect(Changes(4)));
+
+        static SecurityEvent[] Changes(int count) =>
+            [.. Enumerable.Range(0, count).Select(i => Create(EventTypes.AddressChanged, i * 60, Attacker))];
+    }
+
+    private static SecurityEvent[] Missing(int count, Func<int, string> target) =>
+        [.. Enumerable.Range(0, count).Select(i => Create(EventTypes.WebMissing, i, Attacker, target: target(i)))];
 
     private static SecurityEvent[] Failures(int count, double secondsApart, string? ip = Attacker) =>
         [.. Enumerable.Range(0, count).Select(i => Failure(i * secondsApart, ip))];

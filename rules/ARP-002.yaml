@@ -1,0 +1,11 @@
+id: ARP-002
+version: 1
+type: match
+event: arp.gateway-shared
+groupBy: source
+cooldown: 1h
+severity: high
+confidence: medium
+stage: accessAttempt
+outcome: unknown
+mitre: [T1557.002]

@@ -19,6 +19,14 @@ internal static partial class RuleParser
         EventTypes.AuthenticationFailure,
         EventTypes.AuthenticationSuccess,
         EventTypes.LogCleared,
+        EventTypes.WebScanner,
+        EventTypes.WebMissing,
+        EventTypes.WebInjection,
+        EventTypes.WebTraversal,
+        EventTypes.WebExposure,
+        EventTypes.GatewayChanged,
+        EventTypes.GatewayShared,
+        EventTypes.AddressChanged,
         EventTypes.VisibilityLost,
     ];
 
@@ -78,7 +86,7 @@ internal static partial class RuleParser
             ParseEventType(file.Event, "event"),
             InRange(file.Count, 2, MaxCount, "count"),
             ParseDuration(file.Within, "within"),
-            file.DistinctUsers),
+            file.Distinct is null ? null : ParseEnum<EventField>(file.Distinct, "distinct")),
         "sequence" => new SequenceCondition(
             ParseEventType(file.Event, "event"),
             InRange(file.Count, 1, MaxCount, "count"),

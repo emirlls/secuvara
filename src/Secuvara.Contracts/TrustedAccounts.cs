@@ -1,12 +1,17 @@
 using System.Runtime.Versioning;
+using System.Security.AccessControl;
 using System.Security.Principal;
 
-namespace Secuvara.Server;
+namespace Secuvara.Contracts;
 
-/// <summary>The system, administrators and the account the server runs as. Nobody else.</summary>
+/// <summary>The system, administrators and the account the program runs as. Nobody else.</summary>
 [SupportedOSPlatform("windows")]
-internal static class TrustedAccounts
+public static class TrustedAccounts
 {
+    public static bool IsOwnerOf(string path) =>
+        new FileInfo(path).GetAccessControl(AccessControlSections.Owner).GetOwner(typeof(SecurityIdentifier))
+            is SecurityIdentifier owner && Get().Contains(owner);
+
     public static IReadOnlySet<SecurityIdentifier> Get()
     {
         using var serviceAccount = WindowsIdentity.GetCurrent();

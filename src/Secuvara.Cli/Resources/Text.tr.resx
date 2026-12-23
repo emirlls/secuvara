@@ -12,11 +12,23 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="Address" xml:space="preserve">
+    <value>Adres</value>
+  </data>
   <data name="Advice" xml:space="preserve">
     <value>Ne yapmalı:</value>
   </data>
   <data name="Allowed" xml:space="preserve">
     <value>İzin verilen</value>
+  </data>
+  <data name="ApprovalNotFoundFormat" xml:space="preserve">
+    <value>Bu donanım adresi {0} için onaylı değil.</value>
+  </data>
+  <data name="ApprovedBy" xml:space="preserve">
+    <value>Onaylayan</value>
+  </data>
+  <data name="ApprovedGateway" xml:space="preserve">
+    <value>Onaylı ağ geçidi</value>
   </data>
   <data name="Confidence" xml:space="preserve">
     <value>güven</value>
@@ -51,6 +63,27 @@
   <data name="EvidenceFormat" xml:space="preserve">
     <value>Kanıt ({1} olayın ilk {0} tanesi):</value>
   </data>
+  <data name="Gateway" xml:space="preserve">
+    <value>Ağ geçidi</value>
+  </data>
+  <data name="GatewayAddressDescription" xml:space="preserve">
+    <value>Ağ geçidinin IP adresi.</value>
+  </data>
+  <data name="GatewayApproved" xml:space="preserve">
+    <value>Onaylı</value>
+  </data>
+  <data name="GatewayAwaitingApproval" xml:space="preserve">
+    <value>Onay bekliyor</value>
+  </data>
+  <data name="GatewayMacDescription" xml:space="preserve">
+    <value>Donanım adresi (MAC), örneğin 00:1a:2b:3c:4d:5e.</value>
+  </data>
+  <data name="GatewayNotFoundFormat" xml:space="preserve">
+    <value>{0} bu makinenin ağ geçidi değil.</value>
+  </data>
+  <data name="GatewayUnexpected" xml:space="preserve">
+    <value>Beklenmeyen donanım</value>
+  </data>
   <data name="Host" xml:space="preserve">
     <value>Makine</value>
   </data>
@@ -75,8 +108,14 @@
   <data name="IncidentsShowDescription" xml:space="preserve">
     <value>Bir olayı açıklar ve kanıtlarını gösterir.</value>
   </data>
+  <data name="Interface" xml:space="preserve">
+    <value>Arayüz</value>
+  </data>
   <data name="InvalidLimitFormat" xml:space="preserve">
     <value>Sınır 1 ile {0} arasında olmalıdır.</value>
+  </data>
+  <data name="InvalidMacFormat" xml:space="preserve">
+    <value>'{0}' tek bir cihazın donanım adresi değil.</value>
   </data>
   <data name="InvalidValueFormat" xml:space="preserve">
     <value>'{0}' bu değeri kabul etmiyor. İzin verilen: {1}</value>
@@ -96,14 +135,35 @@
   <data name="LastSeenLabel" xml:space="preserve">
     <value>Son görülme</value>
   </data>
+  <data name="LastSeenTitle" xml:space="preserve">
+    <value>Son görülme</value>
+  </data>
   <data name="LimitOptionDescription" xml:space="preserve">
     <value>En fazla kaç olay gösterileceği.</value>
+  </data>
+  <data name="Mac" xml:space="preserve">
+    <value>Donanım adresi (MAC)</value>
   </data>
   <data name="Mfa" xml:space="preserve">
     <value>Ek doğrulama</value>
   </data>
   <data name="MfaResetFormat" xml:space="preserve">
     <value>{0} ek doğrulamayı yeniden kurmalı. Tüm oturumları kapatıldı.</value>
+  </data>
+  <data name="NetworkApproveDescription" xml:space="preserve">
+    <value>Bir ağ geçidi için donanım adresi onaylar. Yedekli ağ geçitlerinde birden fazlası gerekir.</value>
+  </data>
+  <data name="NetworkDescription" xml:space="preserve">
+    <value>Ağdaki cihazları gösterir ve ağ geçitlerini onaylar.</value>
+  </data>
+  <data name="NetworkEmpty" xml:space="preserve">
+    <value>Ağda henüz bir cihaz görülmedi.</value>
+  </data>
+  <data name="NetworkRevokeDescription" xml:space="preserve">
+    <value>Bir donanım adresinin onayını geri alır.</value>
+  </data>
+  <data name="NetworkShowDescription" xml:space="preserve">
+    <value>Ağ geçitlerini, diğer cihazları ve onayları gösterir.</value>
   </data>
   <data name="NoIncidents" xml:space="preserve">
     <value>Olay yok.</value>
@@ -230,6 +290,9 @@
   </data>
   <data name="SourceFailed" xml:space="preserve">
     <value>Hata. Ayrıntılar sensörün logundadır.</value>
+  </data>
+  <data name="SourceNotConfigured" xml:space="preserve">
+    <value>Bu makinede okunacak bir şey yok</value>
   </data>
   <data name="SourceNotFound" xml:space="preserve">
     <value>Bulunamadı</value>

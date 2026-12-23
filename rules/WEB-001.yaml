@@ -1,0 +1,13 @@
+id: WEB-001
+version: 1
+type: match
+event: web.scanner
+groupBy: source
+allowUnknownSource: true
+cooldown: 1h
+# Only shows who did not bother to hide. The internet is full of these.
+severity: low
+confidence: high
+stage: reconnaissance
+outcome: attempted
+mitre: [T1595.002]

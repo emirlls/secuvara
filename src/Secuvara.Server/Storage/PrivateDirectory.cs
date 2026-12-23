@@ -1,6 +1,7 @@
 using System.Runtime.Versioning;
 using System.Security.AccessControl;
 using System.Security.Principal;
+using Secuvara.Contracts;
 
 namespace Secuvara.Server.Storage;
 
@@ -21,11 +22,6 @@ internal static class PrivateDirectory
             PrepareOnUnix(path);
         }
     }
-
-    [SupportedOSPlatform("windows")]
-    public static bool IsOwnedByTrustedAccount(string path) =>
-        new FileInfo(path).GetAccessControl(AccessControlSections.Owner).GetOwner(typeof(SecurityIdentifier))
-            is SecurityIdentifier owner && TrustedAccounts.Get().Contains(owner);
 
     [UnsupportedOSPlatform("windows")]
     private static void PrepareOnUnix(string path)
@@ -48,7 +44,7 @@ internal static class PrivateDirectory
 
         // An owner can always change the permissions back, so it must be somebody we trust. By
         // default every user may create directories where the data is stored.
-        if (!IsOwnedByTrustedAccount(path))
+        if (!TrustedAccounts.IsOwnerOf(path))
         {
             throw new InsecureDirectoryException(path);
         }

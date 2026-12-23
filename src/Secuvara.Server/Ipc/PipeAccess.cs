@@ -1,6 +1,7 @@
 using System.IO.Pipes;
 using System.Runtime.Versioning;
 using System.Security.AccessControl;
+using Secuvara.Contracts;
 
 namespace Secuvara.Server.Ipc;
 

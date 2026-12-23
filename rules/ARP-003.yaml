@@ -1,0 +1,14 @@
+id: ARP-003
+version: 1
+type: threshold
+event: arp.address-changed
+# One change is a new device. An attacker and the real device correct each other all the time.
+count: 4
+within: 10m
+groupBy: source
+cooldown: 1h
+severity: medium
+confidence: medium
+stage: accessAttempt
+outcome: unknown
+mitre: [T1557.002]

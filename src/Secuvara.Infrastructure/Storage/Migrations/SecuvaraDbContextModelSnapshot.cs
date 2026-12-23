@@ -204,6 +204,9 @@ namespace Secuvara.Infrastructure.Storage.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("Target")
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("Type")
                         .IsRequired()
                         .HasColumnType("TEXT");
@@ -291,6 +294,68 @@ namespace Secuvara.Infrastructure.Storage.Migrations
                     b.HasIndex("IncidentId");
 
                     b.ToTable("IncidentActivities");
+                });
+
+            modelBuilder.Entity("Secuvara.Domain.Network.GatewayApproval", b =>
+                {
+                    b.Property<string>("Address")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Mac")
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("ApprovedAtUtc")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("ApprovedBy")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Address", "Mac");
+
+                    b.ToTable("GatewayApprovals");
+                });
+
+            modelBuilder.Entity("Secuvara.Domain.Network.NetworkDevice", b =>
+                {
+                    b.Property<string>("Interface")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Address")
+                        .HasColumnType("TEXT");
+
+                    b.Property<long?>("ChangedAtUtc")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("FirstMac")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("FirstSeenAtUtc")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("IsGateway")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("LastSeenAtUtc")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Mac")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("PreviousMac")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ReportedMac")
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("SharesGatewayMac")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Interface", "Address");
+
+                    b.ToTable("NetworkDevices");
                 });
 
             modelBuilder.Entity("Secuvara.Infrastructure.Storage.SettingsRow", b =>

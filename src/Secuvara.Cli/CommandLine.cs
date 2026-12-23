@@ -18,6 +18,7 @@ internal static class CommandLine
         {
             StatusCommand.Create(endpoint),
             IncidentsCommand.Create(endpoint),
+            NetworkCommand.Create(endpoint),
             RulesCommand.Create(endpoint),
             ConfigCommand.Create(endpoint),
             UserCommand.Create(endpoint),

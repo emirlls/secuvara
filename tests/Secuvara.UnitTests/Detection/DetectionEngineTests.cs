@@ -8,12 +8,12 @@ public sealed class DetectionEngineTests
 {
     private static readonly DetectionRule s_threshold = Rule(
         "THRESHOLD",
-        new ThresholdCondition(EventTypes.AuthenticationFailure, 3, TimeSpan.FromSeconds(60), DistinctUsers: false),
+        new ThresholdCondition(EventTypes.AuthenticationFailure, 3, TimeSpan.FromSeconds(60), DistinctBy: null),
         allowUnknownSource: true);
 
     private static readonly DetectionRule s_distinct = Rule(
         "DISTINCT",
-        new ThresholdCondition(EventTypes.AuthenticationFailure, 3, TimeSpan.FromSeconds(60), DistinctUsers: true));
+        new ThresholdCondition(EventTypes.AuthenticationFailure, 3, TimeSpan.FromSeconds(60), DistinctBy: EventField.User));
 
     private static readonly DetectionRule s_sequence = Rule(
         "SEQUENCE",

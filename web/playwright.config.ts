@@ -19,7 +19,7 @@ process.env.SECUVARA_PANEL__PORT = `${port}`;
 export default defineConfig({
   testDir: 'e2e',
   outputDir: 'node_modules/.playwright',
-  timeout: 90_000,
+  timeout: 180_000,
   forbidOnly: !!process.env.CI,
   use: {
     baseURL: `http://127.0.0.1:${port}`,

@@ -1,0 +1,16 @@
+id: WEB-002
+version: 1
+type: threshold
+event: web.missing
+# A visitor of an outdated site meets a handful of broken links. Word lists try hundreds a minute.
+count: 30
+# The same broken link again and again is not a search.
+distinct: target
+within: 5m
+groupBy: source
+cooldown: 30m
+severity: medium
+confidence: medium
+stage: reconnaissance
+outcome: attempted
+mitre: [T1595.003]

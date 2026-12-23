@@ -7,6 +7,7 @@ public enum Permission
     /// <summary>Evidence contains excerpts of logs, such as account names.</summary>
     ViewEvidence,
     HandleIncidents,
+    ApproveGateways,
     ManageSettings,
     ManageUsers,
     ViewAudit,
@@ -17,7 +18,13 @@ public static class RolePermissions
     private static readonly Dictionary<UserRole, Permission[]> s_permissions = new()
     {
         [UserRole.Viewer] = [Permission.ViewIncidents],
-        [UserRole.Analyst] = [Permission.ViewIncidents, Permission.ViewEvidence, Permission.HandleIncidents],
+        [UserRole.Analyst] =
+        [
+            Permission.ViewIncidents,
+            Permission.ViewEvidence,
+            Permission.HandleIncidents,
+            Permission.ApproveGateways,
+        ],
         [UserRole.Administrator] = Enum.GetValues<Permission>(),
     };
 

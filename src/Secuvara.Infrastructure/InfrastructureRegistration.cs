@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Secuvara.Application.Audit;
 using Secuvara.Application.Detection;
 using Secuvara.Application.Incidents;
+using Secuvara.Application.Network;
 using Secuvara.Application.Settings;
 using Secuvara.Infrastructure.Rules;
 using Secuvara.Infrastructure.Storage;
@@ -31,6 +32,7 @@ public static class InfrastructureRegistration
         services.AddSingleton<IIncidentReader, IncidentReader>();
         services.AddSingleton<IIncidentActivityStore, IncidentActivityStore>();
         services.AddSingleton<ISettingsStore, SettingsStore>();
+        services.AddSingleton<INetworkStore, NetworkStore>();
         services.AddSingleton<IAuditLog, AuditLog>();
         services.AddUserAccounts();
         services.AddSingleton(_ => BuiltInRules.LoadCatalog());

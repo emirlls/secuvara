@@ -7,6 +7,7 @@ import { AuditPage } from './pages/Audit';
 import { CoveragePage } from './pages/Coverage';
 import { IncidentPage } from './pages/Incident';
 import { IncidentsPage } from './pages/Incidents';
+import { NetworkPage } from './pages/Network';
 import { OverviewPage } from './pages/Overview';
 import { RulesPage } from './pages/Rules';
 import { SettingsPage } from './pages/Settings';
@@ -25,6 +26,7 @@ interface Page {
 const pages: Page[] = [
   { path: '/', title: 'nav.overview', permission: 'viewIncidents', content: <OverviewPage /> },
   { path: '/incidents', title: 'nav.incidents', permission: 'viewIncidents', content: <IncidentsPage /> },
+  { path: '/network', title: 'nav.network', permission: 'viewIncidents', content: <NetworkPage /> },
   { path: '/coverage', title: 'nav.coverage', permission: 'viewIncidents', content: <CoveragePage /> },
   { path: '/rules', title: 'nav.rules', permission: 'viewIncidents', content: <RulesPage /> },
   { path: '/settings', title: 'nav.settings', permission: 'manageSettings', content: <SettingsPage /> },

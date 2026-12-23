@@ -19,6 +19,7 @@ internal static class MessageMapping
         V1.SourceState.Working => SourceState.Working,
         V1.SourceState.PermissionDenied => SourceState.PermissionDenied,
         V1.SourceState.NotFound => SourceState.NotFound,
+        V1.SourceState.NotConfigured => SourceState.NotConfigured,
         _ => SourceState.Failed,
     });
 
@@ -40,6 +41,30 @@ internal static class MessageMapping
         if (status.Version is not null)
         {
             message.Version = status.Version.ToString();
+        }
+
+        return message;
+    }
+
+    public static V1.NetworkDevice ToMessage(App.Network.DeviceStatus status)
+    {
+        var message = new V1.NetworkDevice
+        {
+            Interface = status.Device.Interface,
+            Address = status.Device.Address,
+            Mac = status.Device.Mac,
+            LastSeenAt = status.Device.LastSeenAtUtc.ToTimestamp(),
+        };
+
+        if (status.State is { } state)
+        {
+            message.Gateway = state switch
+            {
+                Domain.Network.GatewayState.AwaitingApproval => V1.GatewayState.AwaitingApproval,
+                Domain.Network.GatewayState.Approved => V1.GatewayState.Approved,
+                Domain.Network.GatewayState.Unexpected => V1.GatewayState.Unexpected,
+                _ => throw new UnreachableException(),
+            };
         }
 
         return message;
@@ -145,6 +170,7 @@ internal static class MessageMapping
             SourceState.PermissionDenied => V1.SourceState.PermissionDenied,
             SourceState.NotFound => V1.SourceState.NotFound,
             SourceState.Failed => V1.SourceState.Failed,
+            SourceState.NotConfigured => V1.SourceState.NotConfigured,
             _ => throw new UnreachableException(),
         },
     };

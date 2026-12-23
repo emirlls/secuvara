@@ -6,6 +6,7 @@ using Secuvara.Application.Audit;
 using Secuvara.Domain.Detection;
 using Secuvara.Domain.Events;
 using Secuvara.Domain.Incidents;
+using Secuvara.Domain.Network;
 using Secuvara.Infrastructure.Users;
 
 namespace Secuvara.Infrastructure.Storage;
@@ -27,6 +28,10 @@ internal sealed class SecuvaraDbContext(DbContextOptions<SecuvaraDbContext> opti
     public DbSet<AuditEntry> AuditEntries => Set<AuditEntry>();
 
     public DbSet<SettingsRow> Settings => Set<SettingsRow>();
+
+    public DbSet<NetworkDevice> NetworkDevices => Set<NetworkDevice>();
+
+    public DbSet<GatewayApproval> GatewayApprovals => Set<GatewayApproval>();
 
     public DbSet<SourcePosition> Positions => Set<SourcePosition>();
 
@@ -71,6 +76,8 @@ internal sealed class SecuvaraDbContext(DbContextOptions<SecuvaraDbContext> opti
         modelBuilder.Entity<AuditEntry>().HasIndex(e => e.AtUtc);
         modelBuilder.Entity<SettingsRow>().Property(s => s.Id).ValueGeneratedNever();
 
+        modelBuilder.Entity<NetworkDevice>().HasKey(d => new { d.Interface, d.Address });
+        modelBuilder.Entity<GatewayApproval>().HasKey(a => new { a.Address, a.Mac });
         modelBuilder.Entity<SourcePosition>().HasKey(p => p.Source);
     }
 

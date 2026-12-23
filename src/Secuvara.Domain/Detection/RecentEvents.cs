@@ -17,19 +17,20 @@ internal sealed class RecentEvents(int capacity)
 
     public Evidence ToEvidence() => new([.. _entries.Select(entry => entry.Id)], _entries[0].OccurredAt);
 
-    public void Add(SecurityEvent securityEvent)
+    public void Add(SecurityEvent securityEvent, string? value = null)
     {
         if (_entries.Count == capacity)
         {
             _entries.RemoveAt(0);
         }
 
-        _entries.Add(new Entry(securityEvent.Id, securityEvent.OccurredAtUtc, securityEvent.User));
+        _entries.Add(new Entry(securityEvent.Id, securityEvent.OccurredAtUtc, value));
         LastAddedAt = securityEvent.OccurredAtUtc;
     }
 
-    public void RemoveUser(string user) =>
-        _entries.RemoveAll(entry => string.Equals(entry.User, user, StringComparison.OrdinalIgnoreCase));
+    /// <summary>Removes the events that were added with this value.</summary>
+    public void Remove(string value) =>
+        _entries.RemoveAll(entry => string.Equals(entry.Value, value, StringComparison.OrdinalIgnoreCase));
 
     // The distance counts in both directions, because clocks are sometimes set back.
     public bool IsFullWithin(TimeSpan window, DateTimeOffset now) =>
@@ -37,5 +38,5 @@ internal sealed class RecentEvents(int capacity)
 
     public void Clear() => _entries.Clear();
 
-    private readonly record struct Entry(Guid Id, DateTimeOffset OccurredAt, string? User);
+    private readonly record struct Entry(Guid Id, DateTimeOffset OccurredAt, string? Value);
 }

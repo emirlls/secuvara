@@ -46,6 +46,13 @@ public sealed class SensorGatewayTests : IAsyncLifetime
     public async Task Rejects_events_that_only_the_server_may_create() =>
         await AssertRejectedAsync(Request("p1", Failure(1, e => e.Type = "visibility.lost")));
 
+    [Theory]
+    [InlineData("web.injection")]
+    [InlineData("arp.gateway-changed")]
+    [InlineData("http.request")]
+    public async Task Rejects_conclusions_and_incomplete_requests(string type) =>
+        await AssertRejectedAsync(Request("p1", Failure(1, e => e.Type = type)));
+
     [Fact]
     public async Task Rejects_events_without_a_time() =>
         await AssertRejectedAsync(Request("p1", Failure(1, e => e.OccurredAt = null)));

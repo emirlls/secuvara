@@ -11,6 +11,7 @@ export type Permission =
   | 'viewIncidents'
   | 'viewEvidence'
   | 'handleIncidents'
+  | 'approveGateways'
   | 'manageSettings'
   | 'manageUsers'
   | 'viewAudit';
@@ -91,7 +92,7 @@ export interface Coverage {
   sensor: 'neverConnected' | 'connected' | 'lost';
   version: string | null;
   lastSeenAt: string | null;
-  sources: { name: string; state: 'starting' | 'working' | 'permissionDenied' | 'notFound' | 'failed' }[];
+  sources: { name: string; state: 'starting' | 'working' | 'permissionDenied' | 'notFound' | 'failed' | 'notConfigured' }[];
 }
 
 export interface Overview {
@@ -99,6 +100,30 @@ export interface Overview {
   failedLogins: { hour: string; count: number }[];
   latest: IncidentRow[];
   coverage: Coverage;
+}
+
+export interface NetworkDevice {
+  interface: string;
+  address: string;
+  mac: string;
+  previousMac: string | null;
+  /** Null for a device that is not a gateway. */
+  state: 'awaitingApproval' | 'approved' | 'unexpected' | null;
+  firstSeenAt: string;
+  lastSeenAt: string;
+  changedAt: string | null;
+}
+
+export interface GatewayApproval {
+  address: string;
+  mac: string;
+  approvedBy: string;
+  approvedAt: string;
+}
+
+export interface Network {
+  devices: NetworkDevice[];
+  approvals: GatewayApproval[];
 }
 
 export interface Rule {

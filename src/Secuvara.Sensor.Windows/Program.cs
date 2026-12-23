@@ -10,6 +10,18 @@ using Secuvara.Sensor.Windows;
 
 [assembly: SupportedOSPlatform("windows")]
 
+SensorOptions options;
+
+try
+{
+    options = SensorOptions.Load();
+}
+catch (InvalidSensorOptionsException exception)
+{
+    await Console.Error.WriteLineAsync(exception.Message);
+    return 1;
+}
+
 var builder = Host.CreateApplicationBuilder(new HostApplicationBuilderSettings
 {
     Args = args,
@@ -23,5 +35,8 @@ builder.Services.AddSingleton<ILogSource>(services => new EventLogSource(
     EventLogSource.SecurityQuery,
     WindowsSecurityEventParser.Parse,
     services.GetRequiredService<ILogger<EventLogSource>>()));
+builder.Services.AddNetwork<IpHelperNeighborTable>();
+builder.Services.AddIisLogs("web/iis", options.WebLogs.Iis ?? WebLogOptions.DefaultIis);
 
 await builder.Build().RunAsync();
+return 0;
