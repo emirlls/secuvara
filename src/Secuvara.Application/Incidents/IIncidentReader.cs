@@ -52,8 +52,10 @@ public sealed record TargetCount(string Source, string Host, int Incidents);
 /// <param name="Alerts">Oldest first.</param>
 /// <param name="Evidence">The events the alerts refer to, oldest first.</param>
 /// <param name="Activities">Oldest first.</param>
+/// <param name="Related">Other incidents of the same source, account or file, most recently active first.</param>
 public sealed record IncidentDetails(
     Incident Incident,
     IReadOnlyList<Alert> Alerts,
     IReadOnlyList<SecurityEvent> Evidence,
-    IReadOnlyList<IncidentActivity> Activities);
+    IReadOnlyList<IncidentActivity> Activities,
+    IReadOnlyList<IncidentSummary> Related);

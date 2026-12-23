@@ -31,4 +31,7 @@ public enum RuleGrouping
 {
     Source,
     Host,
+
+    /// <summary>The account that acted, or the host when it is not known.</summary>
+    Account,
 }

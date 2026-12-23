@@ -1,0 +1,45 @@
+using Secuvara.Domain.Events;
+using Secuvara.Domain.Web;
+
+namespace Secuvara.Domain.Detection;
+
+/// <summary>
+/// What connects an event to others: where it came from, which account acted, and which file it is
+/// about. Events with a common link are told as one story.
+/// </summary>
+public static class EventLinks
+{
+    /// <summary>In these events the account really did something, instead of only being named.</summary>
+    private static readonly HashSet<string> s_actions =
+    [
+        EventTypes.AuthenticationSuccess,
+        EventTypes.LogCleared,
+        EventTypes.AdministratorAdded,
+        EventTypes.ServiceAdded,
+        EventTypes.TaskAdded,
+        EventTypes.WebServerShell,
+        EventTypes.ScriptUploaded,
+    ];
+
+    public static IReadOnlyList<string> Of(SecurityEvent securityEvent) =>
+        [.. new[] { Address(securityEvent), Account(securityEvent), File(securityEvent) }.OfType<string>()];
+
+    public static string? Address(SecurityEvent securityEvent) =>
+        securityEvent.SourceIp is { } address ? $"ip:{address}" : null;
+
+    public static string? Account(SecurityEvent securityEvent)
+    {
+        if (securityEvent.User is not { Length: > 0 } user || !s_actions.Contains(securityEvent.Type))
+        {
+            return null;
+        }
+
+        // Some logs name the domain and some do not.
+        return $"user:{securityEvent.Host}:{user[(user.LastIndexOf('\\') + 1)..].ToLowerInvariant()}";
+    }
+
+    private static string? File(SecurityEvent securityEvent) =>
+        securityEvent.File is { } file && UploadedScript.FindName(file) is { } name
+            ? $"file:{securityEvent.Host}:{name}"
+            : null;
+}

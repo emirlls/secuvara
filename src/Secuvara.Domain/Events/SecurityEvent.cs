@@ -21,11 +21,17 @@ public sealed record SecurityEvent
 
     public string? SourceIp { get; init; }
 
-    /// <summary>The account name as it was typed. Attackers choose this text.</summary>
+    /// <summary>
+    /// The account that acted. For failed logins this is only a name that somebody typed, and
+    /// attackers choose that text.
+    /// </summary>
     public string? User { get; init; }
 
-    /// <summary>What was aimed at, such as the path of a web request.</summary>
+    /// <summary>What was aimed at, such as the path of a web request, a port or a new account.</summary>
     public string? Target { get; init; }
+
+    /// <summary>The file the event is about, as the source knows it: a path on the disk or in an address.</summary>
+    public string? File { get; init; }
 
     public string? Excerpt { get; init; }
 }

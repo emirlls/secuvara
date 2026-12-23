@@ -45,6 +45,8 @@ enum SourceState {
   SOURCE_STATE_FAILED = 5;
   // There is nothing to read on this machine, which is not a problem.
   SOURCE_STATE_NOT_CONFIGURED = 6;
+  // The operating system could write this log, but an administrator has to turn it on.
+  SOURCE_STATE_TURNED_OFF = 7;
 }
 
 message GetPositionRequest {
@@ -91,6 +93,10 @@ message Event {
   optional string excerpt = 6;
   // Only set for web requests. The server decides whether they are remarkable.
   optional WebRequest web = 7;
+  // What was aimed at or added, such as a port, an account or a service.
+  optional string target = 8;
+  // The path of the file the event is about.
+  optional string file = 9;
 }
 
 message WebRequest {

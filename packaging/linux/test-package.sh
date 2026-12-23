@@ -27,12 +27,32 @@ wait_for() {
   fail "the status never said '$1'"
 }
 
+# Waits until a rule shows up in one of the first incidents.
+wait_for_rule() {
+  for _ in $(seq 180); do
+    for id in $(seq 9); do
+      secuvara incidents show "$id" 2>/dev/null | grep "^$1 " > /dev/null && return
+    done
+    sleep 0.5
+  done
+  secuvara incidents list || true
+  secuvara status || true
+  fail "$1 did not fire"
+}
+
 if [ -e "$data" ] || command -v secuvara > /dev/null; then
   echo "Secuvara is already on this machine." >&2
   exit 1
 fi
 
 step "Install"
+uploads=/var/www/shop/uploads
+mkdir -p "$uploads" /etc/iptables
+echo '-A INPUT -j LOG --log-prefix "[REFUSED] "' > /etc/iptables/rules.v4
+if auditctl -s > /dev/null 2>&1; then
+  echo '-a always,exit -F arch=b64 -S execve -F euid=www-data -k secuvara-web' > /etc/audit/rules.d/secuvara.rules
+  augenrules --load > /dev/null
+fi
 apt-get install --yes --quiet "$first"
 wait_for "Connected (v$first_version)"
 expect "server account" "$(ps -o user= -C secuvara-server)" secuvara
@@ -45,6 +65,44 @@ if ss --no-header --listening --tcp --udp --processes | grep secuvara | grep -v 
   fail "an unexpected port is open"
 fi
 wait_for "journal/sshd: Working"
+wait_for "journal/accounts: Working"
+wait_for "files/autostart: Working"
+wait_for "files/web: Working"
+wait_for "firewall/linux: Working"
+
+step "Notice an intrusion"
+useradd --create-home mallory
+usermod --append --groups sudo mallory
+printf '[Service]\nExecStart=/tmp/x --token secret-text\n' > /etc/systemd/system/secuvara-test.service
+echo '* * * * * root /tmp/x' > /etc/cron.d/secuvara-test
+echo '<?php' > "$uploads/x.php"
+chown www-data "$uploads/x.php"
+wait_for_rule HOST-001
+wait_for_rule HOST-002
+wait_for_rule HOST-003
+wait_for_rule HOST-005
+if [ -w /dev/kmsg ]; then
+  for port in $(seq 8); do
+    echo "<4>[REFUSED] IN=eth0 OUT= SRC=203.0.113.7 DST=10.0.0.5 LEN=60 PROTO=TCP SPT=50000 DPT=$port WINDOW=1024 SYN URGP=0" > /dev/kmsg
+  done
+  sleep 1
+  # In some containers, the journal does not contain what the kernel writes.
+  if journalctl --no-pager _TRANSPORT=kernel | grep -F '[REFUSED]' > /dev/null; then
+    wait_for_rule SCAN-001
+  else
+    echo "Skipped the port scan: the journal has no messages of the kernel"
+  fi
+fi
+if auditctl -s > /dev/null 2>&1; then
+  wait_for "processes/webserver: Working"
+  systemd-run --quiet --wait --uid=www-data /bin/sh -c 'id > /dev/null'
+  wait_for_rule HOST-004
+else
+  wait_for "processes/webserver: Turned off"
+fi
+for id in $(seq 9); do secuvara incidents show "$id" 2>/dev/null || true; done | grep secret-text && fail "a secret is in the evidence"
+rm -rf /etc/systemd/system/secuvara-test.service /etc/cron.d/secuvara-test /var/www/shop
+userdel --remove mallory 2>/dev/null
 
 step "Back up and restore"
 secuvara config set retention.incidents 90

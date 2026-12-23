@@ -33,18 +33,58 @@ public static class SensorRegistration
     /// <summary>Adds the access logs of a web server that uses the combined format.</summary>
     public static IServiceCollection AddCombinedLogs(
         this IServiceCollection services, string name, IReadOnlyList<string> paths) =>
-        services.AddWebLogs(name, paths, () => new CombinedLogParser());
+        services.AddLogFiles(name, paths, _ => new CombinedLogParser());
 
     public static IServiceCollection AddIisLogs(
         this IServiceCollection services, string name, IReadOnlyList<string> paths) =>
-        services.AddWebLogs(name, paths, () => new IisLogParser());
+        services.AddLogFiles(name, paths, _ => new IisLogParser());
 
-    private static IServiceCollection AddWebLogs(
-        this IServiceCollection services, string name, IReadOnlyList<string> paths, Func<IWebLogParser> createParser) =>
-        services.AddSingleton<ILogSource>(provider => new WebLogSource(
-            name,
-            paths,
-            createParser,
-            provider.GetRequiredService<TimeProvider>(),
-            provider.GetRequiredService<ILogger<WebLogSource>>()));
+    /// <summary>Adds the log of the audit system of Linux.</summary>
+    /// <param name="services">Where to add it.</param>
+    /// <param name="findUser">Finds the name for the number of an account.</param>
+    /// <param name="findState">Returns whether the audit system writes what is needed.</param>
+    public static IServiceCollection AddAuditLog(
+        this IServiceCollection services, Func<string, string?> findUser, Func<SourceState> findState) =>
+        services.AddLogFiles(
+            "processes/webserver", ["/var/log/audit/audit.log"], _ => new AuditLogParser(findUser), findState);
+
+    public static IServiceCollection AddWindowsFirewallLog(
+        this IServiceCollection services, IReadOnlyList<string> paths, Func<SourceState> findState) =>
+        services.AddLogFiles(
+            "firewall/windows", paths, time => new WindowsFirewallLogParser(new BlockedConnections(time)), findState);
+
+    /// <summary>Watches folders for new files.</summary>
+    internal static IServiceCollection AddFiles<TFacts>(
+        this IServiceCollection services, string name, params FileWatch[] watches)
+        where TFacts : IFileFacts, new() =>
+        services.AddSingleton<ILogSource>(provider =>
+            new NewFileSource(name, watches, new TFacts(), provider.GetRequiredService<TimeProvider>()));
+
+    /// <summary>Adds a log that administrators can turn off.</summary>
+    internal static IServiceCollection AddSwitched(
+        this IServiceCollection services, Func<IServiceProvider, ILogSource> create, Func<SourceState> findState) =>
+        services.AddSingleton<ILogSource>(provider =>
+            new SwitchedLogSource(create(provider), findState, provider.GetRequiredService<TimeProvider>()));
+
+    private static IServiceCollection AddLogFiles(
+        this IServiceCollection services,
+        string name,
+        IReadOnlyList<string> paths,
+        Func<TimeProvider, ILogLineParser> createParser,
+        Func<SourceState>? findState = null)
+    {
+        return findState is null ? services.AddSingleton(Create) : services.AddSwitched(Create, findState);
+
+        ILogSource Create(IServiceProvider provider)
+        {
+            var timeProvider = provider.GetRequiredService<TimeProvider>();
+
+            return new LogFileSource(
+                name,
+                paths,
+                () => createParser(timeProvider),
+                timeProvider,
+                provider.GetRequiredService<ILogger<LogFileSource>>());
+        }
+    }
 }

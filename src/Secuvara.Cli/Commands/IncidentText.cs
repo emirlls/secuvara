@@ -40,13 +40,14 @@ internal static class IncidentText
             [Text.Period, Period(incident.FirstSeenAt, incident.LastSeenAt)],
         ]);
 
-        return Layout.Lines([$"#{incident.Id}  {incident.Title}", "", facts, .. details.Alerts.SelectMany(Describe)]);
+        return Layout.Lines([$"#{incident.Id}  {incident.Title}", "", facts, .. details.Alerts.SelectMany(Describe), .. Related(details)]);
     }
 
     private static IEnumerable<string> Describe(Alert alert) =>
     [
         "",
         $"{alert.RuleId}  {alert.Title}",
+        $"{Indent}{LocalTime.Format(alert.FirstEventAt)}  {Describe(alert.Stage)}",
         $"{Indent}{Describe(alert.Severity)}, {Text.Confidence}: {Describe(alert.Confidence)}",
         $"{Indent}{alert.Description}",
         "",
@@ -55,6 +56,13 @@ internal static class IncidentText
         "",
         $"{Indent}{Text.Evidence(alert.Evidence.Count, alert.EventCount)}",
         .. alert.Evidence.Select(e => $"{Indent}{LocalTime.Format(e.OccurredAt)}  {e.Excerpt}"),
+    ];
+
+    private static IEnumerable<string> Related(IncidentDetails details) => details.Related.Count == 0 ? [] :
+    [
+        "",
+        Text.RelatedIncidents,
+        .. details.Related.Select(incident => $"{Indent}#{incident.Id}  {incident.Title}"),
     ];
 
     private static string Period(Timestamp first, Timestamp last) =>
@@ -68,6 +76,17 @@ internal static class IncidentText
         Severity.Medium => Text.SeverityMedium,
         Severity.High => Text.SeverityHigh,
         Severity.Critical => Text.SeverityCritical,
+        _ => Text.Unknown,
+    };
+
+    private static string Describe(Stage stage) => stage switch
+    {
+        Stage.None => Text.StageNone,
+        Stage.Reconnaissance => Text.StageReconnaissance,
+        Stage.AccessAttempt => Text.StageAccessAttempt,
+        Stage.Access => Text.StageAccess,
+        Stage.Persistence => Text.StagePersistence,
+        Stage.Impact => Text.StageImpact,
         _ => Text.Unknown,
     };
 

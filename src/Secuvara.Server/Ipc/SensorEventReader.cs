@@ -25,6 +25,7 @@ internal static partial class SensorEventReader
     private const int MaxPositionLength = 20_000;
 
     private const string WebRequestType = "http.request";
+    private const string ScriptType = "file.script";
 
     public static void ValidateSource(string source)
     {
@@ -55,9 +56,12 @@ internal static partial class SensorEventReader
         var host = Clean(request.Host);
         return
         [
-            .. request.Events.SelectMany(message => message.Type == WebRequestType
-                ? ReadWebRequest(message, request.Source, host, trustedProxies, now)
-                : [ReadEvent(message, request.Source, host, now)]),
+            .. request.Events.SelectMany(message => message.Type switch
+            {
+                WebRequestType => ReadWebRequest(message, request.Source, host, trustedProxies, now),
+                ScriptType => ReadScript(message, request.Source, host, now),
+                _ => [ReadEvent(message, request.Source, host, now)],
+            }),
         ];
     }
 
@@ -89,15 +93,30 @@ internal static partial class SensorEventReader
         {
             Id = Guid.CreateVersion7(),
             Type = type,
+            File = type == EventTypes.WebUploadedScript ? Clean(request.DecodedPath) : null,
             SourceRef = $"{message.SourceRef}#{type}",
         });
     }
+
+    /// <summary>Returns nothing for scripts outside of upload folders. Every update of a website adds some.</summary>
+    private static IEnumerable<SecurityEvent> ReadScript(
+        Event message, string source, string host, DateTimeOffset now) =>
+        message.HasFile && UploadedScript.FindName(message.File) is not null
+            ? [Read(message, source, host, now) with { Type = EventTypes.ScriptUploaded }]
+            : [];
 
     private static SecurityEvent ReadEvent(Event message, string source, string host, DateTimeOffset now)
     {
         // The sensor only reports facts. What they mean, such as a loss of visibility, is up to the server.
         if (message.Type is not (
-            EventTypes.AuthenticationFailure or EventTypes.AuthenticationSuccess or EventTypes.LogCleared))
+            EventTypes.AuthenticationFailure
+            or EventTypes.AuthenticationSuccess
+            or EventTypes.LogCleared
+            or EventTypes.ConnectionBlocked
+            or EventTypes.AdministratorAdded
+            or EventTypes.ServiceAdded
+            or EventTypes.TaskAdded
+            or EventTypes.WebServerShell))
         {
             throw Invalid("The event type is not known.");
         }
@@ -127,6 +146,8 @@ internal static partial class SensorEventReader
             SourceRef = message.SourceRef,
             Host = host,
             SourceIp = message.HasSourceIp ? Normalize(message.SourceIp) : null,
+            Target = message.HasTarget ? Clean(message.Target) : null,
+            File = message.HasFile ? Clean(message.File) : null,
             User = message.HasUser ? Clean(message.User) : null,
             Excerpt = message.HasExcerpt ? Clean(message.Excerpt) : null,
         };

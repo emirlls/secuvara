@@ -88,6 +88,7 @@ export const en = {
   'incident.firstSeen': 'First activity',
   'incident.findings': 'What happened',
   'incident.advice': 'What to do',
+  'incident.oneEvent': 'One event at {time}',
   'incident.events': '{count} events from {from} to {to}',
   'incident.confidence': 'Confidence: {confidence}',
   'incident.evidence': 'Evidence',
@@ -102,6 +103,11 @@ export const en = {
   'incident.wroteNote': '{author} wrote a note',
   'incident.newStatus': 'Status',
   'incident.note': 'Note',
+  'incident.story': 'Step by step',
+  'incident.related': 'Possibly related',
+  'incident.relatedHelp': 'These incidents come from the same source, or involve the same account or file.',
+  'incident.separate': 'Move to its own incident',
+  'incident.separateHelp': 'For findings that only look related.',
   'incident.record': 'Save decision',
 
   'status.new': 'New',
@@ -174,6 +180,8 @@ export const en = {
   'source.permissionDenied': 'The sensor may not read it. Run the sensor as a service with administrator or root rights.',
   'source.notFound': 'Does not exist on this machine',
   'source.failed': 'Reading failed. The log of the sensor says why.',
+  'source.turnedOff':
+    'Turned off in the operating system, so attacks of this kind are not noticed. The README explains how to turn it on.',
   'source.notConfigured': 'Nothing to read on this machine',
 
   'rules.title': 'Rules',
@@ -339,6 +347,7 @@ export const en = {
   'action.mailPassword.changed': 'Mail password changed',
   'action.mailPassword.removed': 'Mail password deleted',
   'action.report.exported': 'Report downloaded',
+  'action.incident.separated': 'Finding moved to its own incident',
   'action.backup.created': 'Backup created',
   'action.backup.restored': 'Backup restored',
 

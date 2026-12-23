@@ -7,13 +7,13 @@ using Secuvara.Sensor.Parsing;
 
 namespace Secuvara.Sensor.Sources;
 
-/// <summary>Follows the access logs of a web server.</summary>
-internal sealed partial class WebLogSource(
+/// <summary>Follows log files, also while they are rotated.</summary>
+internal sealed partial class LogFileSource(
     string name,
     IReadOnlyList<string> patterns,
-    Func<IWebLogParser> createParser,
+    Func<ILogLineParser> createParser,
     TimeProvider timeProvider,
-    ILogger<WebLogSource> logger) : ILogSource
+    ILogger<LogFileSource> logger) : ILogSource
 {
     /// <summary>How many lines in a row nobody understands before the format must be a different one.</summary>
     private const int MinUnreadableLines = 10;
@@ -28,13 +28,13 @@ internal sealed partial class WebLogSource(
         string? position, [EnumeratorCancellation] CancellationToken cancellationToken)
     {
         using var log = new RotatingLog(patterns, position, timeProvider);
-        var parsers = new ConditionalWeakTable<LogFile, IWebLogParser>();
+        var parsers = new ConditionalWeakTable<LogFile, ILogLineParser>();
         var hasFiles = log.Refresh();
 
         if (!hasFiles)
         {
             throw position is null
-                ? new LogSourceException(SourceState.NotConfigured, "There is no web server log.")
+                ? new LogSourceException(SourceState.NotConfigured, "There is no log.")
                 : Disappeared();
         }
 
@@ -52,9 +52,13 @@ internal sealed partial class WebLogSource(
 
                 foreach (var line in lines)
                 {
-                    if (Parse(parser, line, file) is { } request)
+                    if (Parse(parser, line, file) is { } collected)
                     {
-                        events.Add(request);
+                        events.Add(collected);
+                        unreadable = 0;
+                    }
+                    else if (parser.IsIrrelevant(line.Text))
+                    {
                         unreadable = 0;
                     }
                     else
@@ -67,7 +71,7 @@ internal sealed partial class WebLogSource(
                 cancellationToken.ThrowIfCancellationRequested();
             }
 
-            // Otherwise a changed format would look like a quiet website.
+            // Otherwise a changed format would look like a quiet day.
             if (unreadable >= MinUnreadableLines)
             {
                 CheckFormat(log);
@@ -82,7 +86,7 @@ internal sealed partial class WebLogSource(
     }
 
     private static LogSourceException Disappeared() =>
-        new(SourceState.NotFound, "The web server log disappeared.");
+        new(SourceState.NotFound, "The log disappeared.");
 
     private void CheckFormat(RotatingLog log)
     {
@@ -110,10 +114,10 @@ internal sealed partial class WebLogSource(
         }
 
         var parser = CreateParser(file, end: lines[0].Offset);
-        return lines.Any(line => Parse(parser, line, file) is not null);
+        return lines.Any(line => Parse(parser, line, file) is not null || parser.IsIrrelevant(line.Text));
     }
 
-    private IWebLogParser CreateParser(LogFile file, long end)
+    private ILogLineParser CreateParser(LogFile file, long end)
     {
         var parser = createParser();
 
@@ -130,7 +134,7 @@ internal sealed partial class WebLogSource(
 
     // The offset alone is not enough, because the next file has the same ones. The name of the
     // file would not do either, because it changes.
-    private static CollectedEvent? Parse(IWebLogParser parser, LogLine line, LogFile file)
+    private static CollectedEvent? Parse(ILogLineParser parser, LogLine line, LogFile file)
     {
         if (parser.ReadHeader(line.Text))
         {
@@ -143,6 +147,6 @@ internal sealed partial class WebLogSource(
 
     private static bool IsContent(LogLine line) => line.Text.Length > 0 && line.Text[0] != '#';
 
-    [LoggerMessage(Level = LogLevel.Warning, Message = "The format of a log in {Directory} is not supported. Attacks on this site are not noticed.")]
+    [LoggerMessage(Level = LogLevel.Warning, Message = "The format of a log in {Directory} is not supported. Attacks that it would show are not noticed.")]
     private partial void LogUnknownFormat(string directory);
 }

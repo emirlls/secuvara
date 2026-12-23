@@ -8,6 +8,9 @@ public sealed class Incident
     /// <summary>A quiet period after which the same source starts a new incident.</summary>
     public static readonly TimeSpan CorrelationWindow = TimeSpan.FromHours(24);
 
+    /// <summary>Keeps one incident from connecting everything with everything.</summary>
+    private const int MaxLinks = 50;
+
     private Incident()
     {
     }
@@ -16,11 +19,12 @@ public sealed class Incident
 
     public IncidentStatus Status { get; private set; }
 
-    public string GroupKey { get; private set; } = null!;
-
     public string? SourceIp { get; private set; }
 
     public string Host { get; private set; } = null!;
+
+    /// <summary>What its alerts have in common with each other or with later ones.</summary>
+    public IReadOnlyList<string> Links { get; private set; } = [];
 
     /// <summary>Whether new events made a resolved incident current again.</summary>
     public bool IsReopened { get; private set; }
@@ -41,8 +45,6 @@ public sealed class Incident
         {
             Id = id,
             Status = IncidentStatus.New,
-            GroupKey = alert.GroupKey,
-            SourceIp = alert.SourceIp,
             Host = alert.Host,
             FirstSeenAtUtc = alert.FirstEventAtUtc,
             LastSeenAtUtc = alert.LastEventAtUtc,
@@ -52,10 +54,28 @@ public sealed class Incident
         return incident;
     }
 
+    /// <summary>Starts over with the alerts that are left after others were taken away.</summary>
+    public void Recalculate(IReadOnlyCollection<Alert> alerts)
+    {
+        var status = Status;
+        (Severity, Stage, Outcome, SourceIp, Links) = (default, default, default, null, []);
+        (FirstSeenAtUtc, LastSeenAtUtc) = (DateTimeOffset.MaxValue, DateTimeOffset.MinValue);
+
+        foreach (var alert in alerts)
+        {
+            Include(alert);
+        }
+
+        // Nothing new happened.
+        (Status, IsReopened) = (status, false);
+    }
+
     /// <summary>Adds an alert, or takes over what changed in one that already belongs here.</summary>
     public void Include(Alert alert)
     {
         alert.IncidentId = Id;
+        SourceIp ??= alert.SourceIp;
+        Links = [.. Links.Union(alert.Links).Take(MaxLinks)];
         Severity = Max(Severity, alert.Severity);
         Stage = Max(Stage, alert.Stage);
         Outcome = Max(Outcome, alert.Outcome);

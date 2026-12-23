@@ -52,6 +52,20 @@ function Wait-Status([string] $Text) {
     Fail "The status never said '$Text'"
 }
 
+function Get-Incidents {
+    (1..9 | ForEach-Object { cmd.exe /c "`"$cli`" incidents show $_ 2>nul" }) -join "`n"
+}
+
+# Waits until a rule shows up in one of the first incidents.
+function Wait-Rule([string] $Rule) {
+    foreach ($attempt in 1..60) {
+        if ((Get-Incidents) -match "(?m)^$Rule ") { return }
+        Start-Sleep -Seconds 1
+    }
+    Get-Incidents | Write-Host
+    Fail "$Rule did not fire"
+}
+
 function Get-Accounts([string] $Path) {
     (Get-Acl $Path).Access | ForEach-Object { $_.IdentityReference.Value } | Sort-Object -Unique
 }
@@ -66,9 +80,14 @@ $started = Get-Date
 New-Item -ItemType Directory $logs | Out-Null
 
 Step 'Install'
+$uploads = "$env:SystemDrive\inetpub\wwwroot\uploads"
+New-Item -ItemType Directory -Force $uploads | Out-Null
+auditpol.exe /set /subcategory:'{0CCE922B-69AE-11D9-BED3-505054503030}' /success:enable | Out-Null
 Invoke-Installer '/i' $First
 Wait-Status "Connected (v$firstVersion)"
-Wait-Status 'eventlog/Security: Working'
+foreach ($source in 'eventlog/Security', 'eventlog/System', 'processes/webserver', 'files/autostart', 'files/web') {
+    Wait-Status "${source}: Working"
+}
 Expect 'server account' (Get-CimInstance Win32_Service -Filter "Name='SecuvaraServer'").StartName 'NT SERVICE\SecuvaraServer'
 Expect 'accounts with access to the data' ((Get-Accounts "$state\data") -join ', ') `
     'BUILTIN\Administrators, NT AUTHORITY\SYSTEM, NT SERVICE\SecuvaraServer'
@@ -78,6 +97,20 @@ $open = Get-NetTCPConnection -State Listen | Where-Object { (Get-Process -Id $_.
 Expect 'open ports' (($open | ForEach-Object { "$($_.LocalAddress):$($_.LocalPort)" }) -join ', ') '127.0.0.1:8470'
 Invoke-Secuvara 0 user, setup-code | Out-Null
 if ([Environment]::GetEnvironmentVariable('PATH', 'Machine') -notlike "*$programs*") { Fail 'The program is not in PATH' }
+
+Step 'Notice an intrusion'
+$password = "Aa1!$([Guid]::NewGuid())".Substring(0, 14)
+net.exe user mallory $password /add | Out-Null
+Add-LocalGroupMember -SID S-1-5-32-544 -Member mallory
+New-Service SecuvaraTest -BinaryPathName 'C:\Windows\Temp\x.exe --token secret-text' | Out-Null
+Register-ScheduledTask SecuvaraTest -Action (New-ScheduledTaskAction -Execute 'C:\Windows\Temp\x.exe') | Out-Null
+Set-Content "$uploads\x.aspx" 'x'
+foreach ($rule in 'HOST-001', 'HOST-002', 'HOST-003', 'HOST-005') { Wait-Rule $rule }
+if ((Get-Incidents) -match 'secret-text') { Fail 'A secret is in the evidence' }
+Unregister-ScheduledTask SecuvaraTest -Confirm:$false
+sc.exe delete SecuvaraTest | Out-Null
+net.exe user mallory /delete | Out-Null
+Remove-Item $uploads -Recurse -Force
 
 Step 'Back up and restore'
 Invoke-Secuvara 0 config, set, retention.incidents, 90

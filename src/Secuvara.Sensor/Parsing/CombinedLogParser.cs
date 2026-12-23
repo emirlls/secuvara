@@ -9,7 +9,7 @@ namespace Secuvara.Sensor.Parsing;
 /// The "combined" format, which nginx and Apache use unless told otherwise, and its common
 /// variations: without browser, with a virtual host in front, or with X-Forwarded-For at the end.
 /// </summary>
-internal sealed partial class CombinedLogParser : IWebLogParser
+internal sealed partial class CombinedLogParser : ILogLineParser
 {
     public bool NeedsHeader => false;
 

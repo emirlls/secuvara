@@ -55,6 +55,7 @@ public sealed class IncidentsCommandTests : IAsyncLifetime
         Assert.Contains("AUTH-001", _output.ToString(), StringComparison.Ordinal);
         Assert.Contains("AUTH-003", _output.ToString(), StringComparison.Ordinal);
         Assert.Contains("Ask the owner of the account", _output.ToString(), StringComparison.Ordinal);
+        Assert.Contains("Trying to get in", _output.ToString(), StringComparison.Ordinal);
         Assert.Contains("Accepted password", _output.ToString(), StringComparison.Ordinal);
     }
 

@@ -20,6 +20,7 @@ internal static class MessageMapping
         V1.SourceState.PermissionDenied => SourceState.PermissionDenied,
         V1.SourceState.NotFound => SourceState.NotFound,
         V1.SourceState.NotConfigured => SourceState.NotConfigured,
+        V1.SourceState.TurnedOff => SourceState.TurnedOff,
         _ => SourceState.Failed,
     });
 
@@ -108,6 +109,11 @@ internal static class MessageMapping
         {
             Incident = ToMessage(details.Incident, rules.Describe(mostSerious.RuleId, language).Title),
             Alerts = { details.Alerts.Select(alert => ToMessage(alert, events, rules, language)) },
+            Related =
+            {
+                details.Related.Select(summary =>
+                    ToMessage(summary.Incident, rules.Describe(summary.RuleIds[0], language).Title)),
+            },
         };
     }
 
@@ -129,6 +135,16 @@ internal static class MessageMapping
                 Domain.Detection.Confidence.Low => V1.Confidence.Low,
                 Domain.Detection.Confidence.Medium => V1.Confidence.Medium,
                 Domain.Detection.Confidence.High => V1.Confidence.High,
+                _ => throw new UnreachableException(),
+            },
+            Stage = alert.Stage switch
+            {
+                Domain.Detection.AttackStage.None => V1.Stage.None,
+                Domain.Detection.AttackStage.Reconnaissance => V1.Stage.Reconnaissance,
+                Domain.Detection.AttackStage.AccessAttempt => V1.Stage.AccessAttempt,
+                Domain.Detection.AttackStage.Access => V1.Stage.Access,
+                Domain.Detection.AttackStage.Persistence => V1.Stage.Persistence,
+                Domain.Detection.AttackStage.Impact => V1.Stage.Impact,
                 _ => throw new UnreachableException(),
             },
             EventCount = alert.EventCount,
@@ -171,6 +187,7 @@ internal static class MessageMapping
             SourceState.NotFound => V1.SourceState.NotFound,
             SourceState.Failed => V1.SourceState.Failed,
             SourceState.NotConfigured => V1.SourceState.NotConfigured,
+            SourceState.TurnedOff => V1.SourceState.TurnedOff,
             _ => throw new UnreachableException(),
         },
     };

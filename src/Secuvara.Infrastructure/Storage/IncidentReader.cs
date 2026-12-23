@@ -9,6 +9,8 @@ namespace Secuvara.Infrastructure.Storage;
 
 internal sealed class IncidentReader(IDbContextFactory<SecuvaraDbContext> contextFactory) : IIncidentReader
 {
+    private const int MaxRelated = 10;
+
     public async Task<IReadOnlyList<IncidentSummary>> ListAsync(int limit, CancellationToken cancellationToken)
     {
         await using var context = await contextFactory.CreateDbContextAsync(cancellationToken);
@@ -59,7 +61,14 @@ internal sealed class IncidentReader(IDbContextFactory<SecuvaraDbContext> contex
             .OrderBy(a => a.Id)
             .ToListAsync(cancellationToken);
 
-        return new IncidentDetails(incident, alerts, evidence, activities);
+        var related = await SummarizeAsync(
+            context,
+            context.Incidents.Where(i => i.Id != id && i.Links.Any(link => incident.Links.Contains(link))),
+            skip: 0,
+            MaxRelated,
+            cancellationToken);
+
+        return new IncidentDetails(incident, alerts, evidence, activities, related);
     }
 
     public async Task<IReadOnlyList<IncidentSummary>> GetAsync(

@@ -421,6 +421,23 @@ section {
   padding-inline-start: 1.4rem;
 }
 
+.story {
+  display: grid;
+  gap: 0.6rem;
+  padding: 0;
+  list-style: none;
+}
+
+.story li {
+  display: grid;
+  grid-template-columns: 12rem 10rem 1fr;
+  gap: 0.25rem 1rem;
+}
+
+.story time {
+  color: var(--muted);
+}
+
 .report {
   display: flex;
   flex-direction: column;
@@ -535,6 +552,12 @@ fieldset {
 
   nav ul a {
     padding: 0.35rem 0.6rem;
+  }
+
+  .story li {
+    grid-template-columns: 1fr;
+    padding-inline-start: 0.75rem;
+    border-inline-start: 2px solid var(--line);
   }
 
   .facts {

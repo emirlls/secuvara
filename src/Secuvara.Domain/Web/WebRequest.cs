@@ -11,6 +11,9 @@ public sealed record WebRequest(string Method, string Target, int Status, string
 
     public string Path => Target.Split('?', 2)[0];
 
+    /// <summary>The path as the web server understands it.</summary>
+    public string DecodedPath => UrlText.Decode(Path);
+
     internal IReadOnlyList<WebParameter> Parameters =>
         Target.Split('?', 2) is [_, { Length: > 0 } query] ? [.. query.Split('&').Select(WebParameter.Parse)] : [];
 

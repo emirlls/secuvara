@@ -12,7 +12,7 @@ public sealed class BuiltInRulesTests
     [Fact]
     public void All_expected_rules_are_present() =>
         Assert.Equal(
-            ["ARP-001", "ARP-002", "ARP-003", "AUTH-001", "AUTH-002", "AUTH-003", "SELF-001", "SELF-002", "WEB-001", "WEB-002", "WEB-003", "WEB-004", "WEB-005"],
+            ["ARP-001", "ARP-002", "ARP-003", "AUTH-001", "AUTH-002", "AUTH-003", "HOST-001", "HOST-002", "HOST-003", "HOST-004", "HOST-005", "SCAN-001", "SELF-001", "SELF-002", "WEB-001", "WEB-002", "WEB-003", "WEB-004", "WEB-005", "WEB-006"],
             s_rules.Select(rule => rule.Id).Order());
 
     [Theory]
@@ -93,6 +93,12 @@ public sealed class BuiltInRulesTests
     [InlineData(EventTypes.WebInjection, "WEB-003")]
     [InlineData(EventTypes.WebTraversal, "WEB-004")]
     [InlineData(EventTypes.WebExposure, "WEB-005")]
+    [InlineData(EventTypes.WebUploadedScript, "WEB-006")]
+    [InlineData(EventTypes.AdministratorAdded, "HOST-001")]
+    [InlineData(EventTypes.ServiceAdded, "HOST-002")]
+    [InlineData(EventTypes.TaskAdded, "HOST-003")]
+    [InlineData(EventTypes.WebServerShell, "HOST-004")]
+    [InlineData(EventTypes.ScriptUploaded, "HOST-005")]
     [InlineData(EventTypes.GatewayChanged, "ARP-001")]
     [InlineData(EventTypes.GatewayShared, "ARP-002")]
     public void A_single_event_is_enough(string type, string ruleId) =>
@@ -107,6 +113,41 @@ public sealed class BuiltInRulesTests
         static SecurityEvent[] Changes(int count) =>
             [.. Enumerable.Range(0, count).Select(i => Create(EventTypes.AddressChanged, i * 60, Attacker))];
     }
+
+    [Fact]
+    public void Trying_many_ports_is_detected()
+    {
+        Assert.Empty(Detect(Blocked(7, i => $"tcp/{i}")));
+        Assert.Equal(["SCAN-001"], Detect(Blocked(8, i => $"tcp/{i}")));
+    }
+
+    // The internet knocks on a few well-known ports all day.
+    [Fact]
+    public void The_same_ports_again_and_again_are_not_a_scan() =>
+        Assert.Empty(Detect(Blocked(300, i => $"tcp/{i % 5}")));
+
+    [Fact]
+    public void Every_change_on_the_machine_stays_in_the_evidence()
+    {
+        var engine = new DetectionEngine(s_rules);
+        var events = Enumerable.Range(0, 2)
+            .Select(i => Create(EventTypes.AdministratorAdded, i, user: "anna", target: $"new{i}")).ToList();
+
+        var alert = events.SelectMany(engine.Process).Select(d => d.Alert).Distinct().Single();
+
+        Assert.Equal(events.Select(e => e.Id), alert.EvidenceIds);
+    }
+
+    [Fact]
+    public void The_changes_of_two_accounts_are_kept_apart() =>
+        Assert.Equal(
+            ["HOST-001", "HOST-001"],
+            Detect(
+                Create(EventTypes.AdministratorAdded, 0, user: "anna"),
+                Create(EventTypes.AdministratorAdded, 1, user: "bert")));
+
+    private static SecurityEvent[] Blocked(int count, Func<int, string> port) =>
+        [.. Enumerable.Range(0, count).Select(i => Create(EventTypes.ConnectionBlocked, i, Attacker, target: port(i)))];
 
     private static SecurityEvent[] Missing(int count, Func<int, string> target) =>
         [.. Enumerable.Range(0, count).Select(i => Create(EventTypes.WebMissing, i, Attacker, target: target(i)))];

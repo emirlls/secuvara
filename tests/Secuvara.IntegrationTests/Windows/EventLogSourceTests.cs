@@ -81,7 +81,7 @@ public sealed class EventLogSourceTests
         await Create("System", parse ?? Collect).ReadAsync(position, Token).Take(count).ToListAsync(Token);
 
     private static EventLogSource Create(string log, Func<string, CollectedEvent?> parse) =>
-        new(log, Informational, parse, NullLogger<EventLogSource>.Instance);
+        new("eventlog/test", log, Informational, parse, NullLogger<EventLogSource>.Instance);
 
     private static CollectedEvent Collect(string xml)
     {

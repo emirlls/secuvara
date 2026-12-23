@@ -18,6 +18,8 @@ public sealed class LabelledLogsTests(ITestOutputHelper output)
         "a word list against a site that forbids",
         // Whoever searches for O'Reilly sends one, too.
         "a single quote to cause an error",
+        // The internet is full of machines that try a port now and then.
+        "a very slow scan",
     ];
 
     [Fact]
@@ -56,6 +58,10 @@ public sealed class LabelledLogsTests(ITestOutputHelper output)
                 ? new CollectedEvent(login.Type, time, reference, login.SourceIp, login.User, text)
                 : null,
             LogKind.Windows => WindowsSecurityEventParser.Parse(text),
+            LogKind.Accounts => AccountMessageParser.Parse(text) is { } added
+                ? new CollectedEvent("account.administrator-added", time, reference, null, added.By, text)
+                : null,
+            LogKind.Firewall => new KernelFirewallParser(new BlockedConnections(TimeProvider.System)).Parse(text, time, reference),
             _ => new CombinedLogParser().Parse(text, reference)
                 ?? throw new InvalidOperationException($"The parser does not understand: {text}"),
         };
@@ -80,7 +86,7 @@ public sealed class LabelledLogsTests(ITestOutputHelper output)
             Host = "server-1",
             SourceIp = collected.SourceIp,
             User = collected.User,
-            Target = collected.Web?.Target,
+            Target = collected.Web?.Target ?? collected.Target,
         });
     }
 }

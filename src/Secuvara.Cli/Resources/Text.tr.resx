@@ -399,6 +399,9 @@
   <data name="RecipientSetDescription" xml:space="preserve">
     <value>Alıcı ekler ya da değiştirir. Verilmeyen değerler olduğu gibi kalır.</value>
   </data>
+  <data name="RelatedIncidents" xml:space="preserve">
+    <value>Aynı kaynak, hesap veya dosyayla ilgili diğer olaylar:</value>
+  </data>
   <data name="ReportDescription" xml:space="preserve">
     <value>Güvenlik raporu oluşturur.</value>
   </data>
@@ -570,8 +573,29 @@
   <data name="SourceStarting" xml:space="preserve">
     <value>Başlıyor</value>
   </data>
+  <data name="SourceTurnedOff" xml:space="preserve">
+    <value>İşletim sisteminde kapalı. Nasıl açılacağı README dosyasında yazar.</value>
+  </data>
   <data name="SourceWorking" xml:space="preserve">
     <value>Çalışıyor</value>
+  </data>
+  <data name="StageAccess" xml:space="preserve">
+    <value>İçeride</value>
+  </data>
+  <data name="StageAccessAttempt" xml:space="preserve">
+    <value>Girme denemesi</value>
+  </data>
+  <data name="StageImpact" xml:space="preserve">
+    <value>Zarar verme</value>
+  </data>
+  <data name="StageNone" xml:space="preserve">
+    <value>Saldırı adımı değil</value>
+  </data>
+  <data name="StagePersistence" xml:space="preserve">
+    <value>Yerleşme</value>
+  </data>
+  <data name="StageReconnaissance" xml:space="preserve">
+    <value>Keşif</value>
   </data>
   <data name="State" xml:space="preserve">
     <value>Durum</value>

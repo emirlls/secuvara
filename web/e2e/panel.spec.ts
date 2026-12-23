@@ -80,8 +80,11 @@ test('an administrator sets up the panel, handles an attack and changes settings
     execFileSync('dotnet', ['run', 'e2e/ReportAttack.cs']);
     await page.reload();
     await expect(page.getByRole('heading', { name: 'One incident needs your attention.' })).toBeVisible();
-    await page.getByRole('link', { name: 'Many failed logins from one source' }).click();
-    await page.getByText('Evidence (').click();
+    await page.getByRole('link', { name: 'Successful login after many failures' }).click();
+    await expect(page.getByRole('heading', { name: 'Step by step' })).toBeVisible();
+    await expectAccessible(page, 'story');
+    await capture(page, 'story');
+    await page.getByText('Evidence (').first().click();
     await expect(page.getByText('<b>root</b>')).toBeVisible();
     await expect(page.getByText('onerror="window.attacked=true"').first()).toBeVisible();
     expect(await page.evaluate(() => 'attacked' in window)).toBe(false);
@@ -91,6 +94,13 @@ test('an administrator sets up the panel, handles an attack and changes settings
     await page.getByRole('button', { name: 'Save decision' }).click();
     await expect(page.getByText('admin set the status to Investigating')).toBeVisible();
     await expect(page.getByText('Asked the hoster.')).toBeVisible();
+
+    await page
+      .getByRole('button', { name: 'Move to its own incident: An account became an administrator' })
+      .click();
+    await expect(page.getByRole('heading', { level: 1, name: 'An account became an administrator' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Possibly related' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Successful login after many failures' })).toBeVisible();
   });
 
   await test.step('approve the gateway and its backup', async () => {
@@ -159,10 +169,10 @@ test('an administrator sets up the panel, handles an attack and changes settings
   });
 
   for (const [language, theme, heading] of [
-    ['en', 'light', 'One incident needs your attention.'],
-    ['en', 'dark', 'One incident needs your attention.'],
-    ['tr', 'light', 'İlgilenmeniz gereken bir olay var.'],
-    ['tr', 'dark', 'İlgilenmeniz gereken bir olay var.'],
+    ['en', 'light', '2 incidents need your attention.'],
+    ['en', 'dark', '2 incidents need your attention.'],
+    ['tr', 'light', 'İlgilenmeniz gereken 2 olay var.'],
+    ['tr', 'dark', 'İlgilenmeniz gereken 2 olay var.'],
   ] as const) {
     await test.step(`every page works in ${language}, ${theme}`, async () => {
       await page.goto('/account');

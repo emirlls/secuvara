@@ -62,11 +62,13 @@ export interface Evidence {
 }
 
 export interface Alert {
+  id: string;
   ruleId: string;
   title: string;
   description: string;
   advice: string[];
   mitreTechniques: string[];
+  stage: Stage;
   severity: Severity;
   confidence: Confidence;
   eventCount: number;
@@ -87,13 +89,14 @@ export interface IncidentDetails {
   incident: IncidentRow;
   alerts: Alert[];
   activities: Activity[];
+  related: IncidentRow[];
 }
 
 export interface Coverage {
   sensor: 'neverConnected' | 'connected' | 'lost';
   version: string | null;
   lastSeenAt: string | null;
-  sources: { name: string; state: 'starting' | 'working' | 'permissionDenied' | 'notFound' | 'failed' | 'notConfigured' }[];
+  sources: { name: string; state: 'starting' | 'working' | 'permissionDenied' | 'notFound' | 'failed' | 'notConfigured' | 'turnedOff' }[];
 }
 
 export interface Overview {

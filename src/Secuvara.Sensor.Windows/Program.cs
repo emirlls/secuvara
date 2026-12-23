@@ -6,6 +6,7 @@ using Microsoft.Extensions.Hosting.WindowsServices;
 using Microsoft.Extensions.Logging;
 using Secuvara.Contracts;
 using Secuvara.Contracts.Ipc;
+using Secuvara.Contracts.Ipc.V1;
 using Secuvara.Sensor;
 using Secuvara.Sensor.Parsing;
 using Secuvara.Sensor.Sources;
@@ -38,13 +39,39 @@ var builder = Host.CreateApplicationBuilder(new HostApplicationBuilderSettings
     ContentRootPath = AppContext.BaseDirectory,
 });
 
+var webFolders = options.WebFolders ?? WindowsWebFolders.Find();
+
+// Windows keeps every scheduled task as a file. Its log about them is turned off, but the files are
+// always there. Its own tasks change with every update.
+var tasks = Path.Combine(Environment.SystemDirectory, "Tasks");
+var ownTasks = Path.Combine(tasks, "Microsoft") + Path.DirectorySeparatorChar;
+
 builder.Services.AddWindowsService(options => options.ServiceName = ServiceNames.WindowsSensor);
 builder.Services.AddSensor(IpcEndpoint.FromEnvironment());
 builder.Services.AddSingleton<ILogSource>(services => new EventLogSource(
+    "eventlog/Security",
     "Security",
     EventLogSource.SecurityQuery,
-    WindowsSecurityEventParser.Parse,
+    xml => WindowsSecurityEventParser.Parse(xml, WindowsAccounts.FindName),
     services.GetRequiredService<ILogger<EventLogSource>>()));
+builder.Services.AddSingleton<ILogSource>(services => new EventLogSource(
+    "eventlog/System",
+    "System",
+    EventLogSource.ServiceQuery,
+    xml => WindowsServiceEventParser.Parse(xml, WindowsAccounts.FindPerson, AppContext.BaseDirectory),
+    services.GetRequiredService<ILogger<EventLogSource>>()));
+builder.Services.AddSwitched(
+    services => new EventLogSource(
+        "processes/webserver",
+        "Security",
+        EventLogSource.ProcessQuery,
+        WindowsProcessEventParser.Parse,
+        services.GetRequiredService<ILogger<EventLogSource>>()),
+    () => webFolders.Any(Directory.Exists) ? AuditPolicy.FindProcessCreation() : SourceState.NotConfigured);
+builder.Services.AddWindowsFirewallLog(WindowsFirewall.LogPaths, WindowsFirewall.FindState);
+builder.Services.AddFiles<WindowsFileFacts>("files/autostart", new FileWatch(
+    CollectedEventTypes.TaskAdded, [tasks], path => !path.StartsWith(ownTasks, StringComparison.OrdinalIgnoreCase), AutostartText.OfWindowsTask));
+builder.Services.AddFiles<WindowsFileFacts>("files/web", FileWatch.Scripts(webFolders));
 builder.Services.AddNetwork<IpHelperNeighborTable>();
 builder.Services.AddIisLogs("web/iis", options.WebLogs.Iis ?? WebLogOptions.DefaultIis);
 

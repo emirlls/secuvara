@@ -18,6 +18,26 @@ public static class EventTypes
     /// <summary>A successful answer for a file that should not be public.</summary>
     public const string WebExposure = "web.exposure";
 
+    /// <summary>An answer of a script in a folder where visitors store files.</summary>
+    public const string WebUploadedScript = "web.uploaded-script";
+
+    /// <summary>The firewall refused a connection from outside.</summary>
+    public const string ConnectionBlocked = "net.blocked";
+
+    /// <summary>An account got full control over the machine or the domain.</summary>
+    public const string AdministratorAdded = "account.administrator-added";
+
+    public const string ServiceAdded = "host.service-added";
+
+    /// <summary>A program will be started at certain times from now on.</summary>
+    public const string TaskAdded = "host.task-added";
+
+    /// <summary>The web server started a command line.</summary>
+    public const string WebServerShell = "process.web-server-shell";
+
+    /// <summary>A program appeared in a folder where visitors store files.</summary>
+    public const string ScriptUploaded = "file.uploaded-script";
+
     /// <summary>The gateway answers with a hardware address that nobody approved.</summary>
     public const string GatewayChanged = "arp.gateway-changed";
 

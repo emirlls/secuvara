@@ -69,6 +69,7 @@ internal sealed class SecuvaraDbContext(DbContextOptions<SecuvaraDbContext> opti
         {
             entity.Property(a => a.Id).ValueGeneratedNever();
             entity.PrimitiveCollection(a => a.EvidenceIds);
+            entity.PrimitiveCollection(a => a.Links);
             entity.HasIndex(a => a.LastEventAtUtc);
             entity.HasOne<Incident>().WithMany().HasForeignKey(a => a.IncidentId).OnDelete(DeleteBehavior.Cascade);
         });
@@ -76,7 +77,7 @@ internal sealed class SecuvaraDbContext(DbContextOptions<SecuvaraDbContext> opti
         modelBuilder.Entity<Incident>(entity =>
         {
             entity.Property(i => i.Id).ValueGeneratedNever();
-            entity.HasIndex(i => new { i.GroupKey, i.LastSeenAtUtc });
+            entity.PrimitiveCollection(i => i.Links);
             entity.HasIndex(i => i.LastSeenAtUtc);
             entity.Ignore(i => i.IsReopened);
         });

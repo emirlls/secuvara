@@ -90,13 +90,20 @@ They talk over gRPC on a named pipe (Windows) or a Unix domain socket (Linux). O
 | `WEB-003` | Attempted SQL injection | Medium |
 | `WEB-004` | Attempted access to files outside the website | Medium |
 | `WEB-005` | A sensitive file may be public | High |
+| `WEB-006` | A script in an upload folder answered | High |
+| `SCAN-001` | One source is trying many ports | Low |
+| `HOST-001` | An account became an administrator | High |
+| `HOST-002` | A new service was installed | Medium |
+| `HOST-003` | A new scheduled task was created | Medium |
+| `HOST-004` | The web server started a command line | High |
+| `HOST-005` | A program appeared in an upload folder | High |
 | `ARP-001` | The gateway answers with unapproved hardware | High |
 | `ARP-002` | Another device uses the hardware address of the gateway | High |
 | `ARP-003` | An address keeps moving between devices | Medium |
 | `SELF-001` | The sensor or one of its data sources stopped working | High |
 | `SELF-002` | The Windows security log was cleared | Critical |
 
-The exact thresholds are in [rules](rules). Alerts about the same source become one incident:
+The exact thresholds are in [rules](rules). Alerts about the same source, account or file become one incident, which tells step by step what happened, for example a guessed password followed by a new administrator. In the panel, a finding that only looked related can be moved to its own incident.
 
 ```bash
 secuvara incidents list
@@ -104,6 +111,46 @@ secuvara incidents show 1
 ```
 
 Logins are read from the Security event log on Windows and from the OpenSSH messages in the systemd journal on Linux. Both require administrator rights or root.
+
+### Port scans and traces on the machine
+
+New administrators, services and scheduled tasks, and new scripts in upload folders are noticed without any setup. Two sources only work if the operating system writes what they need. Until then, `secuvara status` and the page "Coverage" say "Turned off".
+
+**Port scans** (`firewall/linux`, `firewall/windows`) are found through connections that the firewall refused. On Linux, let ufw, firewalld or your own nftables or iptables rules log them:
+
+```bash
+sudo ufw logging low                                  # ufw, on by default
+sudo firewall-cmd --set-log-denied=unicast            # firewalld
+```
+
+On Windows, in PowerShell as an administrator:
+
+```powershell
+Set-NetFirewallProfile -All -LogBlocked True
+```
+
+**Commands of the web server** (`processes/webserver`) show that an attacker may be inside. On Linux this needs `auditd` and this line in `/etc/audit/rules.d/secuvara.rules`, followed by `sudo augenrules --load`. Use the account of your web server or of PHP instead of `www-data` if it is another one:
+
+```
+-a always,exit -F arch=b64 -S execve -F euid=www-data -F auid=unset -k secuvara-web
+```
+
+On Windows, let the Security event log contain which programs are started. This makes the log grow faster:
+
+```powershell
+auditpol /set /subcategory:'{0CCE922B-69AE-11D9-BED3-505054503030}' /success:enable
+```
+
+Websites are expected in `/var/www`, `/srv/www`, `/srv/http` and `/usr/share/nginx/html`, or in the folders that IIS uses. For others, list all of them in `secuvara.json` as `sensor.webFolders`, for example `["/home/shop/public"]`.
+
+What is not noticed:
+
+- Changes made directly in `/etc/passwd` or `/etc/group`, and Windows tasks in the folder `Microsoft` of the task scheduler.
+- Scripts outside of upload folders, because updates of a website look the same.
+- Ports that are open, very slow scans, and scans that are spread over many addresses. ufw logs only some of the refused connections.
+- Who really created a file. The evidence names its owner.
+
+Folders are checked every 30 seconds. Passwords and keys in commands are hidden before they are stored, as far as they can be recognized.
 
 ### Web server logs
 
@@ -220,20 +267,20 @@ secuvara user disable alice
 
 ## Measurements
 
-Version 0.1.0 on an Intel Core i5-11400H with 16 GB of memory, measured on 24 December 2026. Linux is the installed Debian package in Ubuntu 22.04 with systemd (WSL 2). Windows is the programs of the package on Windows 11, started by hand.
+The labelled logs and the idle Windows services were tested with version 0.2.0, everything else with 0.1.0, on an Intel Core i5-11400H with 16 GB of memory, measured on 24 December 2026. Linux is the installed Debian package in Ubuntu 22.04 with systemd (WSL 2). Windows is the programs of the package on Windows 11, started by hand.
 
 | | Goal | Result |
 |---|---|---|
-| Attacks found in a labelled set of logs | 95% | 48 of 50 (96%) |
-| Alerts for ordinary traffic in that set | None | None in 19 examples |
+| Attacks found in a labelled set of logs | 95% | 55 of 58 (95%) |
+| Alerts for ordinary traffic in that set | None | None in 24 examples |
 | 500 events a second for 10 minutes | Nothing lost | All 299,995 stored |
 | Time from a line in the log to the incident, at that rate | 95% within 10 s | 95% within 1.4 s, longest 1.7 s |
-| Memory of both services, idle | Below 300 MB | 243 MB (Linux), 193 MB (Windows). 407 MB at the end of the 10 minutes above |
-| Processor, idle | Below 2% of four cores | 0.7% (Linux and Windows) |
+| Memory of both services, idle | Below 300 MB | 243 MB (Linux), 196 MB (Windows). 407 MB at the end of the 10 minutes above |
+| Processor, idle | Below 2% of four cores | 0.7% (Linux), 0.8% (Windows) |
 | Installation | Below 10 minutes | 22 seconds until every log is read. Setting up an account and mail was not timed. |
 | False alarms on a real server | At most 5 a week | **Not measured yet** |
 
-The [labelled logs](tests/Secuvara.UnitTests/Detection/LabelledLogs.cs) were written for this project, so they say less than real attacks would. The first run found 46 of 50 (92%); two patterns were added after that. The two that are still missed look like ordinary visitors: many refused pages, and a single quote. ARP attacks are not part of the set. `packaging/linux/measure.py` repeats the other measurements.
+The [labelled logs](tests/Secuvara.UnitTests/Detection/LabelledLogs.cs) were written for this project, so they say less than real attacks would. The first run found 46 of 50 (92%); two patterns were added after that. Version 0.2.0 added eight, for port scans and changes on the machine. The three that are missed look like ordinary traffic: many refused pages, a single quote, and a very slow port scan. ARP attacks are not part of the set. `packaging/linux/measure.py` repeats the other measurements.
 
 ## Privacy
 

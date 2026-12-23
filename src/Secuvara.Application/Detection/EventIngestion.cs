@@ -66,6 +66,39 @@ public sealed class EventIngestion(
         _lock.Release();
     }
 
+    /// <summary>
+    /// Gives an alert an incident of its own, because it only looked related. Returns the ID of the
+    /// new incident, or null when there is no such alert or nothing would be left without it.
+    /// </summary>
+    public async Task<long?> SeparateAsync(long incidentId, Guid alertId, CancellationToken cancellationToken)
+    {
+        await _lock.WaitAsync(cancellationToken);
+
+        try
+        {
+            var alerts = await store.ListAlertsAsync(incidentId, cancellationToken);
+
+            if (alerts.Count < 2 || alerts.FirstOrDefault(alert => alert.Id == alertId) is not { } separate)
+            {
+                return null;
+            }
+
+            // Knows the last ID that was given out.
+            _engine ??= await RestoreEngineAsync(cancellationToken);
+            var remaining = await store.GetIncidentAsync(incidentId, cancellationToken);
+            var separated = Incident.Open(++_lastIncidentId, separate);
+            remaining.Recalculate([.. alerts.Where(alert => alert != separate)]);
+            await store.SeparateAsync(remaining, separated, separate, cancellationToken);
+            return separated.Id;
+        }
+        finally
+        {
+            // It remembers which incident the alert belonged to.
+            _engine = null;
+            _lock.Release();
+        }
+    }
+
     public void Dispose() => _lock.Dispose();
 
     private async Task<DetectionEngine> RestoreEngineAsync(CancellationToken cancellationToken)
@@ -115,9 +148,9 @@ public sealed class EventIngestion(
             return;
         }
 
-        var existing = changes.FindIncident(alert.GroupKey)
+        var existing = changes.FindIncident(alert.Links)
             ?? await store.FindOpenIncidentAsync(
-                alert.GroupKey, alert.FirstEventAtUtc - Incident.CorrelationWindow, cancellationToken);
+                alert.Links, alert.FirstEventAtUtc - Incident.CorrelationWindow, cancellationToken);
 
         if (existing is null)
         {
@@ -159,8 +192,8 @@ public sealed class EventIngestion(
 
         public Incident? FindIncident(long id) => Incidents.FirstOrDefault(incident => incident.Id == id);
 
-        public Incident? FindIncident(string groupKey) =>
-            Incidents.FirstOrDefault(incident => incident.GroupKey == groupKey);
+        public Incident? FindIncident(IReadOnlyCollection<string> links) =>
+            Incidents.FirstOrDefault(incident => incident.Links.Intersect(links).Any());
 
         public void Opened(Alert alert, Incident incident)
         {

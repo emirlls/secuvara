@@ -16,4 +16,7 @@ public enum SourceState
 
     /// <summary>There is nothing to read on this machine, such as no web server.</summary>
     NotConfigured,
+
+    /// <summary>The operating system could write this log, but an administrator has to turn it on.</summary>
+    TurnedOff,
 }

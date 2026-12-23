@@ -21,6 +21,15 @@ public sealed class SensorOptionsTests : IDisposable
     }
 
     [Fact]
+    public void Reads_where_the_websites_are()
+    {
+        var folder = OperatingSystem.IsWindows() ? @"D:\\sites\\shop" : "/home/shop/public";
+        File.WriteAllText(_path, $$"""{ "sensor": { "webFolders": ["{{folder}}"] } }""");
+
+        Assert.Single(SensorOptions.Load(_path).WebFolders!);
+    }
+
+    [Fact]
     public void Works_without_a_file() => Assert.Null(SensorOptions.Load(_path + ".missing").WebLogs.Iis);
 
     [Theory]
@@ -28,6 +37,7 @@ public sealed class SensorOptionsTests : IDisposable
     [InlineData("""{ "sensor": { "weblog": {} } }""")]
     [InlineData("""{ "sensor": { "webLogs": { "nginx": ["access.log"] } } }""")]
     [InlineData("""{ "sensor": { "webLogs": { "nginx": [""] } } }""")]
+    [InlineData("""{ "sensor": { "webFolders": ["shop/public"] } }""")]
     public void Refuses_a_file_with_a_mistake(string content)
     {
         File.WriteAllText(_path, content);

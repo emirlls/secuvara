@@ -112,6 +112,10 @@ internal sealed partial class LogForwarder(
         {
             LogWorking(source.Name);
         }
+        else if (state == SourceState.TurnedOff)
+        {
+            LogTurnedOff(source.Name);
+        }
         else if (state == SourceState.NotConfigured)
         {
             LogNotConfigured(source.Name);
@@ -142,6 +146,16 @@ internal sealed partial class LogForwarder(
         if (collected.User is not null)
         {
             message.User = Shorten(collected.User, MaxUserLength);
+        }
+
+        if (collected.Target is not null)
+        {
+            message.Target = Shorten(collected.Target, MaxExcerptLength);
+        }
+
+        if (collected.File is not null)
+        {
+            message.File = Shorten(collected.File, MaxExcerptLength);
         }
 
         if (collected.Web is { } web)
@@ -180,6 +194,9 @@ internal sealed partial class LogForwarder(
 
     [LoggerMessage(Level = LogLevel.Information, Message = "There is nothing to read for {Source} on this machine.")]
     private partial void LogNotConfigured(string source);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "The operating system does not write what {Source} needs. The README explains how to turn it on.")]
+    private partial void LogTurnedOff(string source);
 
     [LoggerMessage(Level = LogLevel.Error, Message = "{Source} cannot be read ({State}). Retrying in the background.")]
     private partial void LogUnreadable(string source, SourceState state, Exception exception);

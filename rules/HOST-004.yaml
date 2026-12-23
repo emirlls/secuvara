@@ -1,0 +1,12 @@
+id: HOST-004
+version: 1
+type: match
+event: process.web-server-shell
+# Some websites start programs on purpose, for example to resize pictures.
+groupBy: account
+cooldown: 1h
+severity: high
+confidence: medium
+stage: access
+outcome: likelySucceeded
+mitre: [T1059, T1190]
