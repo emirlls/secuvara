@@ -1,0 +1,78 @@
+using System.Reflection;
+using Grpc.Core;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
+using Secuvara.Contracts.Ipc.V1;
+
+namespace Secuvara.Sensor;
+
+/// <summary>Tells the server that the sensor is alive, and keeps trying while the server is away.</summary>
+internal sealed partial class HeartbeatWorker(
+    SensorGateway.SensorGatewayClient client,
+    TimeProvider timeProvider,
+    ILogger<HeartbeatWorker> logger) : BackgroundService
+{
+    private static readonly TimeSpan s_callTimeout = TimeSpan.FromSeconds(5);
+    private static readonly TimeSpan s_retryDelay = TimeSpan.FromSeconds(5);
+    private static readonly TimeSpan s_minimumDelay = TimeSpan.FromSeconds(1);
+
+    private static readonly string s_version =
+        typeof(HeartbeatWorker).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()!.InformationalVersion;
+
+    private bool? _isConnected;
+
+    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+    {
+        while (!stoppingToken.IsCancellationRequested)
+        {
+            var delay = await SendAsync(stoppingToken);
+            await Task.Delay(delay, timeProvider, stoppingToken);
+        }
+    }
+
+    private async Task<TimeSpan> SendAsync(CancellationToken stoppingToken)
+    {
+        try
+        {
+            var reply = await client.SendHeartbeatAsync(
+                new HeartbeatRequest { SensorVersion = s_version },
+                deadline: DateTime.UtcNow + s_callTimeout,
+                cancellationToken: stoppingToken);
+
+            ReportConnected();
+
+            var requested = reply.NextHeartbeatIn?.ToTimeSpan() ?? s_retryDelay;
+            return requested > s_minimumDelay ? requested : s_minimumDelay;
+        }
+        catch (RpcException exception) when (!stoppingToken.IsCancellationRequested)
+        {
+            ReportDisconnected(exception);
+            return s_retryDelay;
+        }
+    }
+
+    // Only changes are logged; a server that is down for a day should not fill the log.
+    private void ReportConnected()
+    {
+        if (_isConnected != true)
+        {
+            _isConnected = true;
+            LogConnected();
+        }
+    }
+
+    private void ReportDisconnected(RpcException exception)
+    {
+        if (_isConnected != false)
+        {
+            _isConnected = false;
+            LogDisconnected(exception);
+        }
+    }
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Connected to the server.")]
+    private partial void LogConnected();
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "The server cannot be reached. Retrying in the background.")]
+    private partial void LogDisconnected(Exception exception);
+}

@@ -1,0 +1,38 @@
+syntax = "proto3";
+
+package secuvara.ipc.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option csharp_namespace = "Secuvara.Contracts.Ipc.V1";
+
+// Called by the command line interface.
+service Management {
+  rpc GetStatus (GetStatusRequest) returns (GetStatusReply);
+}
+
+message GetStatusRequest {}
+
+message GetStatusReply {
+  ServerStatus server = 1;
+  SensorStatus sensor = 2;
+}
+
+message ServerStatus {
+  string version = 1;
+  google.protobuf.Timestamp started_at = 2;
+}
+
+message SensorStatus {
+  SensorConnection connection = 1;
+  // Not set until the sensor has connected once.
+  optional string version = 2;
+  google.protobuf.Timestamp last_seen_at = 3;
+}
+
+enum SensorConnection {
+  SENSOR_CONNECTION_UNSPECIFIED = 0;
+  SENSOR_CONNECTION_NEVER_CONNECTED = 1;
+  SENSOR_CONNECTION_CONNECTED = 2;
+  SENSOR_CONNECTION_LOST = 3;
+}
