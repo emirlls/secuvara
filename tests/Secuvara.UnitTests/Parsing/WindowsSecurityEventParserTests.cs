@@ -29,6 +29,17 @@ public sealed class WindowsSecurityEventParserTests
             EventTypes.AuthenticationSuccess,
             WindowsSecurityEventParser.Parse(Logon(4624, "admin", "3", "203.0.113.7"))!.Type);
 
+    // Only failed logons have a status.
+    [Fact]
+    public void The_excerpt_leaves_out_a_missing_status()
+    {
+        var xml = Logon(4624, "admin", "3", "203.0.113.7")
+            .Replace("<Data Name=\"Status\">0xc000006d</Data>", string.Empty, StringComparison.Ordinal);
+
+        Assert.Equal(
+            "EventID=4624 User=admin Ip=203.0.113.7 LogonType=3", WindowsSecurityEventParser.Parse(xml)!.Excerpt);
+    }
+
     [Theory]
     [InlineData(4624, "admin", "3", "-")]
     [InlineData(4624, "SERVER1$", "3", "203.0.113.7")]

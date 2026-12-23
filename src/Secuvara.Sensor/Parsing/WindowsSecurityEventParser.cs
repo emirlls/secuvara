@@ -47,7 +47,9 @@ public static class WindowsSecurityEventParser
             return null;
         }
 
-        return Create(system, type, ip, user, $"LogonType={logonType} Status={data.GetValueOrDefault("Status")}");
+        var status = data.TryGetValue("Status", out var code) ? $" Status={code}" : string.Empty;
+
+        return Create(system, type, ip, user, $"LogonType={logonType}{status}");
     }
 
     // Computers and anonymous sessions log on constantly, and never with a guessed password.
