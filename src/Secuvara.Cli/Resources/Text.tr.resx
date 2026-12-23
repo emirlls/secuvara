@@ -30,6 +30,36 @@
   <data name="ApprovedGateway" xml:space="preserve">
     <value>Onaylı ağ geçidi</value>
   </data>
+  <data name="BackupCreateDescription" xml:space="preserve">
+    <value>Sunucu çalışırken tüm veriyi bir dosyaya kopyalar.</value>
+  </data>
+  <data name="BackupDescription" xml:space="preserve">
+    <value>Yedek alır ve geri yükler.</value>
+  </data>
+  <data name="BackupFileDescription" xml:space="preserve">
+    <value>Yedek dosyası.</value>
+  </data>
+  <data name="BackupInterrupted" xml:space="preserve">
+    <value>Yedekleme yarıda kesildi. Dosya oluşturulmadı.</value>
+  </data>
+  <data name="BackupRefused" xml:space="preserve">
+    <value>Yedek geri yüklenmedi. Dosya bozuk, Secuvara yedeği değil veya daha yeni bir sürümden. Verileriniz değişmedi.</value>
+  </data>
+  <data name="BackupRestoreDescription" xml:space="preserve">
+    <value>Tüm verinin yerine bir yedeği koyar. Sunucuyu yeniden başlatır.</value>
+  </data>
+  <data name="BackupRestored" xml:space="preserve">
+    <value>Geri yüklendi. Önceki veriler, veri klasöründeki "backups" klasöründe duruyor. Yedek başka bir makineden geldiyse mail şifresini yeniden girin.</value>
+  </data>
+  <data name="BackupSavedFormat" xml:space="preserve">
+    <value>{0} olarak kaydedildi. Dosya hesapları ve kanıtları içerir, güvenli bir yerde saklayın.</value>
+  </data>
+  <data name="Canceled" xml:space="preserve">
+    <value>Vazgeçildi. Hiçbir şey değişmedi.</value>
+  </data>
+  <data name="CannotReadFileFormat" xml:space="preserve">
+    <value>{0} dosyası okunamıyor.</value>
+  </data>
   <data name="CannotWriteFileFormat" xml:space="preserve">
     <value>{0} dosyası yazılamıyor.</value>
   </data>
@@ -57,8 +87,29 @@
   <data name="ConfigShowDescription" xml:space="preserve">
     <value>Tüm ayarları, kabul ettikleri değerlerle listeler.</value>
   </data>
+  <data name="ConfirmDeleteFormat" xml:space="preserve">
+    <value>Bu işlem {0} içindeki tüm olayları, kullanıcıları, ayarları ve otomatik yedekleri siler. Geri alınamaz.</value>
+  </data>
+  <data name="ConfirmPromptFormat" xml:space="preserve">
+    <value>Devam etmek için "{0}" yazın: </value>
+  </data>
+  <data name="ConfirmRestoreFormat" xml:space="preserve">
+    <value>Bu işlem tüm olayların, kullanıcıların ve ayarların yerine {0} dosyasındakileri koyar.</value>
+  </data>
+  <data name="ConfirmWord" xml:space="preserve">
+    <value>evet</value>
+  </data>
   <data name="Daily" xml:space="preserve">
     <value>günlük</value>
+  </data>
+  <data name="DataDeleteDescription" xml:space="preserve">
+    <value>Servisleri durdurur ve tüm veriyi siler. Programı kaldırmak veriyi silmez.</value>
+  </data>
+  <data name="DataDeleted" xml:space="preserve">
+    <value>Tüm veri silindi. Servisler durduruldu.</value>
+  </data>
+  <data name="DataDescription" xml:space="preserve">
+    <value>Saklanan veriyi yönetir.</value>
   </data>
   <data name="Detail" xml:space="preserve">
     <value>Ayrıntı</value>
@@ -107,6 +158,9 @@
   </data>
   <data name="FailureUnreachable" xml:space="preserve">
     <value>Posta sunucusu yanıt vermiyor. smtp.host ve smtp.port ayarlarını ve güvenlik duvarını kontrol edin.</value>
+  </data>
+  <data name="FileExistsFormat" xml:space="preserve">
+    <value>{0} dosyası zaten var.</value>
   </data>
   <data name="Gateway" xml:space="preserve">
     <value>Ağ geçidi</value>
@@ -426,6 +480,27 @@
   <data name="ServerUnreachable" xml:space="preserve">
     <value>Secuvara sunucusuna ulaşılamıyor. Servisin çalıştığını kontrol edin.</value>
   </data>
+  <data name="ServiceDescription" xml:space="preserve">
+    <value>Secuvara'yı bu makinede başlatır ve durdurur.</value>
+  </data>
+  <data name="ServiceFailedFormat" xml:space="preserve">
+    <value>{0} servisi bunu yapmadı. Kurulu olduğunu ve logunu kontrol edin.</value>
+  </data>
+  <data name="ServiceRunning" xml:space="preserve">
+    <value>Çalışıyor</value>
+  </data>
+  <data name="ServiceStartDescription" xml:space="preserve">
+    <value>Sunucuyu ve sensörü başlatır.</value>
+  </data>
+  <data name="ServiceStatusDescription" xml:space="preserve">
+    <value>Hangi servislerin çalıştığını gösterir.</value>
+  </data>
+  <data name="ServiceStopDescription" xml:space="preserve">
+    <value>Sensörü ve sunucuyu durdurur.</value>
+  </data>
+  <data name="ServiceStopped" xml:space="preserve">
+    <value>Durdu</value>
+  </data>
   <data name="SettingKeyDescription" xml:space="preserve">
     <value>Ayarın "config show" komutunda görünen adı.</value>
   </data>
@@ -545,5 +620,8 @@
   </data>
   <data name="Weekly" xml:space="preserve">
     <value>haftalık</value>
+  </data>
+  <data name="YesDescription" xml:space="preserve">
+    <value>Onay istemez.</value>
   </data>
 </root>

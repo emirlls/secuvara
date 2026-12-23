@@ -1,6 +1,8 @@
+using Google.Protobuf;
 using Google.Protobuf.WellKnownTypes;
 using Grpc.Core;
 using Secuvara.Application.Access;
+using Secuvara.Application.Backups;
 using Secuvara.Application.Detection;
 using Secuvara.Application.Incidents;
 using Secuvara.Application.Mail;
@@ -25,10 +27,12 @@ internal sealed class ManagementService(
     MailAdministration mail,
     RecipientAdministration recipients,
     SecurityReports reports,
+    BackupCreation backups,
     UserAdministration users,
     IUserAccounts accounts) : Management.ManagementBase
 {
     private const int MaxIncidents = 1000;
+    private const int BackupPartBytes = 256 * 1024;
 
     public override Task<GetStatusReply> GetStatus(GetStatusRequest request, ServerCallContext context) =>
         Task.FromResult(new GetStatusReply
@@ -225,6 +229,19 @@ internal sealed class ManagementService(
                     context.CancellationToken),
             }
             : throw new RpcException(new Status(StatusCode.InvalidArgument, "The number of days is not allowed."));
+
+    public override async Task CreateBackup(
+        CreateBackupRequest request, IServerStreamWriter<BackupPart> responseStream, ServerCallContext context)
+    {
+        await using var backup = await backups.CreateAsync(ToActor(request.SystemUser), context.CancellationToken);
+        var buffer = new byte[BackupPartBytes];
+
+        while (await backup.ReadAsync(buffer, context.CancellationToken) is > 0 and var length)
+        {
+            await responseStream.WriteAsync(
+                new BackupPart { Content = ByteString.CopyFrom(buffer, 0, length) }, context.CancellationToken);
+        }
+    }
 
     public override async Task<CreateSetupCodeReply> CreateSetupCode(
         CreateSetupCodeRequest request, ServerCallContext context) => new()

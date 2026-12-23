@@ -341,6 +341,8 @@ export const tr: Texts = {
   'action.mailPassword.changed': 'E-posta parolası değiştirildi',
   'action.mailPassword.removed': 'E-posta parolası silindi',
   'action.report.exported': 'Rapor indirildi',
+  'action.backup.created': 'Yedek alındı',
+  'action.backup.restored': 'Yedek geri yüklendi',
 
   'account.title': 'Hesabım',
   'account.preferences': 'Dil ve görünüm',

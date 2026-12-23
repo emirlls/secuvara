@@ -1,0 +1,13 @@
+Package: secuvara
+Version: @VERSION@
+Architecture: amd64
+Maintainer: Emir Leylek <emirlls@users.noreply.github.com>
+Installed-Size: @SIZE@
+Depends: adduser, ca-certificates, debconf (>= 0.5) | debconf-2.0, libc6 (>= 2.34), libgcc-s1, libicu70 | libicu72 | libicu74 | libicu76, libssl3 | libssl3t64, libstdc++6, systemd, tzdata
+Section: admin
+Priority: optional
+Homepage: https://github.com/emirlls/secuvara
+Description: security detector for small companies
+ Secuvara watches this server for signs of an attack, such as password
+ attacks, suspicious web requests and changes of the network gateway. It
+ explains what it found, with the evidence, in a web panel and by mail.

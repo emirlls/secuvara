@@ -1,7 +1,9 @@
+using System.Diagnostics;
+using Microsoft.Extensions.Hosting.WindowsServices;
+using Secuvara.Contracts;
 using Secuvara.Contracts.Ipc;
 using Secuvara.Server;
 using Secuvara.Server.Panel;
-using Secuvara.Server.Storage;
 
 try
 {
@@ -13,5 +15,12 @@ try
 catch (InvalidStartupFileException exception)
 {
     await Console.Error.WriteLineAsync(exception.Message);
+
+    // Nobody sees the output of a Windows service.
+    if (OperatingSystem.IsWindows() && WindowsServiceHelpers.IsWindowsService())
+    {
+        EventLog.WriteEntry("secuvara-server", exception.Message, EventLogEntryType.Error);
+    }
+
     return 1;
 }

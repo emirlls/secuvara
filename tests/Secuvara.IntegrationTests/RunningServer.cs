@@ -24,6 +24,7 @@ internal sealed class RunningServer : IAsyncDisposable
         catch
         {
             await app.DisposeAsync();
+            SqliteConnection.ClearAllPools();
             throw;
         }
 

@@ -1,0 +1,28 @@
+#!/bin/sh
+set -e
+
+# Teaches debconf the question that is asked when the package is purged.
+. /usr/share/debconf/confmodule
+db_stop
+
+if [ "$1" = configure ]; then
+    adduser --system --group --home /var/lib/secuvara --no-create-home --quiet secuvara
+    systemctl daemon-reload || true
+
+    # Keeps services disabled that an administrator has disabled.
+    if [ -z "$2" ]; then
+        systemctl enable --quiet secuvara-server.service secuvara-sensor.service || true
+    fi
+
+    if [ -d /run/systemd/system ]; then
+        for unit in secuvara-server.service secuvara-sensor.service; do
+            if systemctl is-enabled --quiet "$unit"; then
+                systemctl restart "$unit" || echo "secuvara: $unit did not start, see: journalctl -u $unit" >&2
+            fi
+        done
+    fi
+
+    if [ -z "$2" ]; then
+        echo "Secuvara is installed. Create the first administrator with: sudo secuvara user setup-code"
+    fi
+fi

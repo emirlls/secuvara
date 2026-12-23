@@ -159,7 +159,9 @@ internal static class PanelRegistration
 
         if (OperatingSystem.IsWindows())
         {
-            protection.ProtectKeysWithDpapi();
+            // Bound to the machine and not to the account, which a new installation creates again. The
+            // permissions of the directory keep other accounts away.
+            protection.ProtectKeysWithDpapi(protectToLocalMachine: true);
         }
     }
 }

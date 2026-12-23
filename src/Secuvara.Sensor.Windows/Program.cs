@@ -1,7 +1,10 @@
+using System.Diagnostics;
 using System.Runtime.Versioning;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Hosting.WindowsServices;
 using Microsoft.Extensions.Logging;
+using Secuvara.Contracts;
 using Secuvara.Contracts.Ipc;
 using Secuvara.Sensor;
 using Secuvara.Sensor.Parsing;
@@ -19,6 +22,13 @@ try
 catch (InvalidSensorOptionsException exception)
 {
     await Console.Error.WriteLineAsync(exception.Message);
+
+    // Nobody sees the output of a Windows service.
+    if (WindowsServiceHelpers.IsWindowsService())
+    {
+        EventLog.WriteEntry("secuvara-sensor", exception.Message, EventLogEntryType.Error);
+    }
+
     return 1;
 }
 
@@ -28,7 +38,7 @@ var builder = Host.CreateApplicationBuilder(new HostApplicationBuilderSettings
     ContentRootPath = AppContext.BaseDirectory,
 });
 
-builder.Services.AddWindowsService(options => options.ServiceName = "SecuvaraSensor");
+builder.Services.AddWindowsService(options => options.ServiceName = ServiceNames.WindowsSensor);
 builder.Services.AddSensor(IpcEndpoint.FromEnvironment());
 builder.Services.AddSingleton<ILogSource>(services => new EventLogSource(
     "Security",

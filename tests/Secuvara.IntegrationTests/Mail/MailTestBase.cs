@@ -136,7 +136,7 @@ public abstract class MailTestBase : IAsyncLifetime
         services.AddDataProtection().PersistKeysToFileSystem(new DirectoryInfo(Path.Combine(_directory, "keys")));
 
         Services = services.BuildServiceProvider();
-        await Services.MigrateDatabaseAsync(Token);
+        await Services.PrepareDatabaseAsync(Token);
     }
 
     private async Task StopAsync()

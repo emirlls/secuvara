@@ -19,6 +19,26 @@ internal static class Text
 
     public static string ApprovedGateway => Get();
 
+    public static string BackupCreateDescription => Get();
+
+    public static string BackupDescription => Get();
+
+    public static string BackupFileDescription => Get();
+
+    public static string BackupInterrupted => Get();
+
+    public static string BackupRefused => Get();
+
+    public static string BackupRestoreDescription => Get();
+
+    public static string BackupRestored => Get();
+
+    public static string BackupSavedFormat => Get();
+
+    public static string Canceled => Get();
+
+    public static string CannotReadFileFormat => Get();
+
     public static string CannotWriteFileFormat => Get();
 
     public static string Confidence => Get();
@@ -37,7 +57,21 @@ internal static class Text
 
     public static string ConfigShowDescription => Get();
 
+    public static string ConfirmDeleteFormat => Get();
+
+    public static string ConfirmPromptFormat => Get();
+
+    public static string ConfirmRestoreFormat => Get();
+
+    public static string ConfirmWord => Get();
+
     public static string Daily => Get();
+
+    public static string DataDeleteDescription => Get();
+
+    public static string DataDeleted => Get();
+
+    public static string DataDescription => Get();
 
     public static string Detail => Get();
 
@@ -70,6 +104,8 @@ internal static class Text
     public static string FailureSignInRefused => Get();
 
     public static string FailureUnreachable => Get();
+
+    public static string FileExistsFormat => Get();
 
     public static string Gateway => Get();
 
@@ -283,6 +319,20 @@ internal static class Text
 
     public static string ServerUnreachable => Get();
 
+    public static string ServiceDescription => Get();
+
+    public static string ServiceFailedFormat => Get();
+
+    public static string ServiceRunning => Get();
+
+    public static string ServiceStartDescription => Get();
+
+    public static string ServiceStatusDescription => Get();
+
+    public static string ServiceStopDescription => Get();
+
+    public static string ServiceStopped => Get();
+
     public static string SettingKeyDescription => Get();
 
     public static string SettingNotFoundFormat => Get();
@@ -363,6 +413,8 @@ internal static class Text
 
     public static string Weekly => Get();
 
+    public static string YesDescription => Get();
+
     internal static ResourceManager Resources { get; } = new(typeof(Text));
 
     public static string ApprovalNotFound(string address) =>
@@ -422,6 +474,27 @@ internal static class Text
 
     public static string TestSent(string address) =>
         string.Format(CultureInfo.CurrentCulture, TestSentFormat, address);
+
+    public static string BackupSaved(string path) =>
+        string.Format(CultureInfo.CurrentCulture, BackupSavedFormat, path);
+
+    public static string CannotReadFile(string path) =>
+        string.Format(CultureInfo.CurrentCulture, CannotReadFileFormat, path);
+
+    public static string ConfirmDelete(string directory) =>
+        string.Format(CultureInfo.CurrentCulture, ConfirmDeleteFormat, directory);
+
+    public static string ConfirmPrompt(string word) =>
+        string.Format(CultureInfo.CurrentCulture, ConfirmPromptFormat, word);
+
+    public static string ConfirmRestore(string path) =>
+        string.Format(CultureInfo.CurrentCulture, ConfirmRestoreFormat, path);
+
+    public static string FileExists(string path) =>
+        string.Format(CultureInfo.CurrentCulture, FileExistsFormat, path);
+
+    public static string ServiceFailed(string name) =>
+        string.Format(CultureInfo.CurrentCulture, ServiceFailedFormat, name);
 
     private static string Get([CallerMemberName] string name = "") =>
         Resources.GetString(name, CultureInfo.CurrentUICulture)

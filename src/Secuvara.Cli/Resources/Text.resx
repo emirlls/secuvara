@@ -30,6 +30,36 @@
   <data name="ApprovedGateway" xml:space="preserve">
     <value>Approved gateway</value>
   </data>
+  <data name="BackupCreateDescription" xml:space="preserve">
+    <value>Copy all data to a file, while the server keeps running.</value>
+  </data>
+  <data name="BackupDescription" xml:space="preserve">
+    <value>Create and restore backups.</value>
+  </data>
+  <data name="BackupFileDescription" xml:space="preserve">
+    <value>The file of the backup.</value>
+  </data>
+  <data name="BackupInterrupted" xml:space="preserve">
+    <value>The backup was interrupted. The file was not created.</value>
+  </data>
+  <data name="BackupRefused" xml:space="preserve">
+    <value>The backup was not restored. It is damaged, not from Secuvara or from a newer version. Your data was not changed.</value>
+  </data>
+  <data name="BackupRestoreDescription" xml:space="preserve">
+    <value>Replace all data with a backup. Restarts the server.</value>
+  </data>
+  <data name="BackupRestored" xml:space="preserve">
+    <value>Restored. The previous data was kept in the folder "backups" of the data directory. If the backup is from another machine, enter the mail password again.</value>
+  </data>
+  <data name="BackupSavedFormat" xml:space="preserve">
+    <value>Saved as {0}. The file contains accounts and evidence, so keep it in a safe place.</value>
+  </data>
+  <data name="Canceled" xml:space="preserve">
+    <value>Canceled. Nothing was changed.</value>
+  </data>
+  <data name="CannotReadFileFormat" xml:space="preserve">
+    <value>The file {0} cannot be read.</value>
+  </data>
   <data name="CannotWriteFileFormat" xml:space="preserve">
     <value>The file {0} cannot be written.</value>
   </data>
@@ -57,8 +87,29 @@
   <data name="ConfigShowDescription" xml:space="preserve">
     <value>Lists all settings with the values they accept.</value>
   </data>
+  <data name="ConfirmDeleteFormat" xml:space="preserve">
+    <value>This deletes all incidents, users, settings and automatic backups in {0}. It cannot be undone.</value>
+  </data>
+  <data name="ConfirmPromptFormat" xml:space="preserve">
+    <value>Type "{0}" to continue: </value>
+  </data>
+  <data name="ConfirmRestoreFormat" xml:space="preserve">
+    <value>This replaces all incidents, users and settings with those from {0}.</value>
+  </data>
+  <data name="ConfirmWord" xml:space="preserve">
+    <value>yes</value>
+  </data>
   <data name="Daily" xml:space="preserve">
     <value>daily</value>
+  </data>
+  <data name="DataDeleteDescription" xml:space="preserve">
+    <value>Stop the services and delete all data. Uninstalling keeps it.</value>
+  </data>
+  <data name="DataDeleted" xml:space="preserve">
+    <value>All data was deleted. The services are stopped.</value>
+  </data>
+  <data name="DataDescription" xml:space="preserve">
+    <value>Manage the stored data.</value>
   </data>
   <data name="Detail" xml:space="preserve">
     <value>Detail</value>
@@ -107,6 +158,9 @@
   </data>
   <data name="FailureUnreachable" xml:space="preserve">
     <value>The mail server does not answer. Check smtp.host, smtp.port and the firewall.</value>
+  </data>
+  <data name="FileExistsFormat" xml:space="preserve">
+    <value>The file {0} already exists.</value>
   </data>
   <data name="Gateway" xml:space="preserve">
     <value>Gateway</value>
@@ -426,6 +480,27 @@
   <data name="ServerUnreachable" xml:space="preserve">
     <value>The Secuvara server cannot be reached. Check that the service is running.</value>
   </data>
+  <data name="ServiceDescription" xml:space="preserve">
+    <value>Start and stop Secuvara on this machine.</value>
+  </data>
+  <data name="ServiceFailedFormat" xml:space="preserve">
+    <value>The service {0} did not do that. Check that it is installed, and see its log.</value>
+  </data>
+  <data name="ServiceRunning" xml:space="preserve">
+    <value>Running</value>
+  </data>
+  <data name="ServiceStartDescription" xml:space="preserve">
+    <value>Start the server and the sensor.</value>
+  </data>
+  <data name="ServiceStatusDescription" xml:space="preserve">
+    <value>Show which services are running.</value>
+  </data>
+  <data name="ServiceStopDescription" xml:space="preserve">
+    <value>Stop the sensor and the server.</value>
+  </data>
+  <data name="ServiceStopped" xml:space="preserve">
+    <value>Stopped</value>
+  </data>
   <data name="SettingKeyDescription" xml:space="preserve">
     <value>The setting, as shown by "config show".</value>
   </data>
@@ -545,5 +620,8 @@
   </data>
   <data name="Weekly" xml:space="preserve">
     <value>weekly</value>
+  </data>
+  <data name="YesDescription" xml:space="preserve">
+    <value>Do not ask for confirmation.</value>
   </data>
 </root>

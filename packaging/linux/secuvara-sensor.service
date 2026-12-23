@@ -1,0 +1,35 @@
+[Unit]
+Description=Secuvara sensor (reads logs and the network state)
+Documentation=https://github.com/emirlls/secuvara
+After=secuvara-server.service
+
+[Service]
+Type=notify
+ExecStart=/usr/lib/secuvara/secuvara-sensor
+Restart=on-failure
+RestartSec=5
+
+# The sensor runs as root to read every log, but it cannot change anything or reach the network.
+CapabilityBoundingSet=CAP_DAC_OVERRIDE CAP_DAC_READ_SEARCH
+IPAddressDeny=any
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=read-only
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectClock=yes
+ProtectControlGroups=yes
+ProtectHostname=yes
+ProtectKernelLogs=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+RestrictAddressFamilies=AF_UNIX AF_NETLINK
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

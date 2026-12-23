@@ -1,0 +1,31 @@
+#!/bin/sh
+set -e
+
+if [ "$1" = remove ] && [ -d /run/systemd/system ]; then
+    systemctl daemon-reload || true
+fi
+
+if [ "$1" = purge ]; then
+    # They stay until now, so that installing again remembers which services were enabled.
+    rm -f /etc/systemd/system/multi-user.target.wants/secuvara-server.service
+    rm -f /etc/systemd/system/multi-user.target.wants/secuvara-sensor.service
+
+    delete=false
+
+    # Without anybody to answer, the data stays.
+    if [ -d /var/lib/secuvara ] && [ -e /usr/share/debconf/confmodule ]; then
+        . /usr/share/debconf/confmodule
+        db_input high secuvara/delete-data || true
+        db_go || true
+        db_get secuvara/delete-data && delete=$RET
+        db_purge
+    fi
+
+    if [ "$delete" = true ]; then
+        rm -rf /var/lib/secuvara
+    elif [ -d /var/lib/secuvara ]; then
+        echo "secuvara: the data in /var/lib/secuvara was kept" >&2
+    fi
+
+    rmdir /etc/secuvara 2>/dev/null || true
+fi

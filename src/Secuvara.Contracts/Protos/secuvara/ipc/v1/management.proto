@@ -30,6 +30,9 @@ service Management {
   rpc RemoveRecipient (RemoveRecipientRequest) returns (RemoveRecipientReply);
   rpc GenerateReport (GenerateReportRequest) returns (GenerateReportReply);
 
+  // A consistent copy of the database, in pieces, while the server keeps running.
+  rpc CreateBackup (CreateBackupRequest) returns (stream BackupPart);
+
   // Lets somebody create an administrator in the web panel.
   rpc CreateSetupCode (CreateSetupCodeRequest) returns (CreateSetupCodeReply);
   rpc ListUsers (ListUsersRequest) returns (ListUsersReply);
@@ -395,6 +398,14 @@ message CreateSetupCodeReply {
   string code = 1;
   google.protobuf.Duration valid_for = 2;
   string panel_address = 3;
+}
+
+message CreateBackupRequest {
+  string system_user = 1;
+}
+
+message BackupPart {
+  bytes content = 1;
 }
 
 message ListUsersRequest {}

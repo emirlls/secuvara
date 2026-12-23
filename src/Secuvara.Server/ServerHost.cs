@@ -1,3 +1,4 @@
+using Secuvara.Application.Backups;
 using Secuvara.Application.Detection;
 using Secuvara.Application.Incidents;
 using Secuvara.Application.Mail;
@@ -6,6 +7,7 @@ using Secuvara.Application.Reports;
 using Secuvara.Application.Sensors;
 using Secuvara.Application.Settings;
 using Secuvara.Application.Users;
+using Secuvara.Contracts;
 using Secuvara.Contracts.Ipc;
 using Secuvara.Infrastructure;
 using Secuvara.Server.Ipc;
@@ -28,7 +30,7 @@ internal static class ServerHost
             ContentRootPath = AppContext.BaseDirectory,
         });
 
-        builder.Host.UseWindowsService(options => options.ServiceName = "SecuvaraServer");
+        builder.Host.UseWindowsService(options => options.ServiceName = ServiceNames.WindowsServer);
         builder.Host.UseSystemd();
 
         // Every heartbeat is a request; logging each one would bury what matters.
@@ -42,11 +44,12 @@ internal static class ServerHost
         builder.Services.AddSingleton<EventIngestion>();
         builder.Services.AddSingleton<NetworkMonitor>();
         builder.Services.AddInfrastructure(dataDirectory);
-        builder.Services.AddHostedService<DatabaseMigration>();
+        builder.Services.AddHostedService<DatabaseStartup>();
         builder.Services.AddHostedService<VisibilityWorker>();
         builder.Services.AddHostedService<RetentionWorker>();
         builder.Services.AddHostedService<MailWorker>();
         builder.Services.AddSingleton<Retention>();
+        builder.Services.AddSingleton<BackupCreation>();
         builder.Services.AddSingleton<SecurityReports>();
         builder.Services.AddSingleton<MailWriter>();
         builder.Services.AddSingleton<Notifications>();
