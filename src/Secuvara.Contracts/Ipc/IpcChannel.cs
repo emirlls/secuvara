@@ -49,6 +49,12 @@ public static class IpcChannel
         try
         {
             await pipe.ConnectAsync(s_connectTimeout, cancellationToken);
+
+            if (OperatingSystem.IsWindows() && !TrustedAccounts.IsOwnerOf(pipe))
+            {
+                throw new IOException($"The pipe '{endpoint.Address}' does not belong to the Secuvara server.");
+            }
+
             return pipe;
         }
         catch

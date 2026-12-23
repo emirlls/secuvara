@@ -1,0 +1,90 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs" xmlns:util="http://wixtoolset.org/schemas/v4/wxs/util">
+
+  <!-- The account that Windows creates for the service of the server, derived from its name. -->
+  <?define ServerAccount = "S-1-5-80-3152312169-3118047731-3732747757-1238558541-1092334276" ?>
+
+  <!-- Without a type, the installer asks for administrator rights and installs for the machine. -->
+  <Package Name="Secuvara" Manufacturer="Emir Leylek" Version="$(Version)"
+           UpgradeCode="5F0D3C1E-6E0B-4B57-9B0E-7C1F2B0A9D41" Scope="perMachine" InstallerVersion="500">
+
+    <MajorUpgrade Schedule="afterInstallInitialize"
+                  DowngradeErrorMessage="A newer version of Secuvara is already installed." />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="medium" />
+
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/emirlls/secuvara" />
+    <Property Id="ARPCOMMENTS" Value="Uninstalling keeps all data. Run &quot;secuvara data delete&quot; first to remove it." />
+
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="ProgramsFolder" Name="Secuvara">
+        <Files Include="$(Programs)\**">
+          <Exclude Files="$(Programs)\secuvara-server.exe" />
+          <Exclude Files="$(Programs)\secuvara-sensor.exe" />
+        </Files>
+
+        <Component Id="Server">
+          <File Id="ServerProgram" Source="$(Programs)\secuvara-server.exe" KeyPath="yes" />
+          <ServiceInstall Id="ServerService" Name="SecuvaraServer" DisplayName="Secuvara server"
+                          Description="Detects attacks, serves the web panel and sends mail."
+                          Type="ownProcess" Start="auto" ErrorControl="normal"
+                          Account="NT SERVICE\SecuvaraServer">
+            <util:ServiceConfig FirstFailureActionType="restart" SecondFailureActionType="restart"
+                                ThirdFailureActionType="restart" RestartServiceDelayInSeconds="5"
+                                ResetPeriodInDays="1" />
+          </ServiceInstall>
+          <ServiceControl Id="ServerControl" Name="SecuvaraServer" Start="install" Stop="both" Remove="uninstall" Wait="yes" />
+          <!-- The server may not create this itself. Without it, nobody learns why it does not start. -->
+          <util:EventSource Log="Application" Name="secuvara-server"
+                            EventMessageFile="[ProgramsFolder]System.Diagnostics.EventLog.Messages.dll" />
+        </Component>
+
+        <Component Id="Sensor">
+          <File Id="SensorProgram" Source="$(Programs)\secuvara-sensor.exe" KeyPath="yes" />
+          <!-- Runs as the system, because only that may read the security log and every web server log. -->
+          <ServiceInstall Id="SensorService" Name="SecuvaraSensor" DisplayName="Secuvara sensor"
+                          Description="Reads logs and the state of the network for the Secuvara server."
+                          Type="ownProcess" Start="auto" ErrorControl="normal">
+            <util:ServiceConfig FirstFailureActionType="restart" SecondFailureActionType="restart"
+                                ThirdFailureActionType="restart" RestartServiceDelayInSeconds="5"
+                                ResetPeriodInDays="1" />
+          </ServiceInstall>
+          <ServiceControl Id="SensorControl" Name="SecuvaraSensor" Start="install" Stop="both" Remove="uninstall" Wait="yes" />
+          <util:EventSource Log="Application" Name="secuvara-sensor"
+                            EventMessageFile="[ProgramsFolder]System.Diagnostics.EventLog.Messages.dll" />
+        </Component>
+
+        <Component Id="SearchPath" Guid="0C6A3B52-1D53-4C6B-8B62-3E4B7D0C9A15">
+          <CreateFolder />
+          <Environment Id="Path" Name="PATH" Value="[ProgramsFolder]" Action="set" Part="last" System="yes" Permanent="no" />
+        </Component>
+      </Directory>
+    </StandardDirectory>
+
+    <!--
+      By default, every user may create files under ProgramData. These folders belong to
+      administrators from the start. Uninstalling only removes them when they are empty.
+    -->
+    <StandardDirectory Id="CommonAppDataFolder">
+      <Directory Id="StateFolder" Name="Secuvara">
+        <Component Id="StateFolderAccess" Guid="B1C7E0D4-63E4-4B0C-9E0A-7C7C3F5B7D02">
+          <CreateFolder>
+            <PermissionEx Id="StateAccess" Sddl="O:BAG:BAD:P(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)(A;;0x1200a9;;;$(ServerAccount))" />
+          </CreateFolder>
+        </Component>
+        <Directory Id="ConfigFolder" Name="config">
+          <Component Id="ConfigFolderAccess" Guid="B1C7E0D4-63E4-4B0C-9E0A-7C7C3F5B7D03">
+            <CreateFolder>
+              <PermissionEx Id="ConfigAccess" Sddl="O:BAG:BAD:P(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)(A;OICI;0x1200a9;;;$(ServerAccount))" />
+            </CreateFolder>
+          </Component>
+        </Directory>
+        <Directory Id="DataFolder" Name="data">
+          <Component Id="DataFolderAccess" Guid="B1C7E0D4-63E4-4B0C-9E0A-7C7C3F5B7D04">
+            <CreateFolder>
+              <PermissionEx Id="DataAccess" Sddl="O:BAG:BAD:P(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)(A;OICI;FA;;;$(ServerAccount))" />
+            </CreateFolder>
+          </Component>
+        </Directory>
+      </Directory>
+    </StandardDirectory>
+  </Package>
+</Wix>

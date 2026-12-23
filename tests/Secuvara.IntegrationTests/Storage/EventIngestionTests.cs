@@ -193,7 +193,7 @@ public sealed class EventIngestionTests : IAsyncLifetime
             .AddSingleton<EventIngestion>()
             .AddInfrastructure(_directory)
             .BuildServiceProvider();
-        await _services.MigrateDatabaseAsync(Token);
+        await _services.PrepareDatabaseAsync(Token);
     }
 
     private async Task StopAsync()

@@ -1,0 +1,9 @@
+Template: secuvara/delete-data
+Type: boolean
+Default: false
+Description: Delete all data of Secuvara?
+ The directory /var/lib/secuvara contains all incidents, users, settings and
+ automatic backups. Deleting it cannot be undone.
+Description-tr.UTF-8: Secuvara'nın tüm verisi silinsin mi?
+ /var/lib/secuvara klasöründe tüm olaylar, kullanıcılar, ayarlar ve otomatik
+ yedekler bulunur. Silme işlemi geri alınamaz.

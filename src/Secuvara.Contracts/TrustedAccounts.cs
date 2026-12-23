@@ -1,3 +1,4 @@
+using System.IO.Pipes;
 using System.Runtime.Versioning;
 using System.Security.AccessControl;
 using System.Security.Principal;
@@ -11,6 +12,31 @@ public static class TrustedAccounts
     public static bool IsOwnerOf(string path) =>
         new FileInfo(path).GetAccessControl(AccessControlSections.Owner).GetOwner(typeof(SecurityIdentifier))
             is SecurityIdentifier owner && Get().Contains(owner);
+
+    /// <summary>
+    /// Whether an administrator or the installed service created the pipe. Everybody can create one
+    /// with the name of the server while it is not running, and would then receive passwords.
+    /// </summary>
+    public static bool IsOwnerOf(PipeStream pipe) =>
+        pipe.GetAccessControl().GetOwner(typeof(SecurityIdentifier)) is SecurityIdentifier owner
+        && (Get().Contains(owner) || owner == ServerAccount);
+
+    /// <summary>The account that Windows creates for the service of the server. Null if it is not installed.</summary>
+    private static SecurityIdentifier? ServerAccount
+    {
+        get
+        {
+            try
+            {
+                return (SecurityIdentifier)new NTAccount("NT SERVICE", ServiceNames.WindowsServer)
+                    .Translate(typeof(SecurityIdentifier));
+            }
+            catch (IdentityNotMappedException)
+            {
+                return null;
+            }
+        }
+    }
 
     public static IReadOnlySet<SecurityIdentifier> Get()
     {

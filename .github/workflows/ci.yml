@@ -53,3 +53,122 @@ jobs:
           dotnet publish src/Secuvara.Server -c Release -r linux-x64 --self-contained -o /tmp/secuvara/server
           dotnet publish src/Secuvara.Cli -c Release -r linux-x64 --self-contained -o /tmp/secuvara/cli
           sudo bash .github/scripts/check-ipc-access.sh /tmp/secuvara
+
+  # Every package is installed, upgraded, restored and removed on a clean machine before anybody gets it.
+  packages:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, ubuntu-24.04]
+    env:
+      DOTNET_NOLOGO: true
+      DOTNET_CLI_TELEMETRY_OPTOUT: true
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Build the web panel
+        working-directory: web
+        run: npm ci && npm run build
+      # The second package only exists to test an upgrade.
+      - name: Choose the versions
+        run: |
+          version=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' Directory.Build.props)
+          if [[ $GITHUB_REF == refs/tags/v* && $GITHUB_REF_NAME != "v$version" ]]; then
+            echo "The tag $GITHUB_REF_NAME does not fit version $version." >&2
+            exit 1
+          fi
+          echo "release=$version" >> "$GITHUB_ENV"
+          echo "upgrade=99.0.0" >> "$GITHUB_ENV"
+      - name: Build the Debian packages
+        if: runner.os == 'Linux'
+        run: |
+          for kind in release upgrade; do
+            bash packaging/publish.sh linux-x64 "${!kind}" "programs/$kind"
+            bash packaging/linux/build-deb.sh "programs/$kind" "${!kind}" "packages/$kind"
+          done
+      - name: Build the Windows packages
+        if: runner.os == 'Windows'
+        run: |
+          for kind in release upgrade; do
+            bash packaging/publish.sh win-x64 "${!kind}" "programs/$kind"
+            dotnet build packaging/windows/Secuvara.Installer.wixproj --configuration Release --nologo \
+              -p:Version="${!kind}" -p:Programs="$(pwd -W)/programs/$kind" --output "packages/$kind"
+          done
+      - uses: actions/upload-artifact@v5
+        with:
+          name: packages-${{ runner.os }}
+          path: |
+            packages/**/*.deb
+            packages/**/*.msi
+          if-no-files-found: error
+
+  test-packages:
+    needs: packages
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-2022, packages: Windows }
+          - { os: windows-2025, packages: Windows }
+          - { os: ubuntu-24.04, packages: Linux }
+          - { os: ubuntu-24.04, packages: Linux, container: 'debian:12' }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v6
+        with:
+          name: packages-${{ matrix.packages }}
+          path: packages
+      - name: Test on Windows
+        if: runner.os == 'Windows'
+        run: packaging/windows/test-package.ps1 (Get-Item packages/release/*.msi) (Get-Item packages/upgrade/*.msi)
+      - name: Test on Ubuntu
+        if: runner.os == 'Linux' && !matrix.container
+        run: sudo bash packaging/linux/test-package.sh packages/release/*.deb packages/upgrade/*.deb
+      - name: Test in a container with systemd
+        if: matrix.container
+        run: |
+          docker build --tag systemd - <<'DOCKERFILE'
+          FROM ${{ matrix.container }}
+          RUN apt-get update && apt-get install --yes curl iproute2 procps systemd systemd-sysv
+          CMD ["/sbin/init"]
+          DOCKERFILE
+          docker run --detach --name test --privileged --cgroupns private --tmpfs /run --tmpfs /tmp \
+            --volume "$PWD:/source:ro" systemd
+          docker exec test bash -c 'until systemctl is-system-running --quiet || systemctl is-system-running | grep degraded; do sleep 1; done'
+          docker exec --workdir /source test \
+            bash -c 'bash packaging/linux/test-package.sh packages/release/*.deb packages/upgrade/*.deb'
+
+  # A tag such as v0.1.0 prepares a release. Somebody has to look at it and publish it.
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [test, test-packages]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@v6
+        with:
+          pattern: packages-*
+          merge-multiple: true
+      - run: |
+          cd release
+          sha256sum -- * > SHA256SUMS
+          gh release create "$GITHUB_REF_NAME" --draft --title "Secuvara ${GITHUB_REF_NAME#v}" --generate-notes -- *

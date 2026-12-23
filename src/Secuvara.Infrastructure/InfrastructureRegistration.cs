@@ -2,6 +2,7 @@ using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Secuvara.Application.Audit;
+using Secuvara.Application.Backups;
 using Secuvara.Application.Detection;
 using Secuvara.Application.Incidents;
 using Secuvara.Application.Mail;
@@ -16,18 +17,20 @@ namespace Secuvara.Infrastructure;
 
 public static class InfrastructureRegistration
 {
-    private const string DatabaseFile = "secuvara.db";
-
     public static IServiceCollection AddInfrastructure(this IServiceCollection services, string dataDirectory)
     {
+        var files = new DatabaseFiles(dataDirectory);
         var connection = new SqliteConnectionStringBuilder
         {
-            DataSource = Path.Combine(dataDirectory, DatabaseFile),
+            DataSource = files.Database,
             ForeignKeys = true,
         };
 
         services.AddPooledDbContextFactory<SecuvaraDbContext>(
             options => options.UseSqlite(connection.ConnectionString));
+        services.AddSingleton(files);
+        services.AddSingleton<DatabasePreparation>();
+        services.AddSingleton<IBackupStore, BackupStore>();
         services.AddSingleton<DetectionStore>();
         services.AddSingleton<IDetectionStore>(provider => provider.GetRequiredService<DetectionStore>());
         services.AddSingleton<IRetentionStore>(provider => provider.GetRequiredService<DetectionStore>());
@@ -46,10 +49,7 @@ public static class InfrastructureRegistration
         return services;
     }
 
-    public static async Task MigrateDatabaseAsync(this IServiceProvider services, CancellationToken cancellationToken)
-    {
-        var factory = services.GetRequiredService<IDbContextFactory<SecuvaraDbContext>>();
-        await using var context = await factory.CreateDbContextAsync(cancellationToken);
-        await context.Database.MigrateAsync(cancellationToken);
-    }
+    /// <summary>Must finish before anything uses the database.</summary>
+    public static Task PrepareDatabaseAsync(this IServiceProvider services, CancellationToken cancellationToken) =>
+        services.GetRequiredService<DatabasePreparation>().RunAsync(cancellationToken);
 }

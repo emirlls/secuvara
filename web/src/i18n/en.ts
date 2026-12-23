@@ -339,6 +339,8 @@ export const en = {
   'action.mailPassword.changed': 'Mail password changed',
   'action.mailPassword.removed': 'Mail password deleted',
   'action.report.exported': 'Report downloaded',
+  'action.backup.created': 'Backup created',
+  'action.backup.restored': 'Backup restored',
 
   'account.title': 'My account',
   'account.preferences': 'Language and appearance',

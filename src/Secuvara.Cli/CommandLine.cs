@@ -13,8 +13,10 @@ internal static class CommandLine
         TextWriter output,
         TextWriter error,
         CancellationToken cancellationToken,
-        Func<string, string>? readSecret = null)
+        LocalMachine? machine = null)
     {
+        machine ??= LocalMachine.Current;
+
         var root = new RootCommand(Text.RootDescription)
         {
             StatusCommand.Create(endpoint),
@@ -23,9 +25,12 @@ internal static class CommandLine
             RulesCommand.Create(endpoint),
             ConfigCommand.Create(endpoint),
             UserCommand.Create(endpoint),
-            SmtpCommand.Create(endpoint, readSecret ?? SecretInput.Read),
+            SmtpCommand.Create(endpoint, machine.ReadSecret),
             RecipientCommand.Create(endpoint),
             ReportCommand.Create(endpoint),
+            BackupCommand.Create(endpoint, machine),
+            ServiceCommand.Create(machine),
+            DataCommand.Create(machine),
         };
         var result = root.Parse(args);
 

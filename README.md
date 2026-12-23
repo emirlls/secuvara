@@ -2,7 +2,71 @@
 
 Secuvara is a free, self-hosted security detector for small companies. It watches a Windows or Linux server for signs of an attack and explains what it found, with the evidence.
 
-> **Status: early development.** Secuvara detects password attacks, suspicious web requests and changes of the network gateway on the machine it runs on. It can notify people by mail. There is no installer yet, and it has not been tested against real attacks, so do not rely on it to protect anything.
+> **Status: early development.** Secuvara detects password attacks, suspicious web requests and changes of the network gateway on the machine it runs on. It can notify people by mail. It has not been tested on real servers for a longer time yet, so do not rely on it to protect anything.
+
+## Install
+
+Download the package and `SHA256SUMS` from the [releases](https://github.com/emirlls/secuvara/releases) and compare the checksum first. The packages are not signed, so Windows warns about an unknown publisher.
+
+**Ubuntu and Debian** (x64)
+
+```bash
+sha256sum --check --ignore-missing SHA256SUMS
+sudo apt install ./secuvara_0.1.0_amd64.deb
+```
+
+**Windows Server** (x64), in a PowerShell window of an administrator
+
+```powershell
+Get-FileHash .\secuvara-0.1.0-x64.msi
+msiexec /i secuvara-0.1.0-x64.msi
+```
+
+Both services start by themselves, now and after every restart. In a new terminal, as an administrator or with `sudo`:
+
+```bash
+secuvara status              # Are both services running, and which logs can be read?
+secuvara user setup-code     # Creates the first administrator, see "Web panel"
+secuvara network show        # Approve the gateway if its hardware address is right, see "Gateway"
+```
+
+Then set up [mail](#mail-and-reports). Nothing on the machine is changed besides the files of Secuvara: no port is open to the network, no firewall rule is added and no agent is installed elsewhere.
+
+| | Windows | Linux |
+|---|---|---|
+| Programs | `%ProgramFiles%\Secuvara` | `/usr/lib/secuvara` |
+| Configuration | `%ProgramData%\Secuvara\config` | `/etc/secuvara` |
+| Data | `%ProgramData%\Secuvara\data` | `/var/lib/secuvara` |
+| Log | Event log "Application" (warnings and errors) | `journalctl -u secuvara-server -u secuvara-sensor` |
+| Server runs as | `NT SERVICE\SecuvaraServer` | `secuvara` |
+| Sensor runs as | Local System | `root`, without the right to change anything |
+
+`secuvara service start`, `stop` and `status` control both services.
+
+### Back up and restore
+
+```bash
+secuvara backup create secuvara-backup.db
+secuvara backup restore secuvara-backup.db
+```
+
+A backup contains everything that is stored: incidents, users, settings and the audit log. It does not contain `secuvara.json`, nor the key of the mail password, which has to be entered again on another machine. It does contain password hashes and the secrets of authenticator apps, so keep it in a safe place.
+
+Restoring asks first, restarts the server and keeps the previous data in the folder `backups` of the data directory. A file that is damaged or from a newer version is refused, and nothing changes.
+
+### Upgrade
+
+Install the newer package over the old one. Data, configuration and the mail password stay. Before the database changes, a copy is saved in the folder `backups`; the newest five copies are kept. Going back to an older version means uninstalling, deleting the data, installing the old version and restoring a backup made with it.
+
+### Uninstall
+
+Uninstalling (`sudo apt remove secuvara`, or "Installed apps" on Windows) keeps the data and the configuration. To delete all data as well, run this **first**. It asks for confirmation:
+
+```bash
+secuvara data delete
+```
+
+On Debian and Ubuntu, `sudo apt purge secuvara` asks the same question. Without anybody to answer, the data stays.
 
 ## How it works
 
@@ -154,6 +218,37 @@ secuvara rules disable AUTH-002
 secuvara user disable alice
 ```
 
+## Measurements
+
+Version 0.1.0 on an Intel Core i5-11400H with 16 GB of memory, measured on 24 December 2026. Linux is the installed Debian package in Ubuntu 22.04 with systemd (WSL 2). Windows is the programs of the package on Windows 11, started by hand.
+
+| | Goal | Result |
+|---|---|---|
+| Attacks found in a labelled set of logs | 95% | 48 of 50 (96%) |
+| Alerts for ordinary traffic in that set | None | None in 19 examples |
+| 500 events a second for 10 minutes | Nothing lost | All 299,995 stored |
+| Time from a line in the log to the incident, at that rate | 95% within 10 s | 95% within 1.4 s, longest 1.7 s |
+| Memory of both services, idle | Below 300 MB | 243 MB (Linux), 193 MB (Windows). 407 MB at the end of the 10 minutes above |
+| Processor, idle | Below 2% of four cores | 0.7% (Linux and Windows) |
+| Installation | Below 10 minutes | 22 seconds until every log is read. Setting up an account and mail was not timed. |
+| False alarms on a real server | At most 5 a week | **Not measured yet** |
+
+The [labelled logs](tests/Secuvara.UnitTests/Detection/LabelledLogs.cs) were written for this project, so they say less than real attacks would. The first run found 46 of 50 (92%); two patterns were added after that. The two that are still missed look like ordinary visitors: many refused pages, and a single quote. ARP attacks are not part of the set. `packaging/linux/measure.py` repeats the other measurements.
+
+## Privacy
+
+Addresses, account names and access logs can be personal data. Secuvara stores them only on the machine it runs on, deletes them after the retention time and hides the values in the addresses of web requests. Informing employees and complying with laws such as the GDPR or KVKK is up to the company that installs it.
+
+## Try it on your servers
+
+Two weeks on a server that you are responsible for show more than any test. Ask whoever owns the server first.
+
+1. Install Secuvara, approve the gateway and set up mail with a weekly report. Check with `secuvara status` that every log you expect says "Working".
+2. In the first days, mark what turned out to be harmless as "False alarm" in the panel, and adjust the settings, for example `web.trustedProxies`.
+3. After that, count the false alarms of a week. The goal is at most five. `secuvara report generate --period 7d --format csv --output week.csv` lists every incident with its status.
+4. Note the memory and processor use after a week, and whether `secuvara status` ever showed something else than "Working".
+5. Report what was wrong or missing as an [issue](https://github.com/emirlls/secuvara/issues), without addresses, names or log lines.
+
 ## Architecture
 
 The server follows Clean Architecture: `Domain` ← `Application` ← `Infrastructure` ← `Server`. The allowed project references are enforced by tests.
@@ -182,6 +277,18 @@ dotnet run --project src/Secuvara.Cli -- status
 
 Every command prints the same information for scripts with `--json`.
 
+Build a package on the system it is for, or on Windows with WSL for both:
+
+```bash
+bash packaging/publish.sh linux-x64 0.1.0 publish/linux
+bash packaging/linux/build-deb.sh publish/linux 0.1.0 publish
+
+bash packaging/publish.sh win-x64 0.1.0 publish/windows
+dotnet build packaging/windows/Secuvara.Installer.wixproj -c Release -p:Version=0.1.0 -p:Programs=<full path>/publish/windows -o publish
+```
+
+`packaging/linux/test-package.sh` and `packaging/windows/test-package.ps1` install, upgrade, restore and remove the packages. Only run them on a machine you can throw away. CI does that for every change on Windows Server 2022 and 2025, Ubuntu 24.04 and Debian 12. A tag such as `v0.1.0` prepares a release.
+
 After changing what is stored, create a migration:
 
 ```bash
@@ -195,10 +302,11 @@ dotnet ef migrations add <Name> --project src/Secuvara.Infrastructure -o Storage
 | 1 | The server reported an error |
 | 2 | Wrong usage |
 | 3 | Permission denied |
-| 4 | The server cannot be reached |
+| 4 | The server cannot be reached, or a service is not running |
 | 5 | A value is not valid |
 | 6 | There is no such incident, rule, setting, gateway, user or recipient |
 | 7 | The mail server did not accept a test mail |
+| 8 | Somebody did not confirm |
 
 ## License
 

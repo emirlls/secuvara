@@ -199,7 +199,7 @@ public sealed class MailCommandTests : PanelTestBase
     {
         using var output = new StringWriter();
         var actual = await CommandLine.RunAsync(
-            args, Endpoint.Endpoint, output, output, Token, readSecret: _ => FakeSmtpServer.Password);
+            args, Endpoint.Endpoint, output, output, Token, LocalMachine.Current with { ReadSecret = _ => FakeSmtpServer.Password });
         _written.Append(output);
         Assert.True(exitCode == actual, $"{string.Join(' ', args)} ended with {actual}: {output}");
         return output.ToString();

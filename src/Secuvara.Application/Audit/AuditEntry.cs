@@ -44,4 +44,6 @@ public static class AuditActions
     public const string MailPasswordChanged = "mailPassword.changed";
     public const string MailPasswordRemoved = "mailPassword.removed";
     public const string ReportExported = "report.exported";
+    public const string BackupCreated = "backup.created";
+    public const string BackupRestored = "backup.restored";
 }

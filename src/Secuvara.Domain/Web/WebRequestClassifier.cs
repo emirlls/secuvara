@@ -27,6 +27,8 @@ public static class WebRequestClassifier
             @"\bunion\s+(all\s+|distinct\s+)?select\s+(\d|\*|@@|\(|'|null\b|[\w.]+\s*[,(]|[\w.\s]+\sfrom\s)",
             // ' or '1'='1
             @"['"")\d]\s*\b(or|and|xor)\s+\(*['""]?\w+['""]?\s*(=|<|>|like\s)",
+            // ' order by 10--, which finds out how many columns there are
+            @"['"")\d]\s*\border\s+by\s+\d+\s*(--|\#)",
             // ;drop table users
             @";\s*(drop|alter|truncate|create)\s+(table|database)\b",
             @";\s*(insert\s+into|delete\s+from|update\s+\w+\s+set|exec(ute)?|declare\s+@\w+|shutdown)\b",
@@ -40,7 +42,10 @@ public static class WebRequestClassifier
 
     // A single step up is common in harmless parameters, for example to return to a page.
     private static readonly Regex s_traversal = new(
-        @"(\.\./){2}|(^|/)etc/(passwd|shadow)\b|(^|/)proc/self/|\bwindows/(win\.ini|system32/)", Options);
+        @"(\.\./){2}|(^|/)etc/(passwd|shadow)\b|(^|/)proc/self/|\bwindows/(win\.ini|system32/)"
+        // Makes PHP print the source of a page instead of running it
+        + @"|\bphp://(filter|input)\b",
+        Options);
 
     private static readonly Regex s_sensitiveFile = new(
         @"^(\.env(\..+)?|\.git|\.svn|\.hg|\.aws|\.ssh|\.htpasswd|id_rsa|id_ed25519|wp-config\.php[.~].*|wp-config\.(bak|old|txt))$",

@@ -1,0 +1,22 @@
+<!-- WiX 5 is the last version under a license without a fee or an agreement to accept. It only runs during the build. -->
+<Project Sdk="WixToolset.Sdk/5.0.2">
+
+  <PropertyGroup>
+    <OutputName>secuvara-$(Version)-x64</OutputName>
+    <InstallerPlatform>x64</InstallerPlatform>
+    <DefineConstants>Version=$(Version);Programs=$(Programs)</DefineConstants>
+    <ManagePackageVersionsCentrally>false</ManagePackageVersionsCentrally>
+    <DebugType>none</DebugType>
+    <!-- Asks for the language of a library that has none. -->
+    <SuppressIces>ICE60</SuppressIces>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="WixToolset.Util.wixext" Version="5.0.2" />
+  </ItemGroup>
+
+  <Target Name="RequirePrograms" BeforeTargets="BeforeBuild">
+    <Error Condition="!Exists('$(Programs)/secuvara-server.exe')" Text="Set the property Programs to the output directory of packaging/publish.sh." />
+  </Target>
+
+</Project>

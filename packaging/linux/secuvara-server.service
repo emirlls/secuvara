@@ -1,0 +1,43 @@
+[Unit]
+Description=Secuvara server (detection, web panel and mail)
+Documentation=https://github.com/emirlls/secuvara
+After=network.target
+
+[Service]
+Type=notify
+# ProtectProc= would hide systemd from .NET, which then does not report that it is ready.
+ExecStart=/usr/lib/secuvara/secuvara-server
+User=secuvara
+Group=secuvara
+RuntimeDirectory=secuvara
+RuntimeDirectoryMode=0700
+StateDirectory=secuvara
+StateDirectoryMode=0700
+Restart=on-failure
+RestartSec=5
+# Before an upgrade or a restore, a large database is copied.
+TimeoutStartSec=30min
+
+# The server talks to the network, so it may do as little as possible on this machine.
+CapabilityBoundingSet=
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectClock=yes
+ProtectControlGroups=yes
+ProtectHostname=yes
+ProtectKernelLogs=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

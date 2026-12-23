@@ -1,0 +1,7 @@
+#!/bin/sh
+set -e
+
+# An upgrade restarts the services at its end, so that they are only away for a moment.
+if [ "$1" = remove ] && [ -d /run/systemd/system ]; then
+    systemctl stop secuvara-sensor.service secuvara-server.service || true
+fi
