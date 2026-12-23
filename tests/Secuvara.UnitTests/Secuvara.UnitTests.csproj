@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/Secuvara.Application/Secuvara.Application.csproj" />
+    <ProjectReference Include="../../src/Secuvara.Cli/Secuvara.Cli.csproj" />
+    <ProjectReference Include="../../src/Secuvara.Domain/Secuvara.Domain.csproj" />
+  </ItemGroup>
+
+</Project>

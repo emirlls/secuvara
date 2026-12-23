@@ -1,0 +1,21 @@
+syntax = "proto3";
+
+package secuvara.ipc.v1;
+
+import "google/protobuf/duration.proto";
+
+option csharp_namespace = "Secuvara.Contracts.Ipc.V1";
+
+// Called by the sensor.
+service SensorGateway {
+  rpc SendHeartbeat (HeartbeatRequest) returns (HeartbeatReply);
+}
+
+message HeartbeatRequest {
+  string sensor_version = 1;
+}
+
+message HeartbeatReply {
+  // How long the sensor should wait before the next heartbeat.
+  google.protobuf.Duration next_heartbeat_in = 1;
+}

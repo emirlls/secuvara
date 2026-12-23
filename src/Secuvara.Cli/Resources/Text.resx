@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="JsonOptionDescription" xml:space="preserve">
+    <value>Print the result as JSON.</value>
+  </data>
+  <data name="LastSeenFormat" xml:space="preserve">
+    <value>last seen {0}</value>
+  </data>
+  <data name="PermissionDenied" xml:space="preserve">
+    <value>Permission denied. Run this command as an administrator or root.</value>
+  </data>
+  <data name="RootDescription" xml:space="preserve">
+    <value>Manages the Secuvara installation on this machine.</value>
+  </data>
+  <data name="Sensor" xml:space="preserve">
+    <value>Sensor</value>
+  </data>
+  <data name="SensorConnected" xml:space="preserve">
+    <value>Connected</value>
+  </data>
+  <data name="SensorLost" xml:space="preserve">
+    <value>Connection lost</value>
+  </data>
+  <data name="SensorNeverConnected" xml:space="preserve">
+    <value>Never connected</value>
+  </data>
+  <data name="Server" xml:space="preserve">
+    <value>Server</value>
+  </data>
+  <data name="ServerRunning" xml:space="preserve">
+    <value>Running</value>
+  </data>
+  <data name="ServerUnreachable" xml:space="preserve">
+    <value>The Secuvara server cannot be reached. Check that the service is running.</value>
+  </data>
+  <data name="SinceFormat" xml:space="preserve">
+    <value>since {0}</value>
+  </data>
+  <data name="StatusDescription" xml:space="preserve">
+    <value>Shows whether the server and the sensor are working.</value>
+  </data>
+  <data name="Unknown" xml:space="preserve">
+    <value>Unknown</value>
+  </data>
+  <data name="UsageHint" xml:space="preserve">
+    <value>Use --help to see the available commands.</value>
+  </data>
+</root>

@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    env:
+      DOTNET_NOLOGO: true
+      DOTNET_CLI_TELEMETRY_OPTOUT: true
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - run: dotnet build Secuvara.slnx -c Release
+      - run: dotnet test --solution Secuvara.slnx -c Release --no-build
+      - name: Check formatting
+        run: dotnet format Secuvara.slnx --verify-no-changes --no-restore
+      - name: Check that other users cannot reach the server
+        if: runner.os == 'Linux'
+        run: |
+          dotnet publish src/Secuvara.Server -c Release -r linux-x64 --self-contained -o /tmp/secuvara/server
+          dotnet publish src/Secuvara.Cli -c Release -r linux-x64 --self-contained -o /tmp/secuvara/cli
+          sudo bash .github/scripts/check-ipc-access.sh /tmp/secuvara

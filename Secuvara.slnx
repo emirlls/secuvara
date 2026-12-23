@@ -1,0 +1,17 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Secuvara.Application/Secuvara.Application.csproj" />
+    <Project Path="src/Secuvara.Cli/Secuvara.Cli.csproj" />
+    <Project Path="src/Secuvara.Contracts/Secuvara.Contracts.csproj" />
+    <Project Path="src/Secuvara.Domain/Secuvara.Domain.csproj" />
+    <Project Path="src/Secuvara.Sensor.Linux/Secuvara.Sensor.Linux.csproj" />
+    <Project Path="src/Secuvara.Sensor.Windows/Secuvara.Sensor.Windows.csproj" />
+    <Project Path="src/Secuvara.Sensor/Secuvara.Sensor.csproj" />
+    <Project Path="src/Secuvara.Server/Secuvara.Server.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Secuvara.ArchitectureTests/Secuvara.ArchitectureTests.csproj" />
+    <Project Path="tests/Secuvara.IntegrationTests/Secuvara.IntegrationTests.csproj" />
+    <Project Path="tests/Secuvara.UnitTests/Secuvara.UnitTests.csproj" />
+  </Folder>
+</Solution>
