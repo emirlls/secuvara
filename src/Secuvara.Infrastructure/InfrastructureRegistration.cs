@@ -1,10 +1,13 @@
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Secuvara.Application.Audit;
 using Secuvara.Application.Detection;
 using Secuvara.Application.Incidents;
+using Secuvara.Application.Settings;
 using Secuvara.Infrastructure.Rules;
 using Secuvara.Infrastructure.Storage;
+using Secuvara.Infrastructure.Users;
 
 namespace Secuvara.Infrastructure;
 
@@ -24,8 +27,12 @@ public static class InfrastructureRegistration
             options => options.UseSqlite(connection.ConnectionString));
         services.AddSingleton<DetectionStore>();
         services.AddSingleton<IDetectionStore>(provider => provider.GetRequiredService<DetectionStore>());
-        services.AddSingleton<IEventRetention>(provider => provider.GetRequiredService<DetectionStore>());
+        services.AddSingleton<IRetentionStore>(provider => provider.GetRequiredService<DetectionStore>());
         services.AddSingleton<IIncidentReader, IncidentReader>();
+        services.AddSingleton<IIncidentActivityStore, IncidentActivityStore>();
+        services.AddSingleton<ISettingsStore, SettingsStore>();
+        services.AddSingleton<IAuditLog, AuditLog>();
+        services.AddUserAccounts();
         services.AddSingleton(_ => BuiltInRules.LoadCatalog());
 
         return services;

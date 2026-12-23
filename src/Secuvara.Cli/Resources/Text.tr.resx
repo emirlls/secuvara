@@ -15,6 +15,9 @@
   <data name="Advice" xml:space="preserve">
     <value>Ne yapmalı:</value>
   </data>
+  <data name="Allowed" xml:space="preserve">
+    <value>İzin verilen</value>
+  </data>
   <data name="Confidence" xml:space="preserve">
     <value>güven</value>
   </data>
@@ -26,6 +29,24 @@
   </data>
   <data name="ConfidenceMedium" xml:space="preserve">
     <value>orta</value>
+  </data>
+  <data name="ConfigDescription" xml:space="preserve">
+    <value>Ayarları gösterir ve değiştirir.</value>
+  </data>
+  <data name="ConfigGetDescription" xml:space="preserve">
+    <value>Bir ayarın değerini yazar.</value>
+  </data>
+  <data name="ConfigSetDescription" xml:space="preserve">
+    <value>Bir ayarı değiştirir. Değişiklik hemen geçerli olur.</value>
+  </data>
+  <data name="ConfigShowDescription" xml:space="preserve">
+    <value>Tüm ayarları, kabul ettikleri değerlerle listeler.</value>
+  </data>
+  <data name="Disabled" xml:space="preserve">
+    <value>kapalı</value>
+  </data>
+  <data name="Enabled" xml:space="preserve">
+    <value>açık</value>
   </data>
   <data name="EvidenceFormat" xml:space="preserve">
     <value>Kanıt ({1} olayın ilk {0} tanesi):</value>
@@ -57,8 +78,17 @@
   <data name="InvalidLimitFormat" xml:space="preserve">
     <value>Sınır 1 ile {0} arasında olmalıdır.</value>
   </data>
+  <data name="InvalidValueFormat" xml:space="preserve">
+    <value>'{0}' bu değeri kabul etmiyor. İzin verilen: {1}</value>
+  </data>
   <data name="JsonOptionDescription" xml:space="preserve">
     <value>Sonucu JSON olarak yazar.</value>
+  </data>
+  <data name="Key" xml:space="preserve">
+    <value>Ayar</value>
+  </data>
+  <data name="LastAdministrator" xml:space="preserve">
+    <value>Bu, son etkin yönetici. Önce başka birini yönetici yapın.</value>
   </data>
   <data name="LastSeenFormat" xml:space="preserve">
     <value>son görülme {0}</value>
@@ -69,8 +99,17 @@
   <data name="LimitOptionDescription" xml:space="preserve">
     <value>En fazla kaç olay gösterileceği.</value>
   </data>
+  <data name="Mfa" xml:space="preserve">
+    <value>Ek doğrulama</value>
+  </data>
+  <data name="MfaResetFormat" xml:space="preserve">
+    <value>{0} ek doğrulamayı yeniden kurmalı. Tüm oturumları kapatıldı.</value>
+  </data>
   <data name="NoIncidents" xml:space="preserve">
     <value>Olay yok.</value>
+  </data>
+  <data name="NoUsers" xml:space="preserve">
+    <value>Henüz kullanıcı yok. İlkini "secuvara user setup-code" ile oluşturun.</value>
   </data>
   <data name="Outcome" xml:space="preserve">
     <value>Sonuç</value>
@@ -90,8 +129,44 @@
   <data name="PermissionDenied" xml:space="preserve">
     <value>Yetki yok. Bu komutu yönetici veya root olarak çalıştırın.</value>
   </data>
+  <data name="Role" xml:space="preserve">
+    <value>Rol</value>
+  </data>
+  <data name="RoleAdministrator" xml:space="preserve">
+    <value>Yönetici</value>
+  </data>
+  <data name="RoleAnalyst" xml:space="preserve">
+    <value>Analist</value>
+  </data>
+  <data name="RoleViewer" xml:space="preserve">
+    <value>İzleyici</value>
+  </data>
   <data name="RootDescription" xml:space="preserve">
     <value>Bu makinedeki Secuvara kurulumunu yönetir.</value>
+  </data>
+  <data name="Rule" xml:space="preserve">
+    <value>Kural</value>
+  </data>
+  <data name="RuleDisableDescription" xml:space="preserve">
+    <value>Bir kuralı kapatır.</value>
+  </data>
+  <data name="RuleEnableDescription" xml:space="preserve">
+    <value>Bir kuralı açar.</value>
+  </data>
+  <data name="RuleIdDescription" xml:space="preserve">
+    <value>Kuralın kimliği, örneğin AUTH-001.</value>
+  </data>
+  <data name="RuleNotFoundFormat" xml:space="preserve">
+    <value>{0} adlı kural yok.</value>
+  </data>
+  <data name="RulesDescription" xml:space="preserve">
+    <value>Tespit kurallarını gösterir, açar ve kapatır.</value>
+  </data>
+  <data name="RulesListDescription" xml:space="preserve">
+    <value>Tüm kuralları listeler.</value>
+  </data>
+  <data name="Saved" xml:space="preserve">
+    <value>Kaydedildi.</value>
   </data>
   <data name="Sensor" xml:space="preserve">
     <value>Sensör</value>
@@ -116,6 +191,21 @@
   </data>
   <data name="ServerUnreachable" xml:space="preserve">
     <value>Secuvara sunucusuna ulaşılamıyor. Servisin çalıştığını kontrol edin.</value>
+  </data>
+  <data name="SettingKeyDescription" xml:space="preserve">
+    <value>Ayarın "config show" komutunda görünen adı.</value>
+  </data>
+  <data name="SettingNotFoundFormat" xml:space="preserve">
+    <value>'{0}' adlı ayar yok.</value>
+  </data>
+  <data name="SettingValueDescription" xml:space="preserve">
+    <value>Yeni değer.</value>
+  </data>
+  <data name="SetupCodeDescription" xml:space="preserve">
+    <value>Web panelinde yönetici oluşturmak için kod üretir. Parola unutulduğunda da işe yarar.</value>
+  </data>
+  <data name="SetupCodeFormat" xml:space="preserve">
+    <value>{0}/setup adresini açın ve bu kodu {1} dakika içinde girin. Kod bir kez kullanılabilir.</value>
   </data>
   <data name="Severity" xml:space="preserve">
     <value>Önem</value>
@@ -153,6 +243,9 @@
   <data name="SourceWorking" xml:space="preserve">
     <value>Çalışıyor</value>
   </data>
+  <data name="State" xml:space="preserve">
+    <value>Durum</value>
+  </data>
   <data name="StatusDescription" xml:space="preserve">
     <value>Sunucunun ve sensörün çalışıp çalışmadığını gösterir.</value>
   </data>
@@ -161,5 +254,32 @@
   </data>
   <data name="UsageHint" xml:space="preserve">
     <value>Kullanılabilir komutlar için --help kullanın.</value>
+  </data>
+  <data name="User" xml:space="preserve">
+    <value>Kullanıcı</value>
+  </data>
+  <data name="UserDescription" xml:space="preserve">
+    <value>Web paneline erişimi yönetir.</value>
+  </data>
+  <data name="UserDisableDescription" xml:space="preserve">
+    <value>Bir kullanıcının erişimini kapatır ve tüm oturumlarını sonlandırır.</value>
+  </data>
+  <data name="UserEnableDescription" xml:space="preserve">
+    <value>Bir kullanıcının erişimini yeniden açar.</value>
+  </data>
+  <data name="UserListDescription" xml:space="preserve">
+    <value>Web panelinin kullanıcılarını listeler.</value>
+  </data>
+  <data name="UserNameDescription" xml:space="preserve">
+    <value>Kullanıcının adı.</value>
+  </data>
+  <data name="UserNotFoundFormat" xml:space="preserve">
+    <value>'{0}' adlı kullanıcı yok.</value>
+  </data>
+  <data name="UserResetMfaDescription" xml:space="preserve">
+    <value>Bir kullanıcının ek doğrulamasını kaldırır; örneğin telefon kaybolduğunda.</value>
+  </data>
+  <data name="Value" xml:space="preserve">
+    <value>Değer</value>
   </data>
 </root>

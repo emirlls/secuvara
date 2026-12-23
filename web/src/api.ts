@@ -1,0 +1,216 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+
+export type Severity = 'low' | 'medium' | 'high' | 'critical';
+export type Confidence = 'low' | 'medium' | 'high';
+export type Status = 'new' | 'investigating' | 'resolved' | 'falsePositive';
+export type Stage = 'none' | 'reconnaissance' | 'accessAttempt' | 'access' | 'persistence' | 'impact';
+export type Outcome = 'unknown' | 'attempted' | 'likelySucceeded' | 'confirmed';
+export type Role = 'viewer' | 'analyst' | 'administrator';
+export type Theme = 'system' | 'light' | 'dark';
+export type Permission =
+  | 'viewIncidents'
+  | 'viewEvidence'
+  | 'handleIncidents'
+  | 'manageSettings'
+  | 'manageUsers'
+  | 'viewAudit';
+
+export interface Session {
+  state: 'setupRequired' | 'signedOut' | 'mfaSetupRequired' | 'signedIn';
+  language: 'en' | 'tr';
+  theme: Theme;
+  user: SessionUser | null;
+}
+
+export interface SessionUser {
+  id: string;
+  name: string;
+  role: Role;
+  isMfaEnabled: boolean;
+  language: 'en' | 'tr' | null;
+  theme: Theme | null;
+  permissions: Permission[];
+}
+
+export interface IncidentRow {
+  id: number;
+  title: string;
+  status: Status;
+  severity: Severity;
+  stage: Stage;
+  outcome: Outcome;
+  sourceIp: string | null;
+  host: string;
+  firstSeenAt: string;
+  lastSeenAt: string;
+}
+
+export interface IncidentList {
+  incidents: IncidentRow[];
+  total: number;
+  pageSize: number;
+}
+
+export interface Evidence {
+  occurredAt: string;
+  type: string;
+  source: string;
+  user: string | null;
+  excerpt: string | null;
+}
+
+export interface Alert {
+  ruleId: string;
+  title: string;
+  description: string;
+  advice: string[];
+  mitreTechniques: string[];
+  severity: Severity;
+  confidence: Confidence;
+  eventCount: number;
+  firstEventAt: string;
+  lastEventAt: string;
+  evidence: Evidence[] | null;
+}
+
+export interface Activity {
+  id: number;
+  at: string;
+  author: string;
+  status: Status | null;
+  note: string | null;
+}
+
+export interface IncidentDetails {
+  incident: IncidentRow;
+  alerts: Alert[];
+  activities: Activity[];
+}
+
+export interface Coverage {
+  sensor: 'neverConnected' | 'connected' | 'lost';
+  version: string | null;
+  lastSeenAt: string | null;
+  sources: { name: string; state: 'starting' | 'working' | 'permissionDenied' | 'notFound' | 'failed' }[];
+}
+
+export interface Overview {
+  open: { severity: Severity; count: number }[];
+  failedLogins: { hour: string; count: number }[];
+  latest: IncidentRow[];
+  coverage: Coverage;
+}
+
+export interface Rule {
+  id: string;
+  title: string;
+  description: string;
+  severity: Severity;
+  mitreTechniques: string[];
+  isEnabled: boolean;
+}
+
+export interface Settings {
+  version: number;
+  settings: { key: string; value: string; allowed: string }[];
+  startup: { address: string; port: number; usesHttps: boolean };
+}
+
+export interface User {
+  id: string;
+  name: string;
+  role: Role;
+  isEnabled: boolean;
+  isMfaEnabled: boolean;
+}
+
+export interface AuditEntry {
+  id: number;
+  atUtc: string;
+  actor: string;
+  action: string;
+  target: string | null;
+  before: string | null;
+  after: string | null;
+}
+
+export class ApiError extends Error {
+  constructor(
+    readonly status: number,
+    readonly code: string,
+  ) {
+    super(code);
+  }
+}
+
+/** Tells the app that the session has ended. */
+export const sessionEnded = new EventTarget();
+
+export async function send<T = void>(method: string, path: string, body?: unknown): Promise<T> {
+  let response: Response;
+
+  try {
+    response = await fetch(`/api${path}`, {
+      method,
+      headers: { 'X-Secuvara-Panel': '1', ...(body === undefined ? {} : { 'Content-Type': 'application/json' }) },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+  } catch {
+    throw new ApiError(0, 'unreachable');
+  }
+
+  const text = await response.text();
+  const content: unknown = response.headers.get('Content-Type')?.includes('json') && text ? JSON.parse(text) : undefined;
+
+  if (response.ok) {
+    return content as T;
+  }
+
+  if (response.status === 401 && path !== '/session') {
+    sessionEnded.dispatchEvent(new Event('ended'));
+  }
+
+  const code = (content as { error?: string } | undefined)?.error;
+  throw new ApiError(response.status, response.status === 429 ? 'tooMany' : (code ?? 'unexpected'));
+}
+
+export interface Loaded<T> {
+  data?: T;
+  error?: ApiError;
+  reload: () => Promise<void>;
+}
+
+/** Loads something, and again whenever the path changes or the interval has passed. */
+export function useApi<T>(path: string, refreshSeconds?: number): Loaded<T> {
+  const [result, setResult] = useState<{ path: string; data?: T; error?: ApiError }>({ path });
+  const latest = useRef(0);
+
+  const reload = useCallback(async () => {
+    const request = ++latest.current;
+    let next: typeof result;
+
+    try {
+      next = { path, data: await send<T>('GET', path) };
+    } catch (error) {
+      next = { path, error: error instanceof ApiError ? error : new ApiError(0, 'unexpected') };
+    }
+
+    // An older answer may arrive after a newer one.
+    if (request === latest.current) {
+      setResult(next);
+    }
+  }, [path]);
+
+  useEffect(() => {
+    void reload();
+
+    if (!refreshSeconds) {
+      return;
+    }
+
+    const timer = setInterval(() => void reload(), refreshSeconds * 1000);
+    return () => clearInterval(timer);
+  }, [reload, refreshSeconds]);
+
+  return result.path === path ? { data: result.data, error: result.error, reload } : { reload };
+}

@@ -2,12 +2,11 @@ using Secuvara.Application.Detection;
 
 namespace Secuvara.Server.Workers;
 
-/// <summary>Deletes events that turned out to be harmless.</summary>
+/// <summary>Deletes old data once an hour.</summary>
 internal sealed partial class RetentionWorker(
-    IEventRetention retention, TimeProvider timeProvider, ILogger<RetentionWorker> logger) : BackgroundService
+    Retention retention, TimeProvider timeProvider, ILogger<RetentionWorker> logger) : BackgroundService
 {
     private static readonly TimeSpan s_interval = TimeSpan.FromHours(1);
-    private static readonly TimeSpan s_eventLifetime = TimeSpan.FromDays(3);
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
@@ -17,7 +16,7 @@ internal sealed partial class RetentionWorker(
         {
             try
             {
-                await retention.DeleteUnusedEventsAsync(timeProvider.GetUtcNow() - s_eventLifetime, stoppingToken);
+                await retention.ApplyAsync(stoppingToken);
             }
             catch (Exception exception) when (!stoppingToken.IsCancellationRequested)
             {
@@ -26,6 +25,6 @@ internal sealed partial class RetentionWorker(
         }
     }
 
-    [LoggerMessage(Level = LogLevel.Error, Message = "Old events could not be deleted. Trying again in an hour.")]
+    [LoggerMessage(Level = LogLevel.Error, Message = "Old data could not be deleted. Trying again in an hour.")]
     private partial void LogFailed(Exception exception);
 }

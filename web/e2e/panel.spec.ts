@@ -1,0 +1,154 @@
+import { execFileSync } from 'node:child_process';
+import { createHmac } from 'node:crypto';
+import AxeBuilder from '@axe-core/playwright';
+import { type Page, expect, test } from '@playwright/test';
+
+const configuration = process.env.CONFIGURATION ?? 'Debug';
+const password = 'correct horse battery';
+
+function cli(...args: string[]): string {
+  return execFileSync('dotnet', [`../src/Secuvara.Cli/bin/${configuration}/net10.0/secuvara.dll`, ...args], {
+    encoding: 'utf8',
+  });
+}
+
+/** Creates a code like an authenticator app does (RFC 6238). */
+function totp(secret: string, stepsAhead = 0): string {
+  const bits = [...secret]
+    .map((c) => 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'.indexOf(c).toString(2).padStart(5, '0'))
+    .join('');
+  const key = Buffer.from(bits.match(/.{8}/g)!.map((byte) => Number.parseInt(byte, 2)));
+  const step = Buffer.alloc(8);
+  step.writeBigInt64BE(BigInt(Math.floor(Date.now() / 30_000) + stepsAhead));
+  const hash = createHmac('sha1', key).update(step).digest();
+  const number = hash.readUInt32BE(hash.at(-1)! & 0xf) & 0x7fffffff;
+  return `${number % 1_000_000}`.padStart(6, '0');
+}
+
+async function expectAccessible(page: Page, name: string) {
+  const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(violations.map((v) => `${name}: ${v.id} ${v.nodes.map((n) => n.target).join(' ')}`)).toEqual([]);
+}
+
+async function capture(page: Page, name: string) {
+  if (process.env.SCREENSHOTS) {
+    await page.screenshot({ path: `${process.env.SCREENSHOTS}/${name}.png`, fullPage: true });
+  }
+}
+
+test('an administrator sets up the panel, handles an attack and changes settings', async ({ page }) => {
+  const problems: string[] = [];
+  page.on('pageerror', (error) => problems.push(error.message));
+  page.on('console', (message) => {
+    if (/Content Security Policy/i.test(message.text())) {
+      problems.push(message.text());
+    }
+  });
+  let secret = '';
+
+  await test.step('set up', async () => {
+    await page.goto('/');
+    await expect(page.getByRole('heading', { name: 'Set up Secuvara' })).toBeVisible();
+    await expectAccessible(page, 'setup');
+    await capture(page, 'setup');
+    await page.getByLabel('Setup code').fill(cli('user', 'setup-code').trim().split(/\s+/).at(-1)!);
+    await page.getByLabel('User name').fill('admin');
+    await page.getByLabel('Password').fill(password);
+    await page.getByRole('button', { name: 'Create administrator' }).click();
+
+    await page.getByLabel('Your password').fill(password);
+    await page.getByRole('button', { name: 'Show the code to scan' }).click();
+    await expect(page.getByRole('img', { name: 'QR code' })).toBeVisible();
+    await capture(page, 'mfa');
+    secret = (await page.locator('.secret').innerText()).replace(/\s/g, '');
+    await page.getByLabel('Code from your authenticator app').fill(totp(secret));
+    await page.getByRole('button', { name: 'Turn on second factor' }).click();
+    await expect(page.getByRole('heading', { name: 'No incident needs your attention.' })).toBeVisible();
+  });
+
+  await test.step('sign in again', async () => {
+    await page.getByRole('button', { name: 'Sign out' }).click();
+    await page.getByLabel('User name').fill('admin');
+    await page.getByLabel('Password').fill(password);
+    await page.getByRole('button', { name: 'Sign in' }).click();
+    await page.getByLabel('Code from your authenticator app').fill(totp(secret, 1));
+    await page.getByRole('button', { name: 'Sign in' }).click();
+    await expect(page.getByRole('navigation')).toBeVisible();
+  });
+
+  await test.step('handle an attack', async () => {
+    execFileSync('dotnet', ['run', 'e2e/ReportAttack.cs']);
+    await page.reload();
+    await expect(page.getByRole('heading', { name: 'One incident needs your attention.' })).toBeVisible();
+    await page.getByRole('link', { name: 'Many failed logins from one source' }).click();
+    await page.getByText('Evidence (').click();
+    await expect(page.getByText('<b>root</b>')).toBeVisible();
+    await expect(page.getByText('onerror="window.attacked=true"').first()).toBeVisible();
+    expect(await page.evaluate(() => 'attacked' in window)).toBe(false);
+
+    await page.getByLabel('Status').selectOption('investigating');
+    await page.getByLabel('Note').fill('Asked the hoster.');
+    await page.getByRole('button', { name: 'Save decision' }).click();
+    await expect(page.getByText('admin set the status to Investigating')).toBeVisible();
+    await expect(page.getByText('Asked the hoster.')).toBeVisible();
+  });
+
+  await test.step('change settings here and on the command line', async () => {
+    await page.getByRole('link', { name: 'Settings' }).click();
+    await page.getByLabel('Keep events without an incident').fill('9');
+    await page.getByRole('button', { name: 'Save changes' }).click();
+    await expect.poll(() => cli('config', 'get', 'retention.events').trim()).toBe('9');
+
+    cli('config', 'set', 'retention.events', '5');
+    await page.getByLabel('Keep events without an incident').fill('8');
+    await page.getByRole('button', { name: 'Save changes' }).click();
+    await expect(page.getByText('Somebody else changed the settings')).toBeVisible();
+    await expect(page.getByLabel('Keep events without an incident')).toHaveValue('5');
+  });
+
+  for (const [language, theme, heading] of [
+    ['en', 'light', 'One incident needs your attention.'],
+    ['en', 'dark', 'One incident needs your attention.'],
+    ['tr', 'light', 'İlgilenmeniz gereken bir olay var.'],
+    ['tr', 'dark', 'İlgilenmeniz gereken bir olay var.'],
+  ] as const) {
+    await test.step(`every page works in ${language}, ${theme}`, async () => {
+      await page.goto('/account');
+      const saved = page.waitForResponse((response) => response.url().endsWith('/api/account/preferences'));
+      await page.locator('select').nth(0).selectOption(language);
+      await page.locator('select').nth(1).selectOption(theme);
+      await page.locator('button.primary').first().click();
+      await saved;
+      await expect(page.locator('html')).toHaveAttribute('lang', language);
+      await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+
+      for (const path of ['/', '/incidents', '/incidents/1', '/coverage', '/rules', '/settings', '/users', '/audit', '/account']) {
+        await page.goto(path);
+        await expect(page.locator('main h1')).toBeVisible();
+        await expect(page.locator('main [role=alert]')).toHaveCount(0);
+        await page.waitForLoadState('networkidle');
+
+        if (path === '/') {
+          await expect(page.getByRole('heading', { name: heading })).toBeVisible();
+        }
+
+        await expectAccessible(page, path);
+        await capture(page, `${language}-${theme}${path.replaceAll('/', '-')}`);
+      }
+    });
+  }
+
+  await test.step('no page is wider than a phone', async () => {
+    await page.setViewportSize({ width: 360, height: 740 });
+
+    for (const path of ['/', '/incidents', '/incidents/1', '/coverage', '/rules', '/settings', '/users', '/audit', '/account']) {
+      await page.goto(path);
+      await expect(page.locator('main h1')).toBeVisible();
+      await page.waitForLoadState('networkidle');
+      expect(await page.evaluate(() => document.documentElement.scrollWidth), path).toBeLessThanOrEqual(360);
+      await capture(page, `phone${path.replaceAll('/', '-')}`);
+    }
+  });
+
+  expect(problems).toEqual([]);
+});

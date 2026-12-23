@@ -24,8 +24,18 @@ internal static class IpcRegistration
 
     public static void MapIpc(this WebApplication app)
     {
-        app.MapGrpcService<SensorGatewayService>();
-        app.MapGrpcService<ManagementService>();
+        app.MapGrpcService<SensorGatewayService>().WithMetadata(IpcConnection.Only).AllowAnonymous();
+        app.MapGrpcService<ManagementService>().WithMetadata(IpcConnection.Only).AllowAnonymous();
+    }
+
+    private static void Configure(ListenOptions listen)
+    {
+        listen.Protocols = HttpProtocols.Http2;
+        listen.Use(next => connection =>
+        {
+            connection.Features.Set(IpcConnection.Only);
+            return next(connection);
+        });
     }
 
     [SupportedOSPlatform("windows")]
@@ -37,7 +47,7 @@ internal static class IpcRegistration
             options.PipeSecurity = PipeAccess.CreateSecurity();
         });
         webHost.ConfigureKestrel(options =>
-            options.ListenNamedPipe(endpoint.Address, listen => listen.Protocols = HttpProtocols.Http2));
+            options.ListenNamedPipe(endpoint.Address, Configure));
     }
 
     [UnsupportedOSPlatform("windows")]
@@ -45,6 +55,6 @@ internal static class IpcRegistration
         webHost.ConfigureKestrel(options =>
         {
             SocketAccess.Prepare(endpoint.Address);
-            options.ListenUnixSocket(endpoint.Address, listen => listen.Protocols = HttpProtocols.Http2);
+            options.ListenUnixSocket(endpoint.Address, Configure);
         });
 }

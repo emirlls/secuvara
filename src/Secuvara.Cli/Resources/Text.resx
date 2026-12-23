@@ -15,6 +15,9 @@
   <data name="Advice" xml:space="preserve">
     <value>What to do:</value>
   </data>
+  <data name="Allowed" xml:space="preserve">
+    <value>Allowed</value>
+  </data>
   <data name="Confidence" xml:space="preserve">
     <value>confidence</value>
   </data>
@@ -26,6 +29,24 @@
   </data>
   <data name="ConfidenceMedium" xml:space="preserve">
     <value>medium</value>
+  </data>
+  <data name="ConfigDescription" xml:space="preserve">
+    <value>Shows and changes settings.</value>
+  </data>
+  <data name="ConfigGetDescription" xml:space="preserve">
+    <value>Prints the value of one setting.</value>
+  </data>
+  <data name="ConfigSetDescription" xml:space="preserve">
+    <value>Changes a setting. It takes effect immediately.</value>
+  </data>
+  <data name="ConfigShowDescription" xml:space="preserve">
+    <value>Lists all settings with the values they accept.</value>
+  </data>
+  <data name="Disabled" xml:space="preserve">
+    <value>off</value>
+  </data>
+  <data name="Enabled" xml:space="preserve">
+    <value>on</value>
   </data>
   <data name="EvidenceFormat" xml:space="preserve">
     <value>Evidence (first {0} of {1} events):</value>
@@ -57,8 +78,17 @@
   <data name="InvalidLimitFormat" xml:space="preserve">
     <value>The limit must be between 1 and {0}.</value>
   </data>
+  <data name="InvalidValueFormat" xml:space="preserve">
+    <value>'{0}' does not accept this value. Allowed: {1}</value>
+  </data>
   <data name="JsonOptionDescription" xml:space="preserve">
     <value>Print the result as JSON.</value>
+  </data>
+  <data name="Key" xml:space="preserve">
+    <value>Setting</value>
+  </data>
+  <data name="LastAdministrator" xml:space="preserve">
+    <value>This is the last active administrator. Make somebody else an administrator first.</value>
   </data>
   <data name="LastSeenFormat" xml:space="preserve">
     <value>last seen {0}</value>
@@ -69,8 +99,17 @@
   <data name="LimitOptionDescription" xml:space="preserve">
     <value>How many incidents to show at most.</value>
   </data>
+  <data name="Mfa" xml:space="preserve">
+    <value>Second factor</value>
+  </data>
+  <data name="MfaResetFormat" xml:space="preserve">
+    <value>{0} must set up the second factor again. All sessions have ended.</value>
+  </data>
   <data name="NoIncidents" xml:space="preserve">
     <value>No incidents.</value>
+  </data>
+  <data name="NoUsers" xml:space="preserve">
+    <value>No users yet. Create the first one with "secuvara user setup-code".</value>
   </data>
   <data name="Outcome" xml:space="preserve">
     <value>Outcome</value>
@@ -90,8 +129,44 @@
   <data name="PermissionDenied" xml:space="preserve">
     <value>Permission denied. Run this command as an administrator or root.</value>
   </data>
+  <data name="Role" xml:space="preserve">
+    <value>Role</value>
+  </data>
+  <data name="RoleAdministrator" xml:space="preserve">
+    <value>Administrator</value>
+  </data>
+  <data name="RoleAnalyst" xml:space="preserve">
+    <value>Analyst</value>
+  </data>
+  <data name="RoleViewer" xml:space="preserve">
+    <value>Viewer</value>
+  </data>
   <data name="RootDescription" xml:space="preserve">
     <value>Manages the Secuvara installation on this machine.</value>
+  </data>
+  <data name="Rule" xml:space="preserve">
+    <value>Rule</value>
+  </data>
+  <data name="RuleDisableDescription" xml:space="preserve">
+    <value>Turns a rule off.</value>
+  </data>
+  <data name="RuleEnableDescription" xml:space="preserve">
+    <value>Turns a rule on.</value>
+  </data>
+  <data name="RuleIdDescription" xml:space="preserve">
+    <value>The ID of the rule, such as AUTH-001.</value>
+  </data>
+  <data name="RuleNotFoundFormat" xml:space="preserve">
+    <value>There is no rule {0}.</value>
+  </data>
+  <data name="RulesDescription" xml:space="preserve">
+    <value>Shows the detection rules and turns them on or off.</value>
+  </data>
+  <data name="RulesListDescription" xml:space="preserve">
+    <value>Lists all rules.</value>
+  </data>
+  <data name="Saved" xml:space="preserve">
+    <value>Saved.</value>
   </data>
   <data name="Sensor" xml:space="preserve">
     <value>Sensor</value>
@@ -116,6 +191,21 @@
   </data>
   <data name="ServerUnreachable" xml:space="preserve">
     <value>The Secuvara server cannot be reached. Check that the service is running.</value>
+  </data>
+  <data name="SettingKeyDescription" xml:space="preserve">
+    <value>The setting, as shown by "config show".</value>
+  </data>
+  <data name="SettingNotFoundFormat" xml:space="preserve">
+    <value>There is no setting '{0}'.</value>
+  </data>
+  <data name="SettingValueDescription" xml:space="preserve">
+    <value>The new value.</value>
+  </data>
+  <data name="SetupCodeDescription" xml:space="preserve">
+    <value>Creates a code for setting up an administrator in the web panel. Also helps after a lost password.</value>
+  </data>
+  <data name="SetupCodeFormat" xml:space="preserve">
+    <value>Open {0}/setup and enter this code within {1} minutes. It works once.</value>
   </data>
   <data name="Severity" xml:space="preserve">
     <value>Severity</value>
@@ -153,6 +243,9 @@
   <data name="SourceWorking" xml:space="preserve">
     <value>Working</value>
   </data>
+  <data name="State" xml:space="preserve">
+    <value>State</value>
+  </data>
   <data name="StatusDescription" xml:space="preserve">
     <value>Shows whether the server and the sensor are working.</value>
   </data>
@@ -161,5 +254,32 @@
   </data>
   <data name="UsageHint" xml:space="preserve">
     <value>Use --help to see the available commands.</value>
+  </data>
+  <data name="User" xml:space="preserve">
+    <value>User</value>
+  </data>
+  <data name="UserDescription" xml:space="preserve">
+    <value>Manages access to the web panel.</value>
+  </data>
+  <data name="UserDisableDescription" xml:space="preserve">
+    <value>Takes away the access of a user and ends all sessions.</value>
+  </data>
+  <data name="UserEnableDescription" xml:space="preserve">
+    <value>Gives a user access again.</value>
+  </data>
+  <data name="UserListDescription" xml:space="preserve">
+    <value>Lists the users of the web panel.</value>
+  </data>
+  <data name="UserNameDescription" xml:space="preserve">
+    <value>The name of the user.</value>
+  </data>
+  <data name="UserNotFoundFormat" xml:space="preserve">
+    <value>There is no user '{0}'.</value>
+  </data>
+  <data name="UserResetMfaDescription" xml:space="preserve">
+    <value>Removes the second factor of a user, for example after a lost phone.</value>
+  </data>
+  <data name="Value" xml:space="preserve">
+    <value>Value</value>
   </data>
 </root>
