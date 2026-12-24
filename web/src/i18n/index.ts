@@ -24,12 +24,15 @@ export const LanguageContext = createContext<Language>('en');
 export function useTexts() {
   const language = useContext(LanguageContext);
   const date = new Intl.DateTimeFormat(language, { dateStyle: 'medium', timeStyle: 'medium' });
+  // A day has no time zone, so it must not be moved into one.
+  const day = new Intl.DateTimeFormat(language, { day: 'numeric', month: 'short', timeZone: 'UTC' });
   const hour = new Intl.DateTimeFormat(language, { hour: '2-digit', minute: '2-digit' });
 
   return {
     language,
     t: (key: TextKey, values?: Record<string, string | number>) => translate(language, key, values),
     formatTime: (value: string) => date.format(new Date(value)),
+    formatDay: (value: string) => day.format(new Date(value)),
     formatHour: (value: string) => hour.format(new Date(value)),
   };
 }

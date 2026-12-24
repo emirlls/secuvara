@@ -1,5 +1,9 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';
+import type { Machine } from './api';
+import { Perimeter } from './components/Perimeter';
+import { axisOf, roundUp } from './components/scale';
+import { isWatched } from './coverage';
 import { type Language, languages, translate } from './i18n';
 import { Finding } from './pages/Incident';
 
@@ -49,4 +53,42 @@ test('HTML in logs is shown as text', () => {
 
   expect(html).not.toMatch(/<(img|script)/);
   expect(html).toContain('&lt;script&gt;');
+});
+
+const machine: Machine = {
+  id: 1,
+  name: 'server-1',
+  isLocal: true,
+  sensor: 'connected',
+  version: null,
+  lastSeenAt: null,
+  clockDifference: null,
+  sources: [{ name: 'journal/sshd', state: 'working' }],
+};
+
+test.each([
+  [true, { sources: [...machine.sources, { name: 'web', state: 'notConfigured' }] }],
+  [false, { sources: [...machine.sources, { name: 'web', state: 'turnedOff' }] }],
+  [false, { sources: [] }],
+  [false, { sensor: 'lost' }],
+] satisfies [boolean, Partial<Machine>][])('a machine counts as watched: %s for %j', (expected, change) => {
+  expect(isWatched({ ...machine, ...change })).toBe(expected);
+});
+
+test.each([
+  [0, 1, [1, 0]],
+  [3, 3, [3, 0]],
+  [24, 50, [50, 25, 0]],
+  [100, 100, [100, 50, 0]],
+  [101, 200, [200, 100, 0]],
+])('the axis for %i ends at the round number %i', (value, top, ticks) => {
+  expect(roundUp(value)).toBe(top);
+  expect(axisOf(top)).toEqual(ticks);
+});
+
+test('the picture of the attacks says in words that somebody got inside', () => {
+  const none = { none: 0, reconnaissance: 0, accessAttempt: 0, access: 0, persistence: 0, impact: 0 };
+
+  expect(renderToStaticMarkup(<Perimeter stages={{ ...none, accessAttempt: 4 }} />)).toContain('None of them left traces inside.');
+  expect(renderToStaticMarkup(<Perimeter stages={{ ...none, access: 1, impact: 2 }} />)).toContain('With traces inside: 3');
 });

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { send } from '../api';
 import { Field, Form, LanguageOptions, Select, ThemeOptions, useAction } from '../components/Form';
 import { MfaSetup } from '../components/MfaSetup';
@@ -39,6 +39,12 @@ function Preferences() {
   const action = useAction();
   const [language, setLanguage] = useState<string>(user.language ?? '');
   const [theme, setTheme] = useState<string>(user.theme ?? '');
+
+  // The menu changes them as well.
+  useEffect(() => {
+    setLanguage(user.language ?? '');
+    setTheme(user.theme ?? '');
+  }, [user.language, user.theme]);
 
   return (
     <Form

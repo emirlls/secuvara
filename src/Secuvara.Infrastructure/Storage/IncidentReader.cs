@@ -119,11 +119,26 @@ internal sealed class IncidentReader(IDbContextFactory<SecuvaraDbContext> contex
     {
         await using var context = await contextFactory.CreateDbContextAsync(cancellationToken);
 
-        return await context.Incidents
-            .Where(i => i.Status == IncidentStatus.New || i.Status == IncidentStatus.Investigating)
+        return await OpenIn(context)
             .GroupBy(i => i.Severity)
             .Select(group => new { Severity = group.Key, Count = group.Count() })
             .ToDictionaryAsync(group => group.Severity, group => group.Count, cancellationToken);
+    }
+
+    public async Task<IReadOnlyDictionary<AttackStage, int>> CountOpenByStageAsync(CancellationToken cancellationToken)
+    {
+        await using var context = await contextFactory.CreateDbContextAsync(cancellationToken);
+
+        return await OpenIn(context)
+            .GroupBy(i => i.Stage)
+            .Select(group => new { Stage = group.Key, Count = group.Count() })
+            .ToDictionaryAsync(group => group.Stage, group => group.Count, cancellationToken);
+    }
+
+    public async Task<int> CountStartedAsync(DateTimeOffset since, CancellationToken cancellationToken)
+    {
+        await using var context = await contextFactory.CreateDbContextAsync(cancellationToken);
+        return await context.Incidents.CountAsync(i => i.FirstSeenAtUtc >= since, cancellationToken);
     }
 
     public async Task<IReadOnlyDictionary<DateTimeOffset, int>> CountFailedLoginsByHourAsync(
@@ -142,6 +157,9 @@ internal sealed class IncidentReader(IDbContextFactory<SecuvaraDbContext> contex
 
         return hours.ToDictionary(h => new DateTimeOffset(h.Hour * TimeSpan.TicksPerHour, TimeSpan.Zero), h => h.Count);
     }
+
+    private static IQueryable<Incident> OpenIn(SecuvaraDbContext context) =>
+        context.Incidents.Where(i => i.Status == IncidentStatus.New || i.Status == IncidentStatus.Investigating);
 
     private static IQueryable<Incident> ActiveIn(SecuvaraDbContext context, ReportPeriod period) =>
         context.Incidents.Where(i => i.LastSeenAtUtc >= period.From && i.FirstSeenAtUtc < period.To);

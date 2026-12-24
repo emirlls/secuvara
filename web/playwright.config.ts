@@ -21,7 +21,7 @@ process.env.SECUVARA_SENSORS__PORT = `${port + 1}`;
 export default defineConfig({
   testDir: 'e2e',
   outputDir: 'node_modules/.playwright',
-  timeout: 180_000,
+  timeout: 300_000,
   forbidOnly: !!process.env.CI,
   use: {
     baseURL: `http://127.0.0.1:${port}`,

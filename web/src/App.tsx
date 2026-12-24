@@ -1,6 +1,8 @@
-import { type ReactNode, useEffect } from 'react';
-import { type Permission, type Session, type SessionUser, send, sessionEnded, useApi } from './api';
+import { type ReactNode, useEffect, useState } from 'react';
+import { type Permission, type Session, type SessionUser, type Theme, send, sessionEnded, useApi } from './api';
+import { Appearance } from './components/Appearance';
 import { Load } from './components/Feedback';
+import { Icon, type IconName } from './components/Icon';
 import { type Language, LanguageContext, type TextKey, useTexts } from './i18n';
 import { AccountPage } from './pages/Account';
 import { AuditPage } from './pages/Audit';
@@ -15,39 +17,64 @@ import { PentestsPage } from './pages/Pentests';
 import { ReportsPage } from './pages/Reports';
 import { RulesPage } from './pages/Rules';
 import { SettingsPage } from './pages/Settings';
+import { TrendsPage } from './pages/Trends';
 import { UsersPage } from './pages/Users';
-import { RequiredMfaPage, SetupPage, SignInPage } from './pages/Welcome';
+import { Brand, RequiredMfaPage, SetupPage, SignInPage } from './pages/Welcome';
 import { Link, navigate, usePath } from './router';
-import { SessionContext } from './session';
+import { SessionContext, useSession } from './session';
 
 interface Page {
   path: string;
   title: TextKey;
+  icon: IconName;
   permission?: Permission;
   content: ReactNode;
 }
 
-const pages: Page[] = [
-  { path: '/', title: 'nav.overview', permission: 'viewIncidents', content: <OverviewPage /> },
-  { path: '/incidents', title: 'nav.incidents', permission: 'viewIncidents', content: <IncidentsPage /> },
-  { path: '/network', title: 'nav.network', permission: 'viewIncidents', content: <NetworkPage /> },
-  { path: '/reports', title: 'nav.reports', permission: 'viewIncidents', content: <ReportsPage /> },
-  { path: '/coverage', title: 'nav.coverage', permission: 'viewIncidents', content: <CoveragePage /> },
-  { path: '/pentests', title: 'nav.pentests', permission: 'viewIncidents', content: <PentestsPage /> },
-  { path: '/rules', title: 'nav.rules', permission: 'viewIncidents', content: <RulesPage /> },
-  { path: '/mail', title: 'nav.mail', permission: 'manageSettings', content: <MailPage /> },
-  { path: '/settings', title: 'nav.settings', permission: 'manageSettings', content: <SettingsPage /> },
-  { path: '/users', title: 'nav.users', permission: 'manageUsers', content: <UsersPage /> },
-  { path: '/audit', title: 'nav.audit', permission: 'viewAudit', content: <AuditPage /> },
-  { path: '/account', title: 'nav.account', content: <AccountPage /> },
+const account: Page = { path: '/account', title: 'nav.account', icon: 'account', content: <AccountPage /> };
+
+const menu: { title: TextKey; pages: Page[] }[] = [
+  {
+    title: 'nav.watching',
+    pages: [
+      { path: '/', title: 'nav.overview', icon: 'overview', permission: 'viewIncidents', content: <OverviewPage /> },
+      { path: '/incidents', title: 'nav.incidents', icon: 'incidents', permission: 'viewIncidents', content: <IncidentsPage /> },
+      { path: '/trends', title: 'nav.trends', icon: 'trends', permission: 'viewIncidents', content: <TrendsPage /> },
+      { path: '/network', title: 'nav.network', icon: 'network', permission: 'viewIncidents', content: <NetworkPage /> },
+      { path: '/coverage', title: 'nav.coverage', icon: 'coverage', permission: 'viewIncidents', content: <CoveragePage /> },
+    ],
+  },
+  {
+    title: 'nav.checking',
+    pages: [
+      { path: '/reports', title: 'nav.reports', icon: 'reports', permission: 'viewIncidents', content: <ReportsPage /> },
+      { path: '/pentests', title: 'nav.pentests', icon: 'pentests', permission: 'viewIncidents', content: <PentestsPage /> },
+      { path: '/rules', title: 'nav.rules', icon: 'rules', permission: 'viewIncidents', content: <RulesPage /> },
+    ],
+  },
+  {
+    title: 'nav.managing',
+    pages: [
+      { path: '/mail', title: 'nav.mail', icon: 'mail', permission: 'manageSettings', content: <MailPage /> },
+      { path: '/settings', title: 'nav.settings', icon: 'settings', permission: 'manageSettings', content: <SettingsPage /> },
+      { path: '/users', title: 'nav.users', icon: 'users', permission: 'manageUsers', content: <UsersPage /> },
+      { path: '/audit', title: 'nav.audit', icon: 'audit', permission: 'viewAudit', content: <AuditPage /> },
+    ],
+  },
 ];
+
+const pages = [...menu.flatMap((group) => group.pages), account];
 
 export function App() {
   const session = useApi<Session>('/session');
   const { reload } = session;
   const path = usePath();
-  const language = session.data ? languageOf(session.data) : browserLanguage();
-  const theme = session.data?.theme ?? 'system';
+
+  // Before somebody signs in, nobody knows them well enough to store their choice.
+  const [guest, setGuest] = useState<{ language?: Language; theme?: Theme }>({});
+  const isGuest = !session.data?.user;
+  const language = (isGuest && guest.language) || (session.data ? languageOf(session.data) : browserLanguage());
+  const theme = (isGuest && guest.theme) || (session.data?.theme ?? 'system');
 
   useEffect(() => {
     const listener = () => void reload();
@@ -61,6 +88,15 @@ export function App() {
   }, [language, theme]);
 
   async function open() {
+    // What somebody chose before is what they want to keep. The first administrator has no default to fall back on.
+    const chosen = session.data?.state === 'setupRequired' ? { language, ...guest } : guest;
+
+    if (chosen.language || chosen.theme) {
+      const { user } = await send<Session>('GET', '/session');
+      await savePreferences(user, chosen);
+      setGuest({});
+    }
+
     if (path === '/setup') {
       navigate('/');
     }
@@ -73,16 +109,24 @@ export function App() {
       <Load from={session}>
         {({ state, user }) => {
           if (!user) {
+            const appearance = (
+              <Appearance
+                theme={theme}
+                onLanguage={(chosen) => setGuest({ ...guest, language: chosen })}
+                onTheme={(chosen) => setGuest({ ...guest, theme: chosen })}
+              />
+            );
+
             return state === 'setupRequired' || path === '/setup' ? (
-              <SetupPage onDone={open} />
+              <SetupPage appearance={appearance} onDone={open} />
             ) : (
-              <SignInPage onDone={open} />
+              <SignInPage appearance={appearance} onDone={open} />
             );
           }
 
           return (
             <SessionContext value={{ user, reload }}>
-              {state === 'mfaSetupRequired' ? <RequiredMfaPage onDone={open} /> : <Panel user={user} path={path} />}
+              {state === 'mfaSetupRequired' ? <RequiredMfaPage onDone={open} /> : <Panel user={user} theme={theme} path={path} />}
             </SessionContext>
           );
         }}
@@ -91,8 +135,9 @@ export function App() {
   );
 }
 
-function Panel({ user, path }: { user: SessionUser; path: string }) {
+function Panel({ user, theme, path }: { user: SessionUser; theme: Theme; path: string }) {
   const { t } = useTexts();
+  const [isOpen, setOpen] = useState(false);
   const mayOpen = (page: Page) => !page.permission || user.permissions.includes(page.permission);
   const [, list, id] = /^(\/incidents|\/pentests)\/(\d+)$/.exec(path) ?? [];
   const page = pages.find((candidate) => candidate.path === (list ?? path));
@@ -101,6 +146,9 @@ function Panel({ user, path }: { user: SessionUser; path: string }) {
   useEffect(() => {
     document.title = `${title} - Secuvara`;
   }, [title]);
+
+  // On a phone, the menu would cover the page it just opened.
+  useEffect(() => setOpen(false), [path]);
 
   async function signOut() {
     await send('DELETE', '/session').catch(() => undefined);
@@ -113,21 +161,34 @@ function Panel({ user, path }: { user: SessionUser; path: string }) {
         {t('app.skip')}
       </a>
       <nav aria-label={t('nav.label')}>
-        <p className="brand">
-          <img src="/icon.svg" alt="" width="28" height="28" /> Secuvara
-        </p>
-        <ul>
-          {pages.filter(mayOpen).map((candidate) => (
-            <li key={candidate.path}>
-              <Link href={candidate.path} aria-current={candidate === page ? 'page' : undefined}>
-                {t(candidate.title)}
-              </Link>
-            </li>
-          ))}
-        </ul>
-        <button type="button" onClick={() => void signOut()}>
-          {t('nav.signOut')}
+        <Brand />
+        <button type="button" className="menu" aria-expanded={isOpen} aria-controls="menu" onClick={() => setOpen(!isOpen)}>
+          <Icon name="menu" /> {t('nav.menu')}
         </button>
+        <div id="menu" className={isOpen ? 'menu-body open' : 'menu-body'}>
+          {menu
+            .map((group) => ({ ...group, pages: group.pages.filter(mayOpen) }))
+            .filter((group) => group.pages.length > 0)
+            .map((group) => (
+              <div key={group.title}>
+                <p id={group.title}>{t(group.title)}</p>
+                <ul aria-labelledby={group.title}>
+                  {group.pages.map((candidate) => (
+                    <li key={candidate.path}>
+                      <PageLink page={candidate} isCurrent={candidate === page} />
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          <div className="menu-end">
+            <PageLink page={account} isCurrent={account === page} />
+            <button type="button" className="quiet" onClick={() => void signOut()}>
+              <Icon name="signOut" /> {t('nav.signOut')}
+            </button>
+            <OwnAppearance theme={theme} />
+          </div>
+        </div>
       </nav>
       <main id="content" tabIndex={-1}>
         {!page ? (
@@ -143,6 +204,44 @@ function Panel({ user, path }: { user: SessionUser; path: string }) {
         )}
       </main>
     </div>
+  );
+}
+
+function PageLink({ page, isCurrent }: { page: Page; isCurrent: boolean }) {
+  const { t } = useTexts();
+
+  return (
+    <Link href={page.path} aria-current={isCurrent ? 'page' : undefined}>
+      <Icon name={page.icon} /> {t(page.title)}
+    </Link>
+  );
+}
+
+type Preferences = Partial<Pick<SessionUser, 'language' | 'theme'>>;
+
+/** Changes what is given and keeps the rest. If that fails, the panel simply looks as before. */
+async function savePreferences(user: SessionUser | null, change: Preferences) {
+  if (user) {
+    const { language, theme } = { ...user, ...change };
+    await send('PUT', '/account/preferences', { language, theme }).catch(() => undefined);
+  }
+}
+
+/** Switches the language and the theme of the account. */
+function OwnAppearance({ theme }: { theme: Theme }) {
+  const { user, reload } = useSession();
+
+  async function save(change: Preferences) {
+    await savePreferences(user, change);
+    await reload();
+  }
+
+  return (
+    <Appearance
+      theme={theme}
+      onLanguage={(language) => void save({ language })}
+      onTheme={(chosen) => void save({ theme: chosen })}
+    />
   );
 }
 

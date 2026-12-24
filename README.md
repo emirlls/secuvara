@@ -316,7 +316,7 @@ secuvara report generate --period 7d --lang tr --output report.html
 
 ## Web panel
 
-The panel shows incidents with their evidence, the network, reports, what Secuvara can and cannot see, rules, mail, settings, users, penetration tests and an audit log. It is available in English and Turkish, with a light and a dark theme.
+The panel opens with what needs attention now. "Trends" compares the last 7, 30 or 90 days: incidents by day, how far they got, and the most frequent findings, sources and machines. The panel also shows incidents with their evidence, the network, reports, what Secuvara can and cannot see, rules, mail, settings, users, penetration tests and an audit log. It is available in English and Turkish, with a light and a dark theme; both can be switched on every page, and before signing in.
 
 There is no default password. Create the first administrator with a code that only an administrator or root of the machine can request, then open the address it prints:
 

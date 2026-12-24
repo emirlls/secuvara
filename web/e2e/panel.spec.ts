@@ -49,6 +49,15 @@ test('an administrator sets up the panel, handles an attack and changes settings
   await test.step('set up', async () => {
     await page.goto('/');
     await expect(page.getByRole('heading', { name: 'Set up Secuvara' })).toBeVisible();
+    await page.getByRole('button', { name: 'TR, Türkçe' }).click();
+    await page.getByRole('button', { name: 'Koyu' }).click();
+    await expect(page.getByRole('heading', { name: 'Secuvara kurulumu' })).toBeVisible();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await expectAccessible(page, 'setup, dark');
+    await capture(page, 'setup-dark');
+    await page.getByRole('button', { name: 'EN, English' }).click();
+    await page.getByRole('button', { name: 'Light' }).click();
+    await expect(page.getByRole('heading', { name: 'Set up Secuvara' })).toBeVisible();
     await expectAccessible(page, 'setup');
     await capture(page, 'setup');
     await page.getByLabel('Setup code').fill(cli('user', 'setup-code').trim().split(/\s+/).at(-1)!);
@@ -68,12 +77,16 @@ test('an administrator sets up the panel, handles an attack and changes settings
 
   await test.step('sign in again', async () => {
     await page.getByRole('button', { name: 'Sign out' }).click();
+    await page.getByRole('button', { name: 'Dark' }).click();
     await page.getByLabel('User name').fill('admin');
     await page.getByLabel('Password').fill(password);
     await page.getByRole('button', { name: 'Sign in' }).click();
     await page.getByLabel('Code from your authenticator app').fill(totp(secret, 1));
     await page.getByRole('button', { name: 'Sign in' }).click();
     await expect(page.getByRole('navigation')).toBeVisible();
+    await page.reload();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await page.getByRole('button', { name: 'Light' }).click();
   });
 
   await test.step('handle an attack', async () => {
@@ -213,6 +226,24 @@ test('an administrator sets up the panel, handles an attack and changes settings
     expect((await download).suggestedFilename()).toMatch(/^secuvara-[\d-]+\.csv$/);
   });
 
+  await test.step('see how the last weeks went', async () => {
+    await page.getByRole('link', { name: 'Trends' }).click();
+    await expect(page.getByRole('heading', { name: 'Incidents by day' })).toBeVisible();
+    await page.getByRole('button', { name: '7 days' }).click();
+    await page.getByText('Show as table').click();
+    await expect(page.getByRole('row')).toHaveCount(8);
+  });
+
+  await test.step('change language and theme from any page', async () => {
+    await page.getByRole('button', { name: 'TR, Türkçe' }).click();
+    await expect(page.getByRole('heading', { name: 'Eğilimler' })).toBeVisible();
+    await page.getByRole('button', { name: 'Koyu' }).click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await page.reload();
+    await expect(page.getByRole('heading', { name: 'Eğilimler' })).toBeVisible();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  });
+
   // A third one appears once the sensor of the other machine has been silent for long enough.
   for (const [language, theme, heading] of [
     ['en', 'light', /^[23] incidents need your attention\.$/],
@@ -230,7 +261,7 @@ test('an administrator sets up the panel, handles an attack and changes settings
       await expect(page.locator('html')).toHaveAttribute('lang', language);
       await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
 
-      for (const path of ['/', '/incidents', '/incidents/1', '/network', '/reports', '/coverage', '/pentests', '/pentests/1', '/rules', '/mail', '/settings', '/users', '/audit', '/account']) {
+      for (const path of ['/', '/trends', '/incidents', '/incidents/1', '/network', '/reports', '/coverage', '/pentests', '/pentests/1', '/rules', '/mail', '/settings', '/users', '/audit', '/account']) {
         await page.goto(path);
         await expect(page.locator('main h1')).toBeVisible();
         await expect(page.locator('main [role=alert]')).toHaveCount(0);
@@ -248,8 +279,13 @@ test('an administrator sets up the panel, handles an attack and changes settings
 
   await test.step('no page is wider than a phone', async () => {
     await page.setViewportSize({ width: 360, height: 740 });
+    await page.getByRole('button', { name: 'Menü' }).click();
+    await expectAccessible(page, 'menu');
+    await capture(page, 'phone-menu');
+    await page.getByRole('link', { name: 'Kapsam' }).click();
+    await expect(page.getByRole('link', { name: 'Kapsam' })).toBeHidden();
 
-    for (const path of ['/', '/incidents', '/incidents/1', '/network', '/reports', '/coverage', '/pentests', '/pentests/1', '/rules', '/mail', '/settings', '/users', '/audit', '/account']) {
+    for (const path of ['/', '/trends', '/incidents', '/incidents/1', '/network', '/reports', '/coverage', '/pentests', '/pentests/1', '/rules', '/mail', '/settings', '/users', '/audit', '/account']) {
       await page.goto(path);
       await expect(page.locator('main h1')).toBeVisible();
       await page.waitForLoadState('networkidle');

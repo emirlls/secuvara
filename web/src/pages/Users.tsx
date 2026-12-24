@@ -27,67 +27,69 @@ export function UsersPage() {
       {action.error && <ErrorText error={action.error} />}
       <Load from={users}>
         {(all) => (
-          <table className="stacking">
-            <thead>
-              <tr>
-                <th>{t('users.name')}</th>
-                <th>{t('users.role')}</th>
-                <th>{t('users.mfa')}</th>
-                <th>{t('users.access')}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {all.map((user) => (
-                <tr key={user.id}>
-                  <td className="value">{user.name}</td>
-                  <td>
-                    <select
-                      aria-label={`${t('users.role')}: ${user.name}`}
-                      value={user.role}
-                      disabled={action.isBusy}
-                      onChange={(event) => change('PUT', user, 'role', { role: event.target.value })}
-                    >
-                      {roles.map((role) => (
-                        <option key={role} value={role}>
-                          {t(`role.${role}`)}
-                        </option>
-                      ))}
-                    </select>
-                  </td>
-                  <td data-label={t('users.mfa')}>
-                    {t(user.isMfaEnabled ? 'app.on' : 'app.off')}{' '}
-                    {user.isMfaEnabled && (
+          <section>
+            <table className="stacking">
+              <thead>
+                <tr>
+                  <th>{t('users.name')}</th>
+                  <th>{t('users.role')}</th>
+                  <th>{t('users.mfa')}</th>
+                  <th>{t('users.access')}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {all.map((user) => (
+                  <tr key={user.id}>
+                    <td className="value">{user.name}</td>
+                    <td>
+                      <select
+                        aria-label={`${t('users.role')}: ${user.name}`}
+                        value={user.role}
+                        disabled={action.isBusy}
+                        onChange={(event) => change('PUT', user, 'role', { role: event.target.value })}
+                      >
+                        {roles.map((role) => (
+                          <option key={role} value={role}>
+                            {t(`role.${role}`)}
+                          </option>
+                        ))}
+                      </select>
+                    </td>
+                    <td data-label={t('users.mfa')}>
+                      {t(user.isMfaEnabled ? 'app.on' : 'app.off')}{' '}
+                      {user.isMfaEnabled && (
+                        <button
+                          type="button"
+                          disabled={action.isBusy}
+                          onClick={() => {
+                            if (window.confirm(t('users.confirmReset', { name: user.name }))) {
+                              change('DELETE', user, 'mfa');
+                            }
+                          }}
+                        >
+                          {t('users.resetMfa')}
+                        </button>
+                      )}
+                    </td>
+                    <td data-label={t('users.access')}>
+                      {t(user.isEnabled ? 'app.on' : 'app.off')}{' '}
                       <button
                         type="button"
                         disabled={action.isBusy}
                         onClick={() => {
-                          if (window.confirm(t('users.confirmReset', { name: user.name }))) {
-                            change('DELETE', user, 'mfa');
+                          if (!user.isEnabled || window.confirm(t('users.confirmDisable', { name: user.name }))) {
+                            change('PUT', user, 'enabled', { isEnabled: !user.isEnabled });
                           }
                         }}
                       >
-                        {t('users.resetMfa')}
+                        {t(user.isEnabled ? 'users.disable' : 'users.enable')}
                       </button>
-                    )}
-                  </td>
-                  <td data-label={t('users.access')}>
-                    {t(user.isEnabled ? 'app.on' : 'app.off')}{' '}
-                    <button
-                      type="button"
-                      disabled={action.isBusy}
-                      onClick={() => {
-                        if (!user.isEnabled || window.confirm(t('users.confirmDisable', { name: user.name }))) {
-                          change('PUT', user, 'enabled', { isEnabled: !user.isEnabled });
-                        }
-                      }}
-                    >
-                      {t(user.isEnabled ? 'users.disable' : 'users.enable')}
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </section>
         )}
       </Load>
       <section>

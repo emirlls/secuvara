@@ -121,6 +121,54 @@ public sealed class PanelIncidentTests : PanelTestBase
         Assert.Equal(10, hours.Sum(h => h.GetProperty("count").GetInt32()));
         Assert.Equal("neverConnected", overview.GetProperty("coverage")
             .GetProperty("machines").EnumerateArray().Single().GetProperty("sensor").GetString());
+        Assert.Equal(1, overview.GetProperty("stages").GetProperty("accessAttempt").GetInt32());
+        Assert.Equal(0, overview.GetProperty("stages").GetProperty("access").GetInt32());
+        Assert.Equal(1, overview.GetProperty("started").GetInt32());
+    }
+
+    [Fact]
+    public async Task Trends_leave_out_false_alarms_but_count_them()
+    {
+        using var client = await PanelClient.SetUpAdministratorAsync(Server);
+        await ReportFailuresAsync(0, 10);
+        await ReportFailuresAsync(100, 10, "203.0.113.8");
+        await ActAsync(client, new { status = "falsePositive" });
+
+        var trends = await client.GetAsync("/api/trends?days=7&timeZone=Europe/Istanbul&language=tr");
+
+        Assert.Equal(1, trends.GetProperty("incidents").GetInt32());
+        Assert.Equal(1, trends.GetProperty("falseAlarms").GetInt32());
+        Assert.Equal(0, trends.GetProperty("previousIncidents").GetInt32());
+        Assert.Equal(7, trends.GetProperty("days").GetArrayLength());
+        Assert.Equal("203.0.113.8", trends.GetProperty("sources")[0].GetProperty("name").GetString());
+        Assert.Equal("Tek kaynaktan çok sayıda başarısız giriş", trends.GetProperty("rules")[0].GetProperty("name").GetString());
+    }
+
+    [Fact]
+    public async Task Trends_are_not_compared_with_days_whose_incidents_were_deleted()
+    {
+        using var client = await PanelClient.SetUpAdministratorAsync(Server);
+        var version = (await client.GetAsync("/api/settings")).GetProperty("version").GetInt32();
+        await client.ExpectAsync(
+            HttpStatusCode.NoContent,
+            HttpMethod.Put,
+            "/api/settings",
+            new { version, values = new Dictionary<string, string> { ["retention.incidents"] = "30" } });
+
+        var trends = await client.GetAsync("/api/trends?days=30");
+
+        Assert.Equal(JsonValueKind.Null, trends.GetProperty("previousIncidents").ValueKind);
+    }
+
+    [Theory]
+    [InlineData("days=0")]
+    [InlineData("days=91")]
+    [InlineData("days=7&timeZone=Nowhere")]
+    public async Task Impossible_trends_are_refused(string query)
+    {
+        using var client = await PanelClient.SetUpAdministratorAsync(Server);
+
+        await client.ExpectAsync(HttpStatusCode.BadRequest, HttpMethod.Get, $"/api/trends?{query}");
     }
 
     [Fact]
