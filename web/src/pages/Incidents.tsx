@@ -7,10 +7,12 @@ import { useTexts } from '../i18n';
 
 export function IncidentsPage() {
   const { t, language } = useTexts();
-  const [open, setOpen] = useState(true);
+  // Other pages link to the incidents of one source, whatever became of them.
+  const [linkedSource] = useState(() => new URLSearchParams(window.location.search).get('source') ?? '');
+  const [open, setOpen] = useState(linkedSource === '');
   const [minimumSeverity, setMinimumSeverity] = useState<Severity>('low');
-  const [typedSource, setTypedSource] = useState('');
-  const [source, setSource] = useState('');
+  const [typedSource, setTypedSource] = useState(linkedSource);
+  const [source, setSource] = useState(linkedSource);
   const [page, setPage] = useState(1);
   const query = new URLSearchParams({ language, open: `${open}`, minimumSeverity, source, page: `${page}` });
   const incidents = useApi<IncidentList>(`/incidents?${query}`, 30);
@@ -67,7 +69,9 @@ export function IncidentsPage() {
             <p>{t('incidents.empty')}</p>
           ) : (
             <>
-              <IncidentTable incidents={rows} />
+              <section>
+                <IncidentTable incidents={rows} />
+              </section>
               {(pages > 1 || page > 1) && (
                 <div className="pages">
                   <button type="button" disabled={page <= 1} onClick={() => setPage(page - 1)}>

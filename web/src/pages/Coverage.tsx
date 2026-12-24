@@ -23,9 +23,11 @@ export function CoveragePage() {
       <Load from={coverage}>
         {({ machines, isListening }) => (
           <>
-            {machines.map((machine) => (
-              <MachineSection key={machine.id} machine={machine} mayManage={mayManage} onChanged={coverage.reload} />
-            ))}
+            <div className="columns">
+              {machines.map((machine) => (
+                <MachineSection key={machine.id} machine={machine} mayManage={mayManage} onChanged={coverage.reload} />
+              ))}
+            </div>
             {mayManage && <AddMachine isListening={isListening} />}
           </>
         )}
@@ -59,7 +61,7 @@ function MachineSection({ machine, mayManage, onChanged }: MachineProps) {
     <section>
       <h2 className="value">{name}</h2>
       {isLocal && <p className="muted">{t('coverage.server')}</p>}
-      <p className={sensor === 'connected' ? 'good' : 'warning'}>{t(`sensor.${sensor}`)}</p>
+      <p className={sensor === 'connected' ? 'state good' : 'state warning'}>{t(`sensor.${sensor}`)}</p>
       {clockDifference !== null && (
         <p className="warning">{t('coverage.clock', { seconds: Math.abs(clockDifference) })}</p>
       )}

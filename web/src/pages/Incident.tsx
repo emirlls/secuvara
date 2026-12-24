@@ -3,6 +3,7 @@ import { type Activity, type Alert, type IncidentDetails, type Status, send, use
 import { ErrorText, Load } from '../components/Feedback';
 import { Form, Select, useAction } from '../components/Form';
 import { IncidentTable } from '../components/IncidentTable';
+import { isInside } from '../components/Perimeter';
 import { Severity } from '../components/Severity';
 import { useTexts } from '../i18n';
 import { Link, navigate } from '../router';
@@ -37,34 +38,38 @@ export function IncidentPage({ id }: { id: string }) {
               <Fact name={t('incident.firstSeen')}>{formatTime(incident.firstSeenAt)}</Fact>
               <Fact name={t('incidents.lastSeen')}>{formatTime(incident.lastSeenAt)}</Fact>
             </dl>
-            {alerts.length > 1 && (
-              <section>
-                <h2>{t('incident.story')}</h2>
-                <Story alerts={alerts} />
+            <div className="with-aside">
+              <div>
+                {alerts.length > 1 && (
+                  <section>
+                    <h2>{t('incident.story')}</h2>
+                    <Story alerts={alerts} />
+                  </section>
+                )}
+                <section>
+                  <h2>{t('incident.findings')}</h2>
+                  {alerts.map((alert) => (
+                    <Finding key={alert.id} alert={alert}>
+                      {alerts.length > 1 && can('handleIncidents') && <Separate id={incident.id} alert={alert} />}
+                    </Finding>
+                  ))}
+                </section>
+                {related.length > 0 && (
+                  <section>
+                    <h2>{t('incident.related')}</h2>
+                    <p>{t('incident.relatedHelp')}</p>
+                    <IncidentTable incidents={related} />
+                  </section>
+                )}
+              </div>
+              <section className="aside">
+                <h2>{t('incident.handling')}</h2>
+                <Activities activities={activities} />
+                {can('handleIncidents') && (
+                  <Decision key={incident.status} id={incident.id} current={incident.status} onSaved={details.reload} />
+                )}
               </section>
-            )}
-            <section>
-              <h2>{t('incident.findings')}</h2>
-              {alerts.map((alert) => (
-                <Finding key={alert.id} alert={alert}>
-                  {alerts.length > 1 && can('handleIncidents') && <Separate id={incident.id} alert={alert} />}
-                </Finding>
-              ))}
-            </section>
-            {related.length > 0 && (
-              <section>
-                <h2>{t('incident.related')}</h2>
-                <p>{t('incident.relatedHelp')}</p>
-                <IncidentTable incidents={related} />
-              </section>
-            )}
-            <section>
-              <h2>{t('incident.handling')}</h2>
-              <Activities activities={activities} />
-              {can('handleIncidents') && (
-                <Decision key={incident.status} id={incident.id} current={incident.status} onSaved={details.reload} />
-              )}
-            </section>
+            </div>
           </>
         )}
       </Load>
@@ -89,11 +94,13 @@ function Story({ alerts }: { alerts: Alert[] }) {
   return (
     <ol className="story">
       {alerts.map((alert) => (
-        <li key={alert.id}>
-          <time dateTime={alert.firstEventAt}>{formatTime(alert.firstEventAt)}</time>
+        <li key={alert.id} className={isInside(alert.stage) ? 'inside' : undefined}>
           <strong>{t(`stage.${alert.stage}`)}</strong>
           <a href={`#${alert.id}`}>{alert.title}</a>
-          {hasSeveral && <span className="value">{alert.host}</span>}
+          <span className="muted">
+            <time dateTime={alert.firstEventAt}>{formatTime(alert.firstEventAt)}</time>
+            {hasSeveral && <span className="value">{alert.host}</span>}
+          </span>
         </li>
       ))}
     </ol>

@@ -27,6 +27,12 @@ public interface IIncidentReader
 
     Task<IReadOnlyDictionary<Severity, int>> CountOpenAsync(CancellationToken cancellationToken);
 
+    /// <summary>Counts the open incidents by how far they got.</summary>
+    Task<IReadOnlyDictionary<AttackStage, int>> CountOpenByStageAsync(CancellationToken cancellationToken);
+
+    /// <summary>Counts the incidents that started since then.</summary>
+    Task<int> CountStartedAsync(DateTimeOffset since, CancellationToken cancellationToken);
+
     /// <summary>Counts failed logins by hour. Hours without any are left out.</summary>
     Task<IReadOnlyDictionary<DateTimeOffset, int>> CountFailedLoginsByHourAsync(
         DateTimeOffset since, CancellationToken cancellationToken);

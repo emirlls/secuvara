@@ -5,23 +5,39 @@ import { CodeField, MfaSetup } from '../components/MfaSetup';
 import { useTexts } from '../i18n';
 
 interface WelcomeProps {
+  /** Changes the language and the theme before anybody is signed in. */
+  appearance?: ReactNode;
   onDone: () => Promise<void>;
 }
 
-/** The frame of the pages before the panel opens. */
-function Welcome({ title, children }: { title: string; children: ReactNode }) {
+export function Brand() {
   return (
-    <main className="welcome">
-      <p className="brand">
-        <img src="/icon.svg" alt="" width="28" height="28" /> Secuvara
-      </p>
-      <h1>{title}</h1>
-      {children}
-    </main>
+    <p className="brand">
+      <img src="/icon.svg" alt="" width="28" height="28" /> Secuvara
+    </p>
   );
 }
 
-export function SignInPage({ onDone }: WelcomeProps) {
+/** The frame of the pages before the panel opens. */
+function Welcome({ title, appearance, children }: { title: string; appearance?: ReactNode; children: ReactNode }) {
+  const { t } = useTexts();
+
+  return (
+    <div className="welcome">
+      <header>
+        <Brand />
+        <p className="motto">{t('welcome.motto')}</p>
+      </header>
+      <main>
+        {appearance}
+        <h1>{title}</h1>
+        {children}
+      </main>
+    </div>
+  );
+}
+
+export function SignInPage({ appearance, onDone }: WelcomeProps) {
   const { t } = useTexts();
   const action = useAction();
   const [name, setName] = useState('');
@@ -44,7 +60,7 @@ export function SignInPage({ onDone }: WelcomeProps) {
   }
 
   return (
-    <Welcome title={t('signIn.title')}>
+    <Welcome title={t('signIn.title')} appearance={appearance}>
       <Form action={action} submit={t('signIn.submit')} onSubmit={() => void action.run(signIn)}>
         <Field
           label={t('signIn.name')}
@@ -69,7 +85,7 @@ export function SignInPage({ onDone }: WelcomeProps) {
   );
 }
 
-export function SetupPage({ onDone }: WelcomeProps) {
+export function SetupPage({ appearance, onDone }: WelcomeProps) {
   const { t } = useTexts();
   const action = useAction();
   const [setupCode, setSetupCode] = useState('');
@@ -77,7 +93,7 @@ export function SetupPage({ onDone }: WelcomeProps) {
   const [password, setPassword] = useState('');
 
   return (
-    <Welcome title={t('setup.title')}>
+    <Welcome title={t('setup.title')} appearance={appearance}>
       <p>{t('setup.intro')}</p>
       <pre className="command">secuvara user setup-code</pre>
       <Form

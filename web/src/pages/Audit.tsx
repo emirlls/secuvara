@@ -21,36 +21,38 @@ export function AuditPage() {
 
           return (
             <>
-              <table className="stacking">
-                <thead>
-                  <tr>
-                    <th>{t('audit.time')}</th>
-                    <th>{t('audit.actor')}</th>
-                    <th>{t('audit.action')}</th>
-                    <th>{t('audit.target')}</th>
-                    <th>{t('audit.change')}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {entries.map((entry) => {
-                    const key = `action.${entry.action}`;
+              <section>
+                <table className="stacking">
+                  <thead>
+                    <tr>
+                      <th>{t('audit.time')}</th>
+                      <th>{t('audit.actor')}</th>
+                      <th>{t('audit.action')}</th>
+                      <th>{t('audit.target')}</th>
+                      <th>{t('audit.change')}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {entries.map((entry) => {
+                      const key = `action.${entry.action}`;
 
-                    return (
-                      <tr key={entry.id}>
-                        <td>{formatTime(entry.atUtc)}</td>
-                        <td className="value">{entry.actor}</td>
-                        <td>{isTextKey(key) ? t(key) : entry.action}</td>
-                        <td className="value">{entry.target}</td>
-                        <td>
-                          {entry.before !== null && entry.after !== null
-                            ? t('audit.fromTo', { before: entry.before, after: entry.after })
-                            : entry.after}
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
+                      return (
+                        <tr key={entry.id}>
+                          <td>{formatTime(entry.atUtc)}</td>
+                          <td className="value">{entry.actor}</td>
+                          <td>{isTextKey(key) ? t(key) : entry.action}</td>
+                          <td className="value">{entry.target}</td>
+                          <td>
+                            {entry.before !== null && entry.after !== null
+                              ? t('audit.fromTo', { before: entry.before, after: entry.after })
+                              : entry.after}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </section>
               {action.error && <ErrorText error={action.error} />}
               {!isComplete && entries.length > 0 && (
                 <button

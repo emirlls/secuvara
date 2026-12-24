@@ -3,6 +3,7 @@ using Secuvara.Application.Detection;
 using Secuvara.Application.Incidents;
 using Secuvara.Application.Mail;
 using Secuvara.Application.Sensors;
+using Secuvara.Application.Trends;
 using Secuvara.Domain.Detection;
 using Secuvara.Domain.Incidents;
 using Secuvara.Server.Sensors;
@@ -43,15 +44,21 @@ internal static class OverviewEndpoints
             [.. Enum.GetValues<Severity>().OrderDescending().Select(s => new SeverityCount(s, open.GetValueOrDefault(s)))],
             [.. Enumerable.Range(0, Hours).Select(i => firstHour.AddHours(i))
                 .Select(hour => new HourCount(hour, failedLogins.GetValueOrDefault(hour)))],
+            await incidents.CountStartedAsync(now.AddHours(-Hours), cancellationToken),
+            TrendReport.CountStages(await incidents.CountOpenByStageAsync(cancellationToken)),
             [.. latest.Incidents.Select(summary => IncidentEndpoints.ToRow(summary, rules, language))],
             SensorEndpoints.ToCoverage(directory, codes),
             (await mail.CountAsync(cancellationToken)).Delayed));
     }
 
+    /// <param name="Started">How many incidents started in the last hours.</param>
+    /// <param name="Stages">How far the open incidents got.</param>
     /// <param name="DelayedMails">How many mails could not be sent so far.</param>
     private sealed record OverviewResponse(
         IReadOnlyList<SeverityCount> Open,
         IReadOnlyList<HourCount> FailedLogins,
+        int Started,
+        IReadOnlyDictionary<AttackStage, int> Stages,
         IReadOnlyList<IncidentEndpoints.IncidentRow> Latest,
         SensorEndpoints.CoverageResponse Coverage,
         int DelayedMails);

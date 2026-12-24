@@ -7,6 +7,7 @@ using Secuvara.Application.Reports;
 using Secuvara.Application.Sensors;
 using Secuvara.Application.Settings;
 using Secuvara.Application.Testing;
+using Secuvara.Application.Trends;
 using Secuvara.Application.Users;
 using Secuvara.Contracts;
 using Secuvara.Contracts.Ipc;
@@ -54,6 +55,7 @@ internal static class ServerHost
         builder.Services.AddSingleton<Retention>();
         builder.Services.AddSingleton<BackupCreation>();
         builder.Services.AddSingleton<SecurityReports>();
+        builder.Services.AddSingleton<TrendReports>();
         builder.Services.AddSingleton<MailWriter>();
         builder.Services.AddSingleton<Notifications>();
         builder.Services.AddSingleton<MailAdministration>();

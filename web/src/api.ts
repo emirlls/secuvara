@@ -122,9 +122,37 @@ export interface JoinCode {
   validMinutes: number;
 }
 
+/** How many incidents got as far as each stage, and no further. */
+export type StageCounts = Record<Stage, number>;
+
+export interface NamedCount {
+  name: string;
+  count: number;
+}
+
+export interface Trends {
+  /** Every day of the period, oldest first. */
+  days: { date: string; outside: number; inside: number }[];
+  incidents: number;
+  /** Null when the incidents of the days before are no longer stored. */
+  previousIncidents: number | null;
+  inside: number;
+  falseAlarms: number;
+  authorizedTests: number;
+  sourceCount: number;
+  stages: StageCounts;
+  rules: NamedCount[];
+  sources: NamedCount[];
+  hosts: NamedCount[];
+}
+
 export interface Overview {
   open: { severity: Severity; count: number }[];
   failedLogins: { hour: string; count: number }[];
+  /** Incidents that started in the last 24 hours. */
+  started: number;
+  /** How far the open incidents got. */
+  stages: StageCounts;
   latest: IncidentRow[];
   coverage: Coverage;
   /** Mails that could not be sent so far. */
