@@ -67,6 +67,12 @@ public static class SensorRegistration
         services.AddSingleton<ILogSource>(provider =>
             new NewFileSource(name, watches, new TFacts(), provider.GetRequiredService<TimeProvider>()));
 
+    /// <summary>Watches autorun locations, such as registry Run keys, for new entries.</summary>
+    internal static IServiceCollection AddAutorun(
+        this IServiceCollection services, string name, Func<IReadOnlyList<AutorunEntry>> read) =>
+        services.AddSingleton<ILogSource>(provider =>
+            new RegistryAutorunSource(name, read, provider.GetRequiredService<TimeProvider>()));
+
     /// <summary>Adds a log that administrators can turn off.</summary>
     internal static IServiceCollection AddSwitched(
         this IServiceCollection services, Func<IServiceProvider, ILogSource> create, Func<SourceState> findState) =>

@@ -1,0 +1,11 @@
+id: HOST-006
+version: 1
+type: match
+event: host.autorun-added
+groupBy: account
+cooldown: 1h
+severity: medium
+confidence: medium
+stage: persistence
+outcome: unknown
+mitre: [T1547]

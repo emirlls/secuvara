@@ -75,6 +75,13 @@ HOST-005:
     - Dosyayı tarayıcıda değil bir metin düzenleyicide açın ve siteye ait olup olmadığını kontrol edin.
     - Ait değilse erişimi kapatın, bir kopyasını saklayın ve aynı tarihli başka dosyaları arayın.
     - Web sunucusunu, yükleme klasörlerinde hiçbir zaman betik çalıştırmayacak biçimde ayarlayın.
+HOST-006:
+  title: Her açılışta çalışacak bir program eklendi
+  description: Bir program artık makine ya da kullanıcı her başladığında kendiliğinden çalışacak biçimde kaydedildi (kayıt defteri çalıştırma anahtarı ya da Başlangıç klasörü). Saldırganlar geri dönmek için yetki gerektirmeyen bu yolu sık kullanır; bazı programlar da bunu meşru olarak yapar.
+  advice:
+    - O sırada bir yazılım kurulup kurulmadığını kontrol edin.
+    - Kanıttaki komuta bakın. İndirme komutları ve okunamayan metinler şüphelidir.
+    - Kimse bilmiyorsa girdiyi kaldırın ve nasıl geldiğini araştırın.
 SCAN-001:
   title: Tek kaynak çok sayıda port deniyor
   description: Aynı kaynak, güvenlik duvarının hepsini reddettiği çok sayıda farklı port denedi. Saldırganlar hangi hizmetlerin olduğunu böyle öğrenir. İnternette bu sürekli olur; kendi ağınızın içinden geliyorsa ilgilenmeyi hak eder. Yalnızca güvenlik duvarının reddettikleri görülür, çok yavaş taramalar fark edilmez.

@@ -29,6 +29,7 @@ internal static partial class RuleParser
         EventTypes.AdministratorAdded,
         EventTypes.ServiceAdded,
         EventTypes.TaskAdded,
+        EventTypes.AutorunAdded,
         EventTypes.WebServerShell,
         EventTypes.ScriptUploaded,
         EventTypes.GatewayChanged,
