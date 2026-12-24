@@ -24,8 +24,17 @@ namespace Secuvara.Server;
 /// <summary>Composition root of the server.</summary>
 internal static class ServerHost
 {
+    /// <param name="endpoint">Where programs on this machine connect.</param>
+    /// <param name="dataDirectory">Where everything is stored.</param>
+    /// <param name="options">What the startup file says.</param>
+    /// <param name="args">The arguments of the program.</param>
+    /// <param name="adapt">Replaces services, or adds some.</param>
     public static WebApplication Create(
-        IpcEndpoint endpoint, string dataDirectory, StartupOptions options, string[] args)
+        IpcEndpoint endpoint,
+        string dataDirectory,
+        StartupOptions options,
+        string[] args,
+        Action<IServiceCollection>? adapt = null)
     {
         PrivateDirectory.Prepare(dataDirectory);
 
@@ -57,6 +66,7 @@ internal static class ServerHost
         builder.Services.AddSingleton<Retention>();
         builder.Services.AddSingleton<StorageLimit>();
         builder.Services.AddSingleton<BackupCreation>();
+        builder.Services.AddSingleton(new Edition(IsDemo: false));
         builder.Services.AddSingleton<SecurityReports>();
         builder.Services.AddSingleton<TrendReports>();
         builder.Services.AddSingleton<MailWriter>();
@@ -78,6 +88,7 @@ internal static class ServerHost
         builder.AddPanel(options.Panel, dataDirectory);
         builder.Services.AddSingleton(options.Sensors);
         builder.AddSensorListener(options.Sensors, dataDirectory);
+        adapt?.Invoke(builder.Services);
 
         var app = builder.Build();
         app.UseRouting();

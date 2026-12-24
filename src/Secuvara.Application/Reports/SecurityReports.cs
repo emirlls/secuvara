@@ -18,6 +18,7 @@ public sealed class SecurityReports(
     RuleCatalog rules,
     SensorDirectory sensors,
     IAuditLog audit,
+    Edition edition,
     TimeProvider timeProvider)
 {
     public const int MaxDays = 365;
@@ -44,7 +45,7 @@ public sealed class SecurityReports(
         var targets = await incidents.CountByTargetAsync(period, cancellationToken);
 
         return new Document(
-            texts.ReportTitle,
+            edition.Label(texts.ReportTitle),
             language,
             [
                 new Paragraph(texts.Format(

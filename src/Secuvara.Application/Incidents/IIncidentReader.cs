@@ -14,6 +14,9 @@ public interface IIncidentReader
     /// <summary>Returns one page of the incidents that match, most recently active first.</summary>
     Task<IncidentPage> SearchAsync(IncidentQuery query, CancellationToken cancellationToken);
 
+    /// <summary>Returns the alerts that match, the ones that were noticed last first.</summary>
+    Task<IReadOnlyList<RecentAlert>> ListAlertsAsync(AlertQuery query, CancellationToken cancellationToken);
+
     Task<IncidentDetails?> FindAsync(long id, CancellationToken cancellationToken);
 
     /// <summary>Returns those of the incidents that still exist.</summary>
@@ -47,6 +50,15 @@ public sealed record IncidentQuery(
     IReadOnlyCollection<IncidentStatus> Statuses, Severity MinimumSeverity, string? Source, int Page, int PageSize);
 
 public sealed record IncidentPage(IReadOnlyList<IncidentSummary> Incidents, int Total);
+
+/// <param name="MinimumSeverity">Leaves out less serious alerts.</param>
+/// <param name="Text">Part of the source address or of the name of the machine, or null for all.</param>
+/// <param name="Limit">The most alerts to return.</param>
+public sealed record AlertQuery(Severity MinimumSeverity, string? Text, int Limit);
+
+/// <param name="Alert">The alert itself.</param>
+/// <param name="Pentest">The authorized test its incident belongs to, or null for a real attack.</param>
+public sealed record RecentAlert(Alert Alert, Pentest? Pentest);
 
 /// <param name="Incident">The incident itself.</param>
 /// <param name="RuleIds">Most serious first.</param>

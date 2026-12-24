@@ -5,7 +5,13 @@ using Secuvara.Contracts.Ipc;
 using Secuvara.Contracts.Remote;
 using Secuvara.Contracts.Startup;
 using Secuvara.Server;
+using Secuvara.Server.Demo;
 using Secuvara.Server.Panel;
+
+if (DemoOptions.IsWanted(args))
+{
+    return await DemoProgram.RunAsync(args);
+}
 
 if (JoinedMachine.IsThis(ServerConnection.FindPath()))
 {

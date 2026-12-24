@@ -7,6 +7,8 @@ namespace Secuvara.IntegrationTests.Panel;
 
 public sealed class PanelIncidentTests : PanelTestBase
 {
+    private static readonly string[] s_testers = ["203.0.113.7"];
+
     [Fact]
     public async Task Incidents_are_explained_in_the_requested_language()
     {
@@ -107,6 +109,57 @@ public sealed class PanelIncidentTests : PanelTestBase
     }
 
     [Fact]
+    public async Task The_live_page_lists_what_was_noticed_last_first()
+    {
+        using var client = await PanelClient.SetUpAdministratorAsync(Server);
+        await ReportFailuresAsync(100, 10, "203.0.113.1", excerpt: "private-text");
+
+        // Happened earlier, but was noticed later.
+        await ReportFailuresAsync(0, 10, "203.0.113.2");
+
+        var alerts = await client.GetAsync("/api/alerts?language=tr");
+
+        Assert.Equal(["203.0.113.2", "203.0.113.1"], Sources(alerts));
+        var first = alerts[0];
+        Assert.Equal("Tek kaynaktan çok sayıda başarısız giriş", first.GetProperty("title").GetString());
+        Assert.Equal(2, first.GetProperty("incidentId").GetInt64());
+        Assert.Equal(JsonValueKind.Null, first.GetProperty("pentest").ValueKind);
+        Assert.DoesNotContain("private-text", alerts.GetRawText(), StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("search=113.2", 1)]
+    [InlineData("search=SERVER-1", 2)]
+    [InlineData("search=%25", 0)]
+    [InlineData("search=server_1", 0)]
+    [InlineData("minimumSeverity=medium", 2)]
+    [InlineData("minimumSeverity=high", 0)]
+    public async Task The_live_page_can_be_filtered(string filter, int expected)
+    {
+        using var client = await PanelClient.SetUpAdministratorAsync(Server);
+        await ReportFailuresAsync(0, 10, "203.0.113.1");
+        await ReportFailuresAsync(0, 10, "203.0.113.2");
+
+        Assert.Equal(expected, (await client.GetAsync($"/api/alerts?{filter}")).GetArrayLength());
+    }
+
+    [Fact]
+    public async Task The_live_page_labels_authorized_tests()
+    {
+        using var client = await PanelClient.SetUpAdministratorAsync(Server);
+        await ReportFailuresAsync(0, 10);
+        await client.ExpectAsync(HttpStatusCode.OK, HttpMethod.Post, "/api/pentests", new
+        {
+            name = "Yearly test",
+            startsAt = DateTime.UtcNow.Date,
+            endsAt = DateTime.UtcNow.Date.AddDays(1),
+            sources = s_testers,
+        });
+
+        Assert.Equal("Yearly test", (await client.GetAsync("/api/alerts"))[0].GetProperty("pentest").GetString());
+    }
+
+    [Fact]
     public async Task The_overview_counts_open_incidents_and_failed_logins()
     {
         using var client = await PanelClient.SetUpAdministratorAsync(Server);
@@ -190,6 +243,9 @@ public sealed class PanelIncidentTests : PanelTestBase
 
     private static string? Status(JsonElement details) =>
         details.GetProperty("incident").GetProperty("status").GetString();
+
+    private static IEnumerable<string?> Sources(JsonElement alerts) =>
+        alerts.EnumerateArray().Select(alert => alert.GetProperty("sourceIp").GetString());
 
     private static Task ActAsync(PanelClient client, object activity) =>
         client.ExpectAsync(HttpStatusCode.NoContent, HttpMethod.Post, "/api/incidents/1/activities", activity);

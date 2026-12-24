@@ -11,10 +11,12 @@ internal static class IncidentEndpoints
 {
     private const int PageSize = 25;
     private const int MaxPage = 10_000;
+    private const int MaxRecentAlerts = 100;
 
     public static void MapIncidents(this IEndpointRouteBuilder api)
     {
         api.MapGet("/incidents", ListAsync).Require(Permission.ViewIncidents);
+        api.MapGet("/alerts", ListAlertsAsync).Require(Permission.ViewIncidents);
         api.MapGet("/incidents/{id:long}", GetAsync).Require(Permission.ViewIncidents);
         api.MapPost("/incidents/{id:long}/alerts/{alertId:guid}/separate", SeparateAsync)
             .Require(Permission.HandleIncidents);
@@ -34,7 +36,7 @@ internal static class IncidentEndpoints
         int page = 1,
         string language = "en")
     {
-        if (!Enum.TryParse<Severity>(minimumSeverity, ignoreCase: true, out var severity) || !Enum.IsDefined(severity))
+        if (ParseSeverity(minimumSeverity) is not { } severity)
         {
             return Results.BadRequest(new ApiError("invalid"));
         }
@@ -51,6 +53,37 @@ internal static class IncidentEndpoints
         return Results.Ok(new IncidentList(
             [.. found.Incidents.Select(summary => ToRow(summary, rules, language))], found.Total, PageSize));
     }
+
+    private static async Task<IResult> ListAlertsAsync(
+        IIncidentReader incidents,
+        RuleCatalog rules,
+        CancellationToken cancellationToken,
+        string minimumSeverity = nameof(Severity.Low),
+        string? search = null,
+        string language = "en")
+    {
+        if (ParseSeverity(minimumSeverity) is not { } severity)
+        {
+            return Results.BadRequest(new ApiError("invalid"));
+        }
+
+        var alerts = await incidents.ListAlertsAsync(
+            new AlertQuery(severity, string.IsNullOrWhiteSpace(search) ? null : search.Trim(), MaxRecentAlerts),
+            cancellationToken);
+
+        return Results.Ok(alerts.Select(recent => new RecentAlertRow(
+            recent.Alert.Id,
+            recent.Alert.IncidentId,
+            rules.Describe(recent.Alert.RuleId, language).Title,
+            recent.Alert.Severity,
+            recent.Alert.SourceIp,
+            recent.Alert.Host,
+            recent.Alert.LastEventAtUtc,
+            recent.Pentest?.Name)));
+    }
+
+    private static Severity? ParseSeverity(string value) =>
+        Enum.TryParse<Severity>(value, ignoreCase: true, out var severity) && Enum.IsDefined(severity) ? severity : null;
 
     private static async Task<IResult> GetAsync(
         long id,
@@ -144,6 +177,16 @@ internal static class IncidentEndpoints
         string? Pentest);
 
     private sealed record IncidentList(IReadOnlyList<IncidentRow> Incidents, int Total, int PageSize);
+
+    private sealed record RecentAlertRow(
+        Guid Id,
+        long IncidentId,
+        string Title,
+        Severity Severity,
+        string? SourceIp,
+        string Host,
+        DateTimeOffset LastEventAt,
+        string? Pentest);
 
     private sealed record IncidentView(
         IncidentRow Incident,

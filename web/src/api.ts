@@ -24,6 +24,8 @@ export interface Session {
   state: 'setupRequired' | 'signedOut' | 'mfaSetupRequired' | 'signedIn';
   language: 'en' | 'tr';
   theme: Theme;
+  /** Whether everything it shows is invented. */
+  isDemo: boolean;
   user: SessionUser | null;
 }
 
@@ -48,6 +50,19 @@ export interface IncidentRow {
   host: string;
   firstSeenAt: string;
   lastSeenAt: string;
+  /** The name of the authorized test it belongs to, or null for a real attack. */
+  pentest: string | null;
+}
+
+/** Something a rule found, as short as the live page shows it. */
+export interface RecentAlert {
+  id: string;
+  incidentId: number;
+  title: string;
+  severity: Severity;
+  sourceIp: string | null;
+  host: string;
+  lastEventAt: string;
   /** The name of the authorized test it belongs to, or null for a real attack. */
   pentest: string | null;
 }
@@ -306,7 +321,8 @@ export type MailFailure =
   | 'signInRefused'
   | 'senderRefused'
   | 'recipientRefused'
-  | 'messageRefused';
+  | 'messageRefused'
+  | 'demo';
 
 export interface MailRow {
   id: string;

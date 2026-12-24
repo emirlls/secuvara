@@ -49,6 +49,21 @@ secuvara setup --config setup.json < passwords.txt
 
 Nothing on the machine is changed besides the files of Secuvara: no port is open to the network, no firewall rule is added and no agent is installed elsewhere. To watch more than one machine, see [below](#watch-other-machines).
 
+### Look around without setting it up
+
+The package also contains a demo. It needs no special rights:
+
+```bash
+/usr/lib/secuvara/secuvara-server --demo                      # Linux
+& "$env:ProgramFiles\Secuvara\secuvara-server.exe" --demo     # Windows, PowerShell
+```
+
+It shows the address of its panel and a password for the account `demo`. The attacks are invented, but they go through the real rules, and new ones arrive every 30 seconds. Every page and every report says "DEMO"; a CSV file says it in its name.
+
+The demo has its own database, which is deleted when it stops. It listens on this machine only, at port 8480 or the one you write after `--demo`, and can run beside the installed server. It never sends mail. The first machine in its list has the name of this computer, but nothing on it is watched.
+
+### Where everything is
+
 | | Windows | Linux |
 |---|---|---|
 | Programs | `%ProgramFiles%\Secuvara` | `/usr/lib/secuvara` |
@@ -344,7 +359,7 @@ secuvara report generate --period 7d --lang tr --output report.html
 
 ## Web panel
 
-The panel opens with what needs attention now. "Trends" compares the last 7, 30 or 90 days: incidents by day, how far they got, and the most frequent findings, sources and machines. The panel also shows incidents with their evidence, the network, reports, what Secuvara can and cannot see, rules, mail, settings, users, penetration tests and an audit log. It is available in English and Turkish, with a light and a dark theme; both can be switched on every page, and before signing in.
+The panel opens with what needs attention now. "Live" shows every finding within seconds and can be paused and filtered. "Trends" compares the last 7, 30 or 90 days: incidents by day, how far they got, and the most frequent findings, sources and machines. The panel also shows incidents with their evidence, the network, reports, what Secuvara can and cannot see, rules, mail, settings, users, penetration tests and an audit log. It is available in English and Turkish, with a light and a dark theme; both can be switched on every page, and before signing in.
 
 There is no default password. Create the first administrator with a code that only an administrator or root of the machine can request, then open the address it prints:
 

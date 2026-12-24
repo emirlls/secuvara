@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authentication;
 using Secuvara.Application.Access;
+using Secuvara.Application.Reports;
 using Secuvara.Application.Settings;
 using Secuvara.Application.Users;
 
@@ -16,20 +17,25 @@ internal static class SessionEndpoints
     }
 
     private static async Task<IResult> GetAsync(
-        HttpContext context, IUserAccounts accounts, ISettingsStore settings, CancellationToken cancellationToken)
+        HttpContext context,
+        IUserAccounts accounts,
+        ISettingsStore settings,
+        Edition edition,
+        CancellationToken cancellationToken)
     {
         var defaults = (await settings.GetAsync(cancellationToken)).Values;
 
         if (context.FindAccount() is not { } account)
         {
             var state = await accounts.AnyAsync(cancellationToken) ? "signedOut" : "setupRequired";
-            return Results.Ok(new SessionResponse(state, defaults.Language, defaults.Theme, null));
+            return Results.Ok(new SessionResponse(state, defaults.Language, defaults.Theme, edition.IsDemo, null));
         }
 
         return Results.Ok(new SessionResponse(
             account.MustSetUpMfa ? "mfaSetupRequired" : "signedIn",
             account.Language ?? defaults.Language,
             account.Theme ?? defaults.Theme,
+            edition.IsDemo,
             new SessionUser(
                 account.Id,
                 account.Name,
@@ -91,7 +97,9 @@ internal static class SessionEndpoints
     /// <param name="Language">The language to show.</param>
     /// <param name="Theme">The theme to show.</param>
     /// <param name="User">Null without a session.</param>
-    private sealed record SessionResponse(string State, string Language, string Theme, SessionUser? User);
+    /// <param name="IsDemo">Whether everything the panel shows is invented.</param>
+    private sealed record SessionResponse(
+        string State, string Language, string Theme, bool IsDemo, SessionUser? User);
 
     private sealed record SessionUser(
         Guid Id,

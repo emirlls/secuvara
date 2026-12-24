@@ -29,6 +29,7 @@ internal static class ReportEndpoints
     private static async Task<IResult> DownloadAsync(
         HttpContext context,
         SecurityReports reports,
+        Edition edition,
         TimeProvider timeProvider,
         CancellationToken cancellationToken,
         int days = DefaultDays,
@@ -48,8 +49,8 @@ internal static class ReportEndpoints
 
         // Spreadsheets need the mark at the start to recognize the encoding.
         return fileFormat == ReportFormat.Csv
-            ? Results.File([.. Encoding.UTF8.Preamble, .. Encoding.UTF8.GetBytes(content)], "text/csv", $"secuvara-{date}.csv")
-            : Results.File(Encoding.UTF8.GetBytes(content), "text/html", $"secuvara-{date}.html");
+            ? Results.File([.. Encoding.UTF8.Preamble, .. Encoding.UTF8.GetBytes(content)], "text/csv", $"{edition.NameFile(date)}.csv")
+            : Results.File(Encoding.UTF8.GetBytes(content), "text/html", $"{edition.NameFile(date)}.html");
     }
 
     private static bool TryParse<T>(string value, out T result) where T : struct, Enum =>

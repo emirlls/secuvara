@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { type IncidentList, type Severity, useApi } from '../api';
 import { Load } from '../components/Feedback';
-import { Field, Select } from '../components/Form';
+import { Field } from '../components/Form';
 import { IncidentTable } from '../components/IncidentTable';
+import { SeverityFilter } from '../components/SeverityFilter';
 import { useTexts } from '../i18n';
 
 export function IncidentsPage() {
@@ -39,20 +40,13 @@ export function IncidentsPage() {
           />
           {t('incidents.openOnly')}
         </label>
-        <Select
-          label={t('incidents.minimumSeverity')}
+        <SeverityFilter
           value={minimumSeverity}
-          onChange={(event) => {
-            setMinimumSeverity(event.target.value as Severity);
+          onChange={(chosen) => {
+            setMinimumSeverity(chosen);
             setPage(1);
           }}
-        >
-          {(['low', 'medium', 'high', 'critical'] as const).map((severity) => (
-            <option key={severity} value={severity}>
-              {t(`severity.${severity}`)}
-            </option>
-          ))}
-        </Select>
+        />
         <Field
           label={t('incidents.source')}
           type="search"
