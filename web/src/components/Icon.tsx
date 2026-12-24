@@ -2,6 +2,7 @@ const paths = {
   overview: 'M3 3h6v8H3zM11 3h6v5h-6zM11 10h6v7h-6zM3 13h6v4H3z',
   trends: 'M3 3v14h14M6 13l3.5-4 3 2.5L17 6',
   incidents: 'M10 3l7.5 13.5h-15zM10 8v4M10 14.2v.3',
+  live: 'M2 10h3.5l2.5-6 4 12 2.5-6H18',
   network: 'M10 7V10M10 10H4.5v3M10 10h5.5v3M7.5 3h5v4h-5zM2.5 13h4v4h-4zM13.5 13h4v4h-4z',
   coverage: 'M2 10c2.4-3.8 5-5.5 8-5.5s5.6 1.7 8 5.5c-2.4 3.8-5 5.5-8 5.5S4.4 13.8 2 10zM10 7.7a2.3 2.3 0 1 0 0 4.6a2.3 2.3 0 1 0 0-4.6z',
   reports: 'M5 2.5h7l3.5 3.5v11.5H5zM12 2.5V6h3.5M7.5 10h5.5M7.5 13.5h5.5',

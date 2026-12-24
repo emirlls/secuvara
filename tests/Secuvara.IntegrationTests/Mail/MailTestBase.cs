@@ -129,6 +129,7 @@ public abstract class MailTestBase : IAsyncLifetime
             .AddSingleton<SensorDirectory>()
             .AddSingleton<SettingsAdministration>()
             .AddSingleton<IncidentHandling>()
+            .AddSingleton(new Edition(IsDemo: false))
             .AddSingleton<SecurityReports>()
             .AddSingleton<MailWriter>()
             .AddSingleton<Notifications>()

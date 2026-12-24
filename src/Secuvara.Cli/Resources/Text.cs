@@ -179,6 +179,8 @@ internal static class Text
 
     public static string FailureCertificateRefused => Get();
 
+    public static string FailureDemo => Get();
+
     public static string FailureEncryptionUnavailable => Get();
 
     public static string FailureMessageRefused => Get();

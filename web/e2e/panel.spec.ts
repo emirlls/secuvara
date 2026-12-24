@@ -91,9 +91,31 @@ test('an administrator sets up the panel, handles an attack and changes settings
     await page.getByRole('button', { name: 'Light' }).click();
   });
 
-  await test.step('handle an attack', async () => {
+  await test.step('watch an attack arrive', async () => {
+    await page.getByRole('link', { name: 'Live' }).click();
+    await expect(page.getByText('No findings match.')).toBeVisible();
+    await page.getByRole('button', { name: 'Pause' }).click();
     execFileSync('dotnet', ['run', 'e2e/ReportAttack.cs']);
-    await page.reload();
+
+    // What arrives in the meantime is counted, but does not move what somebody reads. The page asks every five seconds.
+    await expect(page.getByText(/^Paused\. New since then: [1-9]/)).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByText('No findings match.')).toBeVisible();
+    await page.getByRole('button', { name: 'Continue' }).click();
+    await expect(page.getByText(/^New since you opened this page: [1-9]/)).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Successful login after many failures' })).toBeVisible();
+    await expectAccessible(page, 'live');
+    await capture(page, 'live-new');
+
+    await page.getByLabel('Severity from').selectOption('critical');
+    await expect(page.getByRole('link', { name: 'An account became an administrator' })).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'Successful login after many failures' })).toBeVisible();
+    await page.getByLabel('Source or machine').fill('elsewhere');
+    await page.getByRole('button', { name: 'Filter' }).click();
+    await expect(page.getByText('No findings match.')).toBeVisible();
+  });
+
+  await test.step('handle an attack', async () => {
+    await page.goto('/');
     await expect(page.getByRole('heading', { name: 'One incident needs your attention.' })).toBeVisible();
     await page.getByRole('link', { name: 'Successful login after many failures' }).click();
     await expect(page.getByRole('heading', { name: 'Step by step' })).toBeVisible();
@@ -284,7 +306,7 @@ test('an administrator sets up the panel, handles an attack and changes settings
       await expect(page.locator('html')).toHaveAttribute('lang', language);
       await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
 
-      for (const path of ['/', '/trends', '/incidents', '/incidents/1', '/network', '/reports', '/coverage', '/pentests', '/pentests/1', '/rules', '/mail', '/settings', '/users', '/audit', '/account']) {
+      for (const path of ['/', '/live', '/trends', '/incidents', '/incidents/1', '/network', '/reports', '/coverage', '/pentests', '/pentests/1', '/rules', '/mail', '/settings', '/users', '/audit', '/account']) {
         await page.goto(path);
         await expect(page.locator('main h1')).toBeVisible();
         await expect(page.locator('main [role=alert]')).toHaveCount(0);
@@ -308,7 +330,7 @@ test('an administrator sets up the panel, handles an attack and changes settings
     await page.getByRole('link', { name: 'Kapsam' }).click();
     await expect(page.getByRole('link', { name: 'Kapsam' })).toBeHidden();
 
-    for (const path of ['/', '/trends', '/incidents', '/incidents/1', '/network', '/reports', '/coverage', '/pentests', '/pentests/1', '/rules', '/mail', '/settings', '/users', '/audit', '/account']) {
+    for (const path of ['/', '/live', '/trends', '/incidents', '/incidents/1', '/network', '/reports', '/coverage', '/pentests', '/pentests/1', '/rules', '/mail', '/settings', '/users', '/audit', '/account']) {
       await page.goto(path);
       await expect(page.locator('main h1')).toBeVisible();
       await page.waitForLoadState('networkidle');

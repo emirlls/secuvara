@@ -11,6 +11,7 @@ namespace Secuvara.Infrastructure.Storage;
 internal sealed class IncidentReader(IDbContextFactory<SecuvaraDbContext> contextFactory) : IIncidentReader
 {
     private const int MaxRelated = 10;
+    private const string PatternEscape = "\\";
 
     public async Task<IReadOnlyList<IncidentSummary>> ListAsync(int limit, CancellationToken cancellationToken)
     {
@@ -37,6 +38,31 @@ internal sealed class IncidentReader(IDbContextFactory<SecuvaraDbContext> contex
             await SummarizeAsync(
                 context, matching, (query.Page - 1) * query.PageSize, query.PageSize, cancellationToken),
             await matching.CountAsync(cancellationToken));
+    }
+
+    public async Task<IReadOnlyList<RecentAlert>> ListAlertsAsync(AlertQuery query, CancellationToken cancellationToken)
+    {
+        await using var context = await contextFactory.CreateDbContextAsync(cancellationToken);
+        var matching = context.Alerts.AsNoTracking().Where(a => a.Severity >= query.MinimumSeverity);
+
+        if (query.Text is not null)
+        {
+            var pattern = $"%{EscapePattern(query.Text)}%";
+            matching = matching.Where(a =>
+                EF.Functions.Like(a.Host, pattern, PatternEscape)
+                || (a.SourceIp != null && EF.Functions.Like(a.SourceIp, pattern, PatternEscape)));
+        }
+
+        // The IDs start with the time at which they were created. The time of the events would hide
+        // what was read late, for example after the server was off.
+        var alerts = await matching.OrderByDescending(a => a.Id).Take(query.Limit).ToListAsync(cancellationToken);
+        var incidentIds = alerts.Select(a => a.IncidentId).Distinct().ToList();
+        var incidents = await context.Incidents.AsNoTracking()
+            .Where(i => incidentIds.Contains(i.Id))
+            .ToDictionaryAsync(i => i.Id, cancellationToken);
+        var pentests = await ListPentestsAsync(context, cancellationToken);
+
+        return [.. alerts.Select(a => new RecentAlert(a, FindPentest(pentests, incidents[a.IncidentId])))];
     }
 
     public async Task<IncidentDetails?> FindAsync(long id, CancellationToken cancellationToken)
@@ -195,6 +221,11 @@ internal sealed class IncidentReader(IDbContextFactory<SecuvaraDbContext> contex
 
     private static Task<List<Pentest>> ListPentestsAsync(SecuvaraDbContext context, CancellationToken cancellationToken) =>
         context.Pentests.AsNoTracking().OrderBy(p => p.Id).ToListAsync(cancellationToken);
+
+    private static string EscapePattern(string text) => text
+        .Replace(PatternEscape, PatternEscape + PatternEscape, StringComparison.Ordinal)
+        .Replace("%", PatternEscape + "%", StringComparison.Ordinal)
+        .Replace("_", PatternEscape + "_", StringComparison.Ordinal);
 
     private static Pentest? FindPentest(List<Pentest> pentests, Incident incident) =>
         pentests.FirstOrDefault(pentest => pentest.Covers(incident));

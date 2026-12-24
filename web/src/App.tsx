@@ -9,6 +9,7 @@ import { AuditPage } from './pages/Audit';
 import { CoveragePage } from './pages/Coverage';
 import { IncidentPage } from './pages/Incident';
 import { IncidentsPage } from './pages/Incidents';
+import { LivePage } from './pages/Live';
 import { MailPage } from './pages/Mail';
 import { NetworkPage } from './pages/Network';
 import { OverviewPage } from './pages/Overview';
@@ -39,6 +40,7 @@ const menu: { title: TextKey; pages: Page[] }[] = [
     pages: [
       { path: '/', title: 'nav.overview', icon: 'overview', permission: 'viewIncidents', content: <OverviewPage /> },
       { path: '/incidents', title: 'nav.incidents', icon: 'incidents', permission: 'viewIncidents', content: <IncidentsPage /> },
+      { path: '/live', title: 'nav.live', icon: 'live', permission: 'viewIncidents', content: <LivePage /> },
       { path: '/trends', title: 'nav.trends', icon: 'trends', permission: 'viewIncidents', content: <TrendsPage /> },
       { path: '/network', title: 'nav.network', icon: 'network', permission: 'viewIncidents', content: <NetworkPage /> },
       { path: '/coverage', title: 'nav.coverage', icon: 'coverage', permission: 'viewIncidents', content: <CoveragePage /> },
@@ -106,6 +108,7 @@ export function App() {
 
   return (
     <LanguageContext value={language}>
+      {session.data?.isDemo && <DemoLabel />}
       <Load from={session}>
         {({ state, user }) => {
           if (!user) {
@@ -132,6 +135,17 @@ export function App() {
         }}
       </Load>
     </LanguageContext>
+  );
+}
+
+/** Stays in sight on every page, so that nobody takes an invented attack for a real one. */
+function DemoLabel() {
+  const { t } = useTexts();
+
+  return (
+    <p className="demo">
+      <strong>DEMO</strong> {t('app.demo')}
+    </p>
   );
 }
 

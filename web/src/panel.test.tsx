@@ -1,11 +1,12 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';
-import type { Alert, Machine } from './api';
+import type { Alert, Machine, RecentAlert } from './api';
 import { Perimeter } from './components/Perimeter';
 import { axisOf, roundUp } from './components/scale';
 import { isWatched } from './coverage';
 import { type Language, languages, translate } from './i18n';
 import { exceptionLink, Finding } from './pages/Incident';
+import { countOf, without } from './pages/Live';
 
 const placeholders = (text: string) => [...text.matchAll(/\{\w+\}/g)].map(([name]) => name).sort();
 
@@ -53,6 +54,27 @@ test('HTML in logs is shown as text', () => {
 
   expect(html).not.toMatch(/<(img|script)/);
   expect(html).toContain('&lt;script&gt;');
+});
+
+const recent = (id: string): RecentAlert => ({
+  id,
+  incidentId: 1,
+  title: 'title',
+  severity: 'low',
+  sourceIp: null,
+  host: 'server-1',
+  lastEventAt: '2026-01-01T00:00:00Z',
+  pentest: null,
+});
+
+test('only findings that were not shown before count as new', () => {
+  expect(without([recent('3'), recent('2')], [recent('2'), recent('1')])).toEqual([recent('3')]);
+  expect(without([recent('1')], [])).toEqual([recent('1')]);
+});
+
+test('a full list says that there may be more', () => {
+  expect(countOf([recent('1')])).toBe('1');
+  expect(countOf(Array.from({ length: 100 }, (_, index) => recent(`${index}`)))).toBe('100+');
 });
 
 const machine: Machine = {

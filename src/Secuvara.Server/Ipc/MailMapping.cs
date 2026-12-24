@@ -106,6 +106,7 @@ internal static class MailMapping
             MailFailureCode.SenderRefused => V1.MailFailureCode.SenderRefused,
             MailFailureCode.RecipientRefused => V1.MailFailureCode.RecipientRefused,
             MailFailureCode.MessageRefused => V1.MailFailureCode.MessageRefused,
+            MailFailureCode.Demo => V1.MailFailureCode.Demo,
             _ => throw new UnreachableException(),
         },
         Detail = failure.Detail ?? string.Empty,

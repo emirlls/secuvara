@@ -67,6 +67,7 @@ internal static class MailText
             MailFailureCode.SenderRefused => Text.FailureSenderRefused,
             MailFailureCode.RecipientRefused => Text.FailureRecipientRefused,
             MailFailureCode.MessageRefused => Text.FailureMessageRefused,
+            MailFailureCode.Demo => Text.FailureDemo,
             _ => Text.Unknown,
         };
 

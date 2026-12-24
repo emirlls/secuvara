@@ -35,4 +35,7 @@ public enum MailFailureCode
     SenderRefused = 7,
     RecipientRefused = 8,
     MessageRefused = 9,
+
+    /// <summary>The demo never sends anything.</summary>
+    Demo = 10,
 }

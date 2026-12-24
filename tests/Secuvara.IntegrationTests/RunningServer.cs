@@ -14,15 +14,16 @@ internal sealed class RunningServer : IAsyncDisposable
 
     private RunningServer(WebApplication app) => _app = app;
 
-    public static async Task<RunningServer> StartAsync(
-        TestEndpoint test, PanelOptions? panel = null, SensorListenerOptions? sensors = null)
-    {
-        var app = ServerHost.Create(
+    public static Task<RunningServer> StartAsync(
+        TestEndpoint test, PanelOptions? panel = null, SensorListenerOptions? sensors = null) =>
+        StartAsync(ServerHost.Create(
             test.Endpoint,
             test.DataDirectory,
             new StartupOptions(panel ?? new PanelOptions { Port = 0 }, sensors ?? new SensorListenerOptions()),
-            []);
+            []));
 
+    public static async Task<RunningServer> StartAsync(WebApplication app)
+    {
         try
         {
             await app.StartAsync(TestContext.Current.CancellationToken);

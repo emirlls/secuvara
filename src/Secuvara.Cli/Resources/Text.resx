@@ -270,6 +270,9 @@
   <data name="FailureCertificateRefused" xml:space="preserve">
     <value>The certificate of the mail server is not trusted or belongs to another name. For an own authority, set smtp.certificateAuthority.</value>
   </data>
+  <data name="FailureDemo" xml:space="preserve">
+    <value>The demo sends no mail.</value>
+  </data>
   <data name="FailureEncryptionUnavailable" xml:space="preserve">
     <value>The mail server does not offer encryption on this port. Check smtp.port and smtp.security.</value>
   </data>

@@ -204,6 +204,21 @@ meter {
   letter-spacing: 0.04em;
 }
 
+.demo {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  max-width: none;
+  padding: 0.4rem 1rem;
+  background: var(--high);
+  color: var(--on-accent);
+  text-align: center;
+}
+
+.demo strong {
+  letter-spacing: 0.08em;
+}
+
 .panel {
   display: grid;
   grid-template-columns: 15rem minmax(0, 1fr);
@@ -285,6 +300,14 @@ nav .menu {
 
 .icon {
   flex: none;
+}
+
+/* The label of the demo takes one line above the page. */
+@media (min-width: 48.01rem) {
+  .demo ~ .panel nav {
+    top: 2.3rem;
+    height: calc(100vh - 2.3rem);
+  }
 }
 
 .brand {
@@ -834,6 +857,27 @@ section > .stacking tr:last-child td,
   min-height: 2.5rem;
 }
 
+.live {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+}
+
+.fresh td:first-child {
+  box-shadow: inset 3px 0 var(--accent);
+  padding-inline-start: 0.75rem;
+}
+
+.badge {
+  margin-inline-start: 0.6rem;
+  padding: 0.05rem 0.45rem;
+  border: 1px solid var(--accent);
+  border-radius: 4px;
+  color: var(--accent);
+  font-size: 0.85rem;
+}
+
 .pages {
   display: flex;
   flex-wrap: wrap;
@@ -1018,6 +1062,11 @@ fieldset {
 }
 
 @media (max-width: 48rem) {
+  /* Only one of them can stay in sight on a phone, and that is the label. */
+  .demo ~ .panel nav {
+    position: static;
+  }
+
   .panel,
   .lead,
   .welcome {
@@ -1121,6 +1170,10 @@ fieldset {
   .stacking td {
     padding: 0;
     border: 0;
+  }
+
+  .stacking td:empty {
+    display: none;
   }
 
   .stacking td:nth-child(2) {

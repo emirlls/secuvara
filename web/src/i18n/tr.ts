@@ -2,6 +2,7 @@ import type { Texts } from '.';
 
 export const tr: Texts = {
   'app.loading': 'Yükleniyor',
+  'app.demo': 'Buradaki her şey örnektir. Hiçbir şey izlenmez, e-posta gönderilmez.',
   'app.retry': 'Yeniden dene',
   'app.save': 'Değişiklikleri kaydet',
   'app.saved': 'Değişiklikler kaydedildi.',
@@ -16,6 +17,7 @@ export const tr: Texts = {
   'nav.watching': 'İzleme',
   'nav.checking': 'Denetleme',
   'nav.managing': 'Yönetim',
+  'nav.live': 'Canlı akış',
   'nav.trends': 'Eğilimler',
   'nav.overview': 'Genel bakış',
   'nav.incidents': 'Olaylar',
@@ -126,6 +128,17 @@ export const tr: Texts = {
   'incidents.previous': 'Önceki sayfa',
   'incidents.next': 'Sonraki sayfa',
   'incidents.page': 'Sayfa {page} / {pages}',
+
+  'live.title': 'Canlı akış',
+  'live.intro': 'Kuralların bulduğu her şey, en yenisi üstte; {seconds} saniyede bir yenilenir. Son {limit} bulgu gösterilir, eskileri Olaylar sayfasındadır.',
+  'live.search': 'Kaynak veya makine',
+  'live.pause': 'Duraklat',
+  'live.continue': 'Devam et',
+  'live.waiting': 'Duraklatıldı. O zamandan beri yeni: {count}',
+  'live.new': 'Sayfayı açtığınızdan beri yeni: {count}',
+  'live.badge': 'Yeni',
+  'live.finding': 'Bulgu',
+  'live.empty': 'Eşleşen bulgu yok.',
 
   'incident.back': 'Olaylara dön',
   'incident.pentest': 'İzinli test',
@@ -424,6 +437,7 @@ export const tr: Texts = {
   'mailFailure.senderRefused': 'Posta sunucusu göndereni reddetti.',
   'mailFailure.recipientRefused': 'Posta sunucusu alıcıyı reddetti.',
   'mailFailure.messageRefused': 'Posta sunucusu iletiyi reddetti.',
+  'mailFailure.demo': 'Demo e-posta göndermez.',
   'security.starttls': 'STARTTLS, genellikle 587',
   'security.tls': 'TLS, genellikle 465',
   'security.none': 'Yok. E-postaları başkaları okuyabilir.',

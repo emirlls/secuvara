@@ -270,6 +270,9 @@
   <data name="FailureCertificateRefused" xml:space="preserve">
     <value>Posta sunucusunun sertifikasına güvenilmiyor ya da sertifika başka bir ada ait. Kendi sertifika otoriteniz varsa smtp.certificateAuthority ayarını yapın.</value>
   </data>
+  <data name="FailureDemo" xml:space="preserve">
+    <value>Demo e-posta göndermez.</value>
+  </data>
   <data name="FailureEncryptionUnavailable" xml:space="preserve">
     <value>Posta sunucusu bu bağlantı noktasında şifreleme sunmuyor. smtp.port ve smtp.security ayarlarını kontrol edin.</value>
   </data>

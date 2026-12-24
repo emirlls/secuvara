@@ -482,6 +482,8 @@ enum MailFailureCode {
   MAIL_FAILURE_CODE_SENDER_REFUSED = 7;
   MAIL_FAILURE_CODE_RECIPIENT_REFUSED = 8;
   MAIL_FAILURE_CODE_MESSAGE_REFUSED = 9;
+  // The demo never sends anything.
+  MAIL_FAILURE_CODE_DEMO = 10;
 }
 
 message Recipient {
