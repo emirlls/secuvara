@@ -16,10 +16,16 @@ function Fail($message) {
     Get-WinEvent -FilterHashtable @{ LogName = 'Application'; StartTime = $started } -ErrorAction SilentlyContinue |
         Where-Object ProviderName -like 'secuvara*' | Select-Object -First 8 |
         ForEach-Object { "$($_.ProviderName): $($_.Message -replace '\s+', ' ')" } | Write-Host
-    Write-Host '-- refused logins in the log of Windows'
-    Get-WinEvent -FilterHashtable @{ LogName = 'Security'; Id = 4625; StartTime = $started } -MaxEvents 2 -ErrorAction SilentlyContinue |
-        ForEach-Object { $_.ToXml() } | Write-Host
-    auditpol.exe /get /category:'{69979849-797A-11D9-BED3-505054503030}' /r | Write-Host
+    Write-Host '-- web server'
+    Get-NetTCPConnection -State Listen -LocalPort 80, 443 -ErrorAction SilentlyContinue |
+        ForEach-Object { "$($_.LocalAddress):$($_.LocalPort) $((Get-Process -Id $_.OwningProcess).Name)" } | Write-Host
+    foreach ($url in 'http://127.0.0.1/', 'https://127.0.0.1/') { curl.exe --insecure --silent --max-time 5 --head $url | Write-Host }
+    Get-Service W3SVC, WAS -ErrorAction SilentlyContinue | ForEach-Object { "$($_.Name) $($_.Status)" } | Write-Host
+    netsh.exe http show servicestate view=requestq verbose=no | Select-String 'HTTPS?://|Process|Log' | Select-Object -First 25 | Out-String | Write-Host
+    $sites = "$env:windir\System32\inetsrv\config\applicationHost.config"
+    if (Test-Path $sites) { Select-String -Path $sites -Pattern '<logFile|<log |LogFile|<binding |httpLogging|<site ' | ForEach-Object Line | Write-Host }
+    Get-ChildItem "$env:SystemDrive\inetpub\logs", "$env:windir\System32\LogFiles\HTTPERR" -Recurse -File -ErrorAction SilentlyContinue |
+        ForEach-Object { "$($_.FullName) $($_.Length)"; Get-Content $_.FullName -Tail 2 } | Write-Host
     cmd.exe /c "`"$cli`" status 2>nul" | Write-Host
     throw $message
 }
