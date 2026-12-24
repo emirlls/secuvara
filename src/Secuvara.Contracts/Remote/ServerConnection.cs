@@ -3,6 +3,7 @@ using System.Security.AccessControl;
 using System.Security.Cryptography;
 using System.Security.Principal;
 using System.Text.Json;
+using Secuvara.Contracts.Startup;
 
 namespace Secuvara.Contracts.Remote;
 

@@ -19,13 +19,15 @@ internal static class CommandLine
 
         var root = new RootCommand(Text.RootDescription)
         {
+            SetupCommand.Create(endpoint, machine),
             StatusCommand.Create(endpoint, machine),
+            DoctorCommand.Create(endpoint, machine),
             IncidentsCommand.Create(endpoint),
             NetworkCommand.Create(endpoint),
             SensorsCommand.Create(endpoint, machine),
             RulesCommand.Create(endpoint),
-            ConfigCommand.Create(endpoint),
-            UserCommand.Create(endpoint),
+            ConfigCommand.Create(endpoint, machine),
+            UserCommand.Create(endpoint, machine),
             SmtpCommand.Create(endpoint, machine.ReadSecret),
             RecipientCommand.Create(endpoint),
             ReportCommand.Create(endpoint),

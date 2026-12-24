@@ -1,5 +1,6 @@
 using Secuvara.Contracts;
 using Secuvara.Contracts.Remote;
+using Secuvara.Contracts.Startup;
 
 namespace Secuvara.Server;
 

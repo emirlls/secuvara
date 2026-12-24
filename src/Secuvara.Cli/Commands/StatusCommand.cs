@@ -43,7 +43,7 @@ internal static class StatusCommand
 
     private static string Describe(GetStatusReply status)
     {
-        var width = Math.Max(Text.Server.Length, Text.Sensor.Length) + 2;
+        var width = new[] { Text.Server, Text.Sensor, Text.Storage }.Max(name => name.Length) + 2;
         var started = Text.Since(LocalTime.Format(status.Server.StartedAt));
         // What a lost sensor said about its sources no longer means anything.
         var sources = status.Sensor.Connection == SensorConnection.Connected
@@ -54,6 +54,7 @@ internal static class StatusCommand
             $"{Text.Server.PadRight(width)}{Text.ServerRunning} (v{status.Server.Version}, {started})",
             $"{Text.Sensor.PadRight(width)}{Describe(status.Sensor)}",
             .. sources,
+            $"{Text.Storage.PadRight(width)}{Describe(status.Storage)}",
             .. status.Joined.Select(joined => $"{joined.Name}: {Describe(joined.Status)}"),
         ]);
     }
@@ -74,7 +75,12 @@ internal static class StatusCommand
             : state;
     }
 
-    private static string Describe(SourceState state) => state switch
+    public static string Describe(StorageStatus storage) =>
+        Text.StorageUsed(ToGigabytes(storage.UsedBytes), ToGigabytes(storage.LimitBytes));
+
+    public static double ToGigabytes(long bytes) => bytes / (1024.0 * 1024 * 1024);
+
+    public static string Describe(SourceState state) => state switch
     {
         SourceState.Starting => Text.SourceStarting,
         SourceState.Working => Text.SourceWorking,

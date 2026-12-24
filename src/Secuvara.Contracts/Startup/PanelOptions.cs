@@ -1,12 +1,14 @@
 using System.Net;
+using System.Security.Cryptography;
+using System.Security.Cryptography.X509Certificates;
 
-namespace Secuvara.Server.Panel;
+namespace Secuvara.Contracts.Startup;
 
 /// <summary>
 /// Where the web panel listens. Only the startup file and the environment can change this, so that
 /// nobody locks themselves out through the panel.
 /// </summary>
-internal sealed record PanelOptions
+public sealed record PanelOptions
 {
     public const int DefaultPort = 8470;
 
@@ -57,5 +59,22 @@ internal sealed record PanelOptions
         }
 
         return address;
+    }
+
+    /// <exception cref="InvalidStartupFileException">The files cannot be used.</exception>
+    public X509Certificate2 LoadCertificate()
+    {
+        try
+        {
+            using var certificate = X509Certificate2.CreateFromPemFile(CertificatePath!, CertificateKeyPath!);
+
+            // Windows cannot use a key that only exists in memory.
+            return X509CertificateLoader.LoadPkcs12(certificate.Export(X509ContentType.Pkcs12), password: null);
+        }
+        catch (Exception exception) when (
+            exception is IOException or UnauthorizedAccessException or CryptographicException)
+        {
+            throw new InvalidStartupFileException($"The certificate cannot be used. {exception.Message}", exception);
+        }
     }
 }

@@ -15,6 +15,9 @@ public sealed record PanelSettings
 
     public int AuditRetentionDays { get; init; } = 365;
 
+    /// <summary>How large the database may become before events without an alert are deleted early.</summary>
+    public int StorageLimitGigabytes { get; init; } = 5;
+
     /// <summary>Addresses and networks whose X-Forwarded-For header is believed.</summary>
     public IReadOnlyList<string> TrustedProxies { get; init; } = [];
 

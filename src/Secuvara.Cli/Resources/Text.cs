@@ -21,6 +21,22 @@ internal static class Text
 
     public static string ApprovedGateway => Get();
 
+    public static string AskAdministrator => Get();
+
+    public static string AskLanguage => Get();
+
+    public static string AskMailPort => Get();
+
+    public static string AskMailSecurity => Get();
+
+    public static string AskMailSender => Get();
+
+    public static string AskMailServer => Get();
+
+    public static string AskMailUser => Get();
+
+    public static string AskRecipient => Get();
+
     public static string AuthorizedTest => Get();
 
     public static string BackupCreateDescription => Get();
@@ -59,13 +75,27 @@ internal static class Text
 
     public static string ConfigDescription => Get();
 
+    public static string ConfigExportDescription => Get();
+
+    public static string ConfigFileDescription => Get();
+
+    public static string ConfigFolder => Get();
+
     public static string ConfigGetDescription => Get();
+
+    public static string ConfigImportDescription => Get();
 
     public static string ConfigSetDescription => Get();
 
     public static string ConfigShowDescription => Get();
 
+    public static string ConfigValidateDescription => Get();
+
+    public static string ConfigValidateFileDescription => Get();
+
     public static string ConfirmDeleteFormat => Get();
+
+    public static string ConfirmImportFormat => Get();
 
     public static string ConfirmJoinFormat => Get();
 
@@ -87,6 +117,8 @@ internal static class Text
 
     public static string DataDescription => Get();
 
+    public static string DataFolder => Get();
+
     public static string Detail => Get();
 
     public static string DetailSummary => Get();
@@ -96,6 +128,14 @@ internal static class Text
     public static string Digest => Get();
 
     public static string Disabled => Get();
+
+    public static string DiskFreeFormat => Get();
+
+    public static string DiskSpace => Get();
+
+    public static string DoctorDescription => Get();
+
+    public static string DoctorSummaryFormat => Get();
 
     public static string Enabled => Get();
 
@@ -157,6 +197,16 @@ internal static class Text
 
     public static string FileExistsFormat => Get();
 
+    public static string FindingGood => Get();
+
+    public static string FindingProblem => Get();
+
+    public static string FindingWarning => Get();
+
+    public static string FolderMissingFormat => Get();
+
+    public static string FolderOpenFormat => Get();
+
     public static string Gateway => Get();
 
     public static string GatewayAddressDescription => Get();
@@ -199,6 +249,8 @@ internal static class Text
 
     public static string InvalidExceptionTarget => Get();
 
+    public static string InvalidFileFormat => Get();
+
     public static string InvalidJoinCode => Get();
 
     public static string InvalidLimitFormat => Get();
@@ -224,6 +276,8 @@ internal static class Text
     public static string InvalidThreshold => Get();
 
     public static string InvalidTimeFormat => Get();
+
+    public static string InvalidUserName => Get();
 
     public static string InvalidValueFormat => Get();
 
@@ -289,6 +343,8 @@ internal static class Text
 
     public static string MailPasswordNone => Get();
 
+    public static string MailPasswordPrompt => Get();
+
     public static string MailPasswordStored => Get();
 
     public static string MailSent => Get();
@@ -317,6 +373,12 @@ internal static class Text
 
     public static string Never => Get();
 
+    public static string NoAdministrator => Get();
+
+    public static string NobodyAnswers => Get();
+
+    public static string NoDifferences => Get();
+
     public static string NoExceptionReason => Get();
 
     public static string NoExceptions => Get();
@@ -341,6 +403,8 @@ internal static class Text
 
     public static string NoUsers => Get();
 
+    public static string Now => Get();
+
     public static string Outcome => Get();
 
     public static string OutcomeAttempted => Get();
@@ -349,11 +413,15 @@ internal static class Text
 
     public static string OutcomeLikelySucceeded => Get();
 
+    public static string PasswordAgainPrompt => Get();
+
     public static string PasswordEmpty => Get();
 
     public static string PasswordPrompt => Get();
 
     public static string PasswordRefused => Get();
+
+    public static string PasswordsDiffer => Get();
 
     public static string PentestCreateDescription => Get();
 
@@ -459,6 +527,8 @@ internal static class Text
 
     public static string RuleEnableDescription => Get();
 
+    public static string RuleFileDescription => Get();
+
     public static string RuleHasNoThreshold => Get();
 
     public static string RuleIdDescription => Get();
@@ -478,6 +548,10 @@ internal static class Text
     public static string RuleThresholdFormat => Get();
 
     public static string RuleThresholdUsage => Get();
+
+    public static string RuleValid => Get();
+
+    public static string RuleValidateDescription => Get();
 
     public static string Saved => Get();
 
@@ -529,6 +603,8 @@ internal static class Text
 
     public static string SensorsDescription => Get();
 
+    public static string SensorService => Get();
+
     public static string SensorsListDescription => Get();
 
     public static string SensorsRevokeDescription => Get();
@@ -540,6 +616,8 @@ internal static class Text
     public static string ServerPlaceholder => Get();
 
     public static string ServerRunning => Get();
+
+    public static string ServerService => Get();
 
     public static string ServerUnreachable => Get();
 
@@ -561,11 +639,23 @@ internal static class Text
 
     public static string SettingNotFoundFormat => Get();
 
+    public static string SettingsConflict => Get();
+
     public static string SettingValueDescription => Get();
 
     public static string SetupCodeDescription => Get();
 
     public static string SetupCodeFormat => Get();
+
+    public static string SetupDescription => Get();
+
+    public static string SetupDoneFormat => Get();
+
+    public static string SetupFileDescription => Get();
+
+    public static string SetupMail => Get();
+
+    public static string SetupWelcome => Get();
 
     public static string Severity => Get();
 
@@ -619,11 +709,23 @@ internal static class Text
 
     public static string StageReconnaissance => Get();
 
+    public static string StartupFile => Get();
+
+    public static string StartupFileMissingFormat => Get();
+
+    public static string StartupFileValidFormat => Get();
+
     public static string State => Get();
 
     public static string StatusDescription => Get();
 
+    public static string Storage => Get();
+
+    public static string StorageUsedFormat => Get();
+
     public static string TestSentFormat => Get();
+
+    public static string Then => Get();
 
     public static string Threshold => Get();
 
@@ -635,9 +737,13 @@ internal static class Text
 
     public static string Unknown => Get();
 
+    public static string UnknownSchemaVersionFormat => Get();
+
     public static string UsageHint => Get();
 
     public static string User => Get();
+
+    public static string UserCreateDescription => Get();
 
     public static string UserDescription => Get();
 
@@ -645,15 +751,23 @@ internal static class Text
 
     public static string UserEnableDescription => Get();
 
+    public static string UserKeptFormat => Get();
+
     public static string UserListDescription => Get();
 
     public static string UserNameDescription => Get();
+
+    public static string UserNameTakenFormat => Get();
 
     public static string UserNotFoundFormat => Get();
 
     public static string UserResetMfaDescription => Get();
 
+    public static string UserRoleDescription => Get();
+
     public static string Value => Get();
+
+    public static string WeakPassword => Get();
 
     public static string Weekly => Get();
 
@@ -808,6 +922,45 @@ internal static class Text
         string.Format(CultureInfo.CurrentCulture, SensorNotFoundFormat, name);
 
     public static string SensorRevoked(string name) => string.Format(CultureInfo.CurrentCulture, SensorRevokedFormat, name);
+
+    public static string ConfirmImport(int count) =>
+        string.Format(CultureInfo.CurrentCulture, ConfirmImportFormat, count);
+
+    public static string DiskFree(double gigabytes) =>
+        string.Format(CultureInfo.CurrentCulture, DiskFreeFormat, gigabytes);
+
+    public static string DoctorSummary(int problems, int warnings) =>
+        string.Format(CultureInfo.CurrentCulture, DoctorSummaryFormat, problems, warnings);
+
+    public static string FolderMissing(string path) =>
+        string.Format(CultureInfo.CurrentCulture, FolderMissingFormat, path);
+
+    public static string FolderOpen(string path, string account) =>
+        string.Format(CultureInfo.CurrentCulture, FolderOpenFormat, path, account);
+
+    public static string InvalidFile(string path, string problem) =>
+        string.Format(CultureInfo.CurrentCulture, InvalidFileFormat, path, problem);
+
+    public static string SetupDone(string address) =>
+        string.Format(CultureInfo.CurrentCulture, SetupDoneFormat, address);
+
+    public static string StartupFileMissing(string path) =>
+        string.Format(CultureInfo.CurrentCulture, StartupFileMissingFormat, path);
+
+    public static string StartupFileValid(string path) =>
+        string.Format(CultureInfo.CurrentCulture, StartupFileValidFormat, path);
+
+    public static string StorageUsed(double used, double limit) =>
+        string.Format(CultureInfo.CurrentCulture, StorageUsedFormat, used, limit);
+
+    public static string UnknownSchemaVersion(string path, int version) =>
+        string.Format(CultureInfo.CurrentCulture, UnknownSchemaVersionFormat, path, version);
+
+    public static string UserKept(string name) =>
+        string.Format(CultureInfo.CurrentCulture, UserKeptFormat, name);
+
+    public static string UserNameTaken(string name) =>
+        string.Format(CultureInfo.CurrentCulture, UserNameTakenFormat, name);
 
     private static string Get([CallerMemberName] string name = "") =>
         Resources.GetString(name, CultureInfo.CurrentUICulture)

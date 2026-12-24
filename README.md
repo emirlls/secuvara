@@ -25,13 +25,29 @@ msiexec /i secuvara-0.1.0-x64.msi
 Both services start by themselves, now and after every restart. In a new terminal, as an administrator or with `sudo`:
 
 ```bash
-secuvara status              # Are both services running, and which logs can be read?
-secuvara user setup-code     # Creates the first administrator, see "Web panel"
+secuvara setup               # Asks for the language, the first administrator and the mail server
+secuvara doctor              # Checks permissions, services, logs and the configuration
 secuvara network show        # Approve the gateway if its hardware address is right, see "Gateway"
 secuvara selftest            # Is a refused login and a suspicious request noticed? See "Prove that it works"
 ```
 
-Then set up [mail](#mail-and-reports). Nothing on the machine is changed besides the files of Secuvara: no port is open to the network, no firewall rule is added and no agent is installed elsewhere. To watch more than one machine, see [below](#watch-other-machines).
+Every answer of `secuvara setup` can be changed later, and the command can be repeated. To install without questions, put the answers into a file. The passwords are not in it; they are read from the standard input, one per line, first the one of the administrator and then the one for the mail server:
+
+```json
+{
+  "settings": { "language": "en", "smtp.host": "mail.example.com", "smtp.user": "alerts@example.com", "smtp.senderAddress": "alerts@example.com" },
+  "administrator": "admin",
+  "recipients": ["it@example.com"]
+}
+```
+
+```bash
+secuvara setup --config setup.json < passwords.txt
+```
+
+`secuvara doctor` changes nothing and also works while the server is stopped. Its exit code is 10 when it finds a problem, and `--json` is meant for scripts. It reads the environment variables of its own terminal, not those of the services.
+
+Nothing on the machine is changed besides the files of Secuvara: no port is open to the network, no firewall rule is added and no agent is installed elsewhere. To watch more than one machine, see [below](#watch-other-machines).
 
 | | Windows | Linux |
 |---|---|---|
@@ -147,6 +163,7 @@ The other machine is now called `web-1` everywhere, and an attacker who shows up
 | `ARP-003` | An address keeps moving between devices | Medium |
 | `SELF-001` | The sensor or one of its data sources stopped working | High |
 | `SELF-002` | The Windows security log was cleared | Critical |
+| `SELF-003` | The storage of Secuvara is almost full | Medium |
 
 The original thresholds are in [rules](rules). Alerts about the same source, account or file become one incident, which tells step by step what happened, for example a guessed password followed by a new administrator. In the panel, a finding that only looked related can be moved to its own incident.
 
@@ -363,8 +380,22 @@ Everything else can be changed while the server runs, in the panel or on the com
 secuvara config show
 secuvara config set retention.incidents 90
 secuvara rules disable AUTH-002
+secuvara user create alice --role analyst
 secuvara user disable alice
 ```
+
+`secuvara config validate` checks `secuvara.json`, or another file before it takes its place, without restarting anything. To take the settings to another server:
+
+```bash
+secuvara config export settings.json
+secuvara config import settings.json
+```
+
+The import first shows what it would change and asks. If one value is wrong, nothing is changed. The file contains no passwords, and no users, recipients, exceptions or thresholds; use a [backup](#back-up-and-restore) to move everything. Changes of the mail server need its password again.
+
+### Storage
+
+The database may use 5 GB (`storage.limit`). From 90 % on, Secuvara deletes the oldest events that never became part of an incident before their time is over, and warns with an incident of its own. Incidents and the audit log are never deleted for this, so the database can grow beyond the limit. The copies in the folder `backups` come on top. A database that has become large does not get smaller on the disk; the free space in it is used again.
 
 ## Measurements
 
@@ -456,6 +487,7 @@ dotnet ef migrations add <Name> --project src/Secuvara.Infrastructure -o Storage
 | 7 | The mail server did not accept a test mail |
 | 8 | Somebody did not confirm, or another self-test started |
 | 9 | The self-test was not noticed, or a trace could not be left |
+| 10 | `secuvara doctor` found a problem |
 
 ## License
 

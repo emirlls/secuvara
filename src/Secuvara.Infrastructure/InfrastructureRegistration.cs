@@ -49,6 +49,7 @@ public static class InfrastructureRegistration
         services.AddSingleton<IMailPasswordStore, MailPasswordStore>();
         services.AddSingleton<IMailTransport, SmtpTransport>();
         services.AddUserAccounts();
+        services.AddSingleton<IRuleValidator, RuleValidator>();
         services.AddSingleton(_ => BuiltInRules.LoadCatalog());
 
         return services;

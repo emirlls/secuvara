@@ -1,14 +1,13 @@
 using System.Net;
 using Secuvara.Contracts.Remote;
-using Secuvara.Server.Panel;
 
-namespace Secuvara.Server.Sensors;
+namespace Secuvara.Contracts.Startup;
 
 /// <summary>
 /// The section "sensors" of the startup file: where sensors on other machines connect. Without an
 /// address, nobody can.
 /// </summary>
-internal sealed record SensorListenerOptions
+public sealed record SensorListenerOptions
 {
     public string? Address { get; init; }
 

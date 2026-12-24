@@ -1,6 +1,7 @@
 using Secuvara.Application.Access;
 using Secuvara.Application.Sensors;
 using Secuvara.Contracts.Remote;
+using Secuvara.Contracts.Startup;
 
 namespace Secuvara.Server.Sensors;
 

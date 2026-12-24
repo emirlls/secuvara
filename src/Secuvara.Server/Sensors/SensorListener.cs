@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Server.Kestrel.Core;
 using Microsoft.AspNetCore.Server.Kestrel.Https;
 using Secuvara.Application.Sensors;
 using Secuvara.Contracts.Remote;
+using Secuvara.Contracts.Startup;
 using Secuvara.Server.Ipc;
 using Secuvara.Server.Storage;
 

@@ -96,6 +96,13 @@ SELF-002:
     - Find out who cleared the log. The evidence names the account.
     - If it was not planned, investigate everything that happened on the server shortly before.
     - Look for new users, services and scheduled tasks.
+SELF-003:
+  title: The storage of Secuvara is almost full
+  description: The database is close to the size that the settings allow. The oldest events that never became an incident are being deleted early to make room. Incidents and the audit log are not deleted for this, so the database can grow beyond the limit.
+  advice:
+    - Look for an unusual number of events. An attack or a noisy website can fill the storage.
+    - If there is enough space on the disk, raise the limit with "secuvara config set storage.limit 10".
+    - Or keep events and incidents for a shorter time.
 WEB-001:
   title: A known scanning tool visited the website
   description: The visitor introduced itself as a tool that searches websites for weaknesses. Every public website is scanned regularly, so this alone is rarely a reason to worry. Attackers can change the name, so its absence proves nothing.

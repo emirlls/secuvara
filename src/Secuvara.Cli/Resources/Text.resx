@@ -33,6 +33,30 @@
   <data name="ApprovedGateway" xml:space="preserve">
     <value>Approved gateway</value>
   </data>
+  <data name="AskAdministrator" xml:space="preserve">
+    <value>Name of the administrator</value>
+  </data>
+  <data name="AskLanguage" xml:space="preserve">
+    <value>Language of the web panel and the mails (en, tr)</value>
+  </data>
+  <data name="AskMailPort" xml:space="preserve">
+    <value>Port</value>
+  </data>
+  <data name="AskMailSecurity" xml:space="preserve">
+    <value>Encryption (starttls, tls, none)</value>
+  </data>
+  <data name="AskMailSender" xml:space="preserve">
+    <value>Mail address of the sender</value>
+  </data>
+  <data name="AskMailServer" xml:space="preserve">
+    <value>Mail server, or nothing to skip</value>
+  </data>
+  <data name="AskMailUser" xml:space="preserve">
+    <value>User name at the mail server, or nothing</value>
+  </data>
+  <data name="AskRecipient" xml:space="preserve">
+    <value>Who receives the mails, or nothing to skip</value>
+  </data>
   <data name="AuthorizedTest" xml:space="preserve">
     <value>Authorized test</value>
   </data>
@@ -90,8 +114,20 @@
   <data name="ConfigDescription" xml:space="preserve">
     <value>Shows and changes settings.</value>
   </data>
+  <data name="ConfigExportDescription" xml:space="preserve">
+    <value>Writes all settings to a file. Passwords are not in it.</value>
+  </data>
+  <data name="ConfigFileDescription" xml:space="preserve">
+    <value>The JSON file with the settings.</value>
+  </data>
+  <data name="ConfigFolder" xml:space="preserve">
+    <value>Configuration folder</value>
+  </data>
   <data name="ConfigGetDescription" xml:space="preserve">
     <value>Prints the value of one setting.</value>
+  </data>
+  <data name="ConfigImportDescription" xml:space="preserve">
+    <value>Shows what a file would change, asks, and then changes it.</value>
   </data>
   <data name="ConfigSetDescription" xml:space="preserve">
     <value>Changes a setting. It takes effect immediately.</value>
@@ -99,8 +135,17 @@
   <data name="ConfigShowDescription" xml:space="preserve">
     <value>Lists all settings with the values they accept.</value>
   </data>
+  <data name="ConfigValidateDescription" xml:space="preserve">
+    <value>Checks secuvara.json without restarting anything.</value>
+  </data>
+  <data name="ConfigValidateFileDescription" xml:space="preserve">
+    <value>Another file to check, before it is put in place.</value>
+  </data>
   <data name="ConfirmDeleteFormat" xml:space="preserve">
     <value>This deletes all incidents, users, settings and automatic backups in {0}. It cannot be undone.</value>
+  </data>
+  <data name="ConfirmImportFormat" xml:space="preserve">
+    <value>This changes {0} settings.</value>
   </data>
   <data name="ConfirmJoinFormat" xml:space="preserve">
     <value>This machine will be watched by the server at {0}. The Secuvara server on this machine stops working: its panel cannot be opened and it sends no mail. Its data stays.</value>
@@ -132,6 +177,9 @@
   <data name="DataDescription" xml:space="preserve">
     <value>Manage the stored data.</value>
   </data>
+  <data name="DataFolder" xml:space="preserve">
+    <value>Data folder</value>
+  </data>
   <data name="Detail" xml:space="preserve">
     <value>Detail</value>
   </data>
@@ -146,6 +194,18 @@
   </data>
   <data name="Disabled" xml:space="preserve">
     <value>off</value>
+  </data>
+  <data name="DiskFreeFormat" xml:space="preserve">
+    <value>{0:0.0} GB free</value>
+  </data>
+  <data name="DiskSpace" xml:space="preserve">
+    <value>Disk space</value>
+  </data>
+  <data name="DoctorDescription" xml:space="preserve">
+    <value>Checks permissions, services, sources and the configuration. Changes nothing.</value>
+  </data>
+  <data name="DoctorSummaryFormat" xml:space="preserve">
+    <value>Problems: {0}. Warnings: {1}.</value>
   </data>
   <data name="Enabled" xml:space="preserve">
     <value>on</value>
@@ -237,6 +297,21 @@
   <data name="FileExistsFormat" xml:space="preserve">
     <value>The file {0} already exists.</value>
   </data>
+  <data name="FindingGood" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="FindingProblem" xml:space="preserve">
+    <value>PROBLEM</value>
+  </data>
+  <data name="FindingWarning" xml:space="preserve">
+    <value>Warning</value>
+  </data>
+  <data name="FolderMissingFormat" xml:space="preserve">
+    <value>{0} does not exist.</value>
+  </data>
+  <data name="FolderOpenFormat" xml:space="preserve">
+    <value>{0} is open to others: {1}</value>
+  </data>
   <data name="Gateway" xml:space="preserve">
     <value>Gateway</value>
   </data>
@@ -300,6 +375,9 @@
   <data name="InvalidExceptionTarget" xml:space="preserve">
     <value>The user or target is not valid. * is only allowed at the end, and not alone.</value>
   </data>
+  <data name="InvalidFileFormat" xml:space="preserve">
+    <value>{0} is not valid. {1}</value>
+  </data>
   <data name="InvalidJoinCode" xml:space="preserve">
     <value>This is not a complete code. Create one on the server with: secuvara sensors add &lt;name&gt;</value>
   </data>
@@ -338,6 +416,9 @@
   </data>
   <data name="InvalidTimeFormat" xml:space="preserve">
     <value>"{0}" is not a time. Write it like 2026-03-01T09:00.</value>
+  </data>
+  <data name="InvalidUserName" xml:space="preserve">
+    <value>Use only letters without accents, digits and - . _ @ + in the name.</value>
   </data>
   <data name="InvalidValueFormat" xml:space="preserve">
     <value>'{0}' does not accept this value. Allowed: {1}</value>
@@ -435,6 +516,9 @@
   <data name="MailPasswordNone" xml:space="preserve">
     <value>none</value>
   </data>
+  <data name="MailPasswordPrompt" xml:space="preserve">
+    <value>Password for the mail server (not shown): </value>
+  </data>
   <data name="MailPasswordStored" xml:space="preserve">
     <value>stored</value>
   </data>
@@ -477,6 +561,15 @@
   <data name="Never" xml:space="preserve">
     <value>never</value>
   </data>
+  <data name="NoAdministrator" xml:space="preserve">
+    <value>There is no administrator yet. Run: secuvara setup</value>
+  </data>
+  <data name="NobodyAnswers" xml:space="preserve">
+    <value>Nobody answers the questions. Use --config with a file instead.</value>
+  </data>
+  <data name="NoDifferences" xml:space="preserve">
+    <value>The settings are the same already.</value>
+  </data>
   <data name="NoExceptionReason" xml:space="preserve">
     <value>Say in at most 500 characters why this is harmless.</value>
   </data>
@@ -513,6 +606,9 @@
   <data name="NoUsers" xml:space="preserve">
     <value>No users yet. Create the first one with "secuvara user setup-code".</value>
   </data>
+  <data name="Now" xml:space="preserve">
+    <value>Now</value>
+  </data>
   <data name="Outcome" xml:space="preserve">
     <value>Outcome</value>
   </data>
@@ -525,6 +621,9 @@
   <data name="OutcomeLikelySucceeded" xml:space="preserve">
     <value>Likely succeeded</value>
   </data>
+  <data name="PasswordAgainPrompt" xml:space="preserve">
+    <value>The same password again: </value>
+  </data>
   <data name="PasswordEmpty" xml:space="preserve">
     <value>No password was entered. Nothing was changed.</value>
   </data>
@@ -533,6 +632,9 @@
   </data>
   <data name="PasswordRefused" xml:space="preserve">
     <value>The password was not saved. Set smtp.host first, because the password is only used for that server.</value>
+  </data>
+  <data name="PasswordsDiffer" xml:space="preserve">
+    <value>The two passwords are different. Nothing was changed.</value>
   </data>
   <data name="PentestCreateDescription" xml:space="preserve">
     <value>Allow a penetration test. Its incidents are labelled, not hidden.</value>
@@ -658,7 +760,7 @@
     <value>How far to look back, such as 7d.</value>
   </data>
   <data name="ReportSavedFormat" xml:space="preserve">
-    <value>The report was written to {0}.</value>
+    <value>Written to {0}.</value>
   </data>
   <data name="ReportsToFormat" xml:space="preserve">
     <value>This machine reports to {0}</value>
@@ -690,6 +792,9 @@
   <data name="RuleEnableDescription" xml:space="preserve">
     <value>Turns a rule on.</value>
   </data>
+  <data name="RuleFileDescription" xml:space="preserve">
+    <value>The YAML file with the rule.</value>
+  </data>
   <data name="RuleHasNoThreshold" xml:space="preserve">
     <value>This rule does not count, so it has no threshold.</value>
   </data>
@@ -719,6 +824,12 @@
   </data>
   <data name="RuleThresholdUsage" xml:space="preserve">
     <value>Give either --count and --minutes, or --reset.</value>
+  </data>
+  <data name="RuleValid" xml:space="preserve">
+    <value>The rule is correct.</value>
+  </data>
+  <data name="RuleValidateDescription" xml:space="preserve">
+    <value>Checks a rule file while you write it. Nothing is saved or activated.</value>
   </data>
   <data name="Saved" xml:space="preserve">
     <value>Saved.</value>
@@ -795,6 +906,9 @@
   <data name="SensorsDescription" xml:space="preserve">
     <value>Watch other machines with this server.</value>
   </data>
+  <data name="SensorService" xml:space="preserve">
+    <value>Sensor service</value>
+  </data>
   <data name="SensorsListDescription" xml:space="preserve">
     <value>Show the machines that joined.</value>
   </data>
@@ -812,6 +926,9 @@
   </data>
   <data name="ServerRunning" xml:space="preserve">
     <value>Running</value>
+  </data>
+  <data name="ServerService" xml:space="preserve">
+    <value>Server service</value>
   </data>
   <data name="ServerUnreachable" xml:space="preserve">
     <value>The Secuvara server cannot be reached. Check that the service is running.</value>
@@ -843,6 +960,9 @@
   <data name="SettingNotFoundFormat" xml:space="preserve">
     <value>There is no setting '{0}'.</value>
   </data>
+  <data name="SettingsConflict" xml:space="preserve">
+    <value>Somebody else changed the settings in the meantime. Nothing was saved. Run the command again.</value>
+  </data>
   <data name="SettingValueDescription" xml:space="preserve">
     <value>The new value.</value>
   </data>
@@ -851,6 +971,22 @@
   </data>
   <data name="SetupCodeFormat" xml:space="preserve">
     <value>Open {0}/setup and enter this code within {1} minutes. It works once.</value>
+  </data>
+  <data name="SetupDescription" xml:space="preserve">
+    <value>Does the first steps: language, administrator and mail. Can be repeated.</value>
+  </data>
+  <data name="SetupDoneFormat" xml:space="preserve">
+    <value>Done. Web panel: {0}
+Next: "secuvara network show" to approve the gateway, and "secuvara doctor" to check everything.</value>
+  </data>
+  <data name="SetupFileDescription" xml:space="preserve">
+    <value>Takes the answers from this JSON file and asks nothing. Passwords come from the standard input, one per line: first the administrator, then the mail server.</value>
+  </data>
+  <data name="SetupMail" xml:space="preserve">
+    <value>Mail is how you learn about an attack when nobody looks at the panel.</value>
+  </data>
+  <data name="SetupWelcome" xml:space="preserve">
+    <value>Press Enter to accept what is in brackets.</value>
   </data>
   <data name="Severity" xml:space="preserve">
     <value>Severity</value>
@@ -930,14 +1066,32 @@
   <data name="StageReconnaissance" xml:space="preserve">
     <value>Looking around</value>
   </data>
+  <data name="StartupFile" xml:space="preserve">
+    <value>Startup file</value>
+  </data>
+  <data name="StartupFileMissingFormat" xml:space="preserve">
+    <value>There is no {0}. The defaults apply.</value>
+  </data>
+  <data name="StartupFileValidFormat" xml:space="preserve">
+    <value>{0} is correct.</value>
+  </data>
   <data name="State" xml:space="preserve">
     <value>State</value>
   </data>
   <data name="StatusDescription" xml:space="preserve">
     <value>Shows whether the server and the sensor are working.</value>
   </data>
+  <data name="Storage" xml:space="preserve">
+    <value>Storage</value>
+  </data>
+  <data name="StorageUsedFormat" xml:space="preserve">
+    <value>{0:0.00} of {1:0} GB used</value>
+  </data>
   <data name="TestSentFormat" xml:space="preserve">
     <value>The mail server accepted a test mail to {0}.</value>
+  </data>
+  <data name="Then" xml:space="preserve">
+    <value>Then</value>
   </data>
   <data name="Threshold" xml:space="preserve">
     <value>Threshold</value>
@@ -954,11 +1108,17 @@
   <data name="Unknown" xml:space="preserve">
     <value>Unknown</value>
   </data>
+  <data name="UnknownSchemaVersionFormat" xml:space="preserve">
+    <value>{0} has no "schemaVersion": {1}. Use a file from "secuvara config export".</value>
+  </data>
   <data name="UsageHint" xml:space="preserve">
     <value>Use --help to see the available commands.</value>
   </data>
   <data name="User" xml:space="preserve">
     <value>User</value>
+  </data>
+  <data name="UserCreateDescription" xml:space="preserve">
+    <value>Creates a user for the web panel. Asks for the password, or reads it from the standard input.</value>
   </data>
   <data name="UserDescription" xml:space="preserve">
     <value>Manages access to the web panel.</value>
@@ -969,11 +1129,17 @@
   <data name="UserEnableDescription" xml:space="preserve">
     <value>Gives a user access again.</value>
   </data>
+  <data name="UserKeptFormat" xml:space="preserve">
+    <value>The user {0} exists already and stays as it is.</value>
+  </data>
   <data name="UserListDescription" xml:space="preserve">
     <value>Lists the users of the web panel.</value>
   </data>
   <data name="UserNameDescription" xml:space="preserve">
     <value>The name of the user.</value>
+  </data>
+  <data name="UserNameTakenFormat" xml:space="preserve">
+    <value>The name {0} is already in use.</value>
   </data>
   <data name="UserNotFoundFormat" xml:space="preserve">
     <value>There is no user '{0}'.</value>
@@ -981,8 +1147,14 @@
   <data name="UserResetMfaDescription" xml:space="preserve">
     <value>Removes the second factor of a user, for example after a lost phone.</value>
   </data>
+  <data name="UserRoleDescription" xml:space="preserve">
+    <value>What the user may do.</value>
+  </data>
   <data name="Value" xml:space="preserve">
     <value>Value</value>
+  </data>
+  <data name="WeakPassword" xml:space="preserve">
+    <value>The password needs at least 12 characters, 5 of them different.</value>
   </data>
   <data name="Weekly" xml:space="preserve">
     <value>weekly</value>

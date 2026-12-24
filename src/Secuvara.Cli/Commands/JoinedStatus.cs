@@ -32,7 +32,7 @@ internal static class JoinedStatus
         return isAccepted && isRunning ? ExitCode.Success : ExitCode.ServiceUnavailable;
     }
 
-    private static ServerConnection Load(string path)
+    public static ServerConnection Load(string path)
     {
         try
         {
@@ -44,7 +44,7 @@ internal static class JoinedStatus
         }
     }
 
-    private static async Task<bool> IsAcceptedAsync(ServerConnection connection, CancellationToken cancellationToken)
+    public static async Task<bool> IsAcceptedAsync(ServerConnection connection, CancellationToken cancellationToken)
     {
         try
         {

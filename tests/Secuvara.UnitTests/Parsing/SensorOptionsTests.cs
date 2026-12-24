@@ -1,3 +1,4 @@
+using Secuvara.Contracts.Startup;
 using Secuvara.Sensor;
 
 namespace Secuvara.UnitTests.Parsing;
@@ -14,7 +15,7 @@ public sealed class SensorOptionsTests : IDisposable
         var log = OperatingSystem.IsWindows() ? @"D:\\sites\\*\\access.log" : "/srv/*/access.log";
         File.WriteAllText(_path, $$"""{ "panel": { "port": 1 }, "sensor": { "webLogs": { "nginx": ["{{log}}"] } } }""");
 
-        var logs = SensorOptions.Load(_path).WebLogs;
+        var logs = StartupFile.LoadSensor(_path).WebLogs;
 
         Assert.Single(logs.Nginx!);
         Assert.Null(logs.Apache);
@@ -26,11 +27,11 @@ public sealed class SensorOptionsTests : IDisposable
         var folder = OperatingSystem.IsWindows() ? @"D:\\sites\\shop" : "/home/shop/public";
         File.WriteAllText(_path, $$"""{ "sensor": { "webFolders": ["{{folder}}"] } }""");
 
-        Assert.Single(SensorOptions.Load(_path).WebFolders!);
+        Assert.Single(StartupFile.LoadSensor(_path).WebFolders!);
     }
 
     [Fact]
-    public void Works_without_a_file() => Assert.Null(SensorOptions.Load(_path + ".missing").WebLogs.Iis);
+    public void Works_without_a_file() => Assert.Null(StartupFile.LoadSensor(_path + ".missing").WebLogs.Iis);
 
     [Theory]
     [InlineData("{")]
@@ -42,6 +43,6 @@ public sealed class SensorOptionsTests : IDisposable
     {
         File.WriteAllText(_path, content);
 
-        Assert.Throws<InvalidSensorOptionsException>(() => SensorOptions.Load(_path));
+        Assert.Throws<InvalidStartupFileException>(() => StartupFile.LoadSensor(_path));
     }
 }

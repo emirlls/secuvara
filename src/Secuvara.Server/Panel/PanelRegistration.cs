@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.HostFiltering;
 using Microsoft.AspNetCore.Server.Kestrel.Core;
 using Microsoft.Extensions.FileProviders;
 using Secuvara.Application.Reports;
+using Secuvara.Contracts.Startup;
 using Secuvara.Server.Panel.Endpoints;
 using Secuvara.Server.Storage;
 
@@ -131,24 +132,7 @@ internal static class PanelRegistration
     {
         if (options.UsesHttps)
         {
-            listen.UseHttps(LoadCertificate(options));
-        }
-    }
-
-    private static X509Certificate2 LoadCertificate(PanelOptions options)
-    {
-        try
-        {
-            using var certificate = X509Certificate2.CreateFromPemFile(
-                options.CertificatePath!, options.CertificateKeyPath!);
-
-            // Windows cannot use a key that only exists in memory.
-            return X509CertificateLoader.LoadPkcs12(certificate.Export(X509ContentType.Pkcs12), password: null);
-        }
-        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException
-            or System.Security.Cryptography.CryptographicException)
-        {
-            throw new InvalidStartupFileException($"The certificate cannot be used. {exception.Message}", exception);
+            listen.UseHttps(options.LoadCertificate());
         }
     }
 

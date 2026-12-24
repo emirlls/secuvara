@@ -53,6 +53,19 @@ internal static class SmtpCommand
         return command;
     }
 
+    /// <exception cref="RefusedException">The password was not saved.</exception>
+    public static async Task SetPasswordAsync(IpcEndpoint endpoint, string password, CancellationToken cancellationToken)
+    {
+        var request = new SetMailPasswordRequest { SystemUser = Caller.SystemUser, Password = password };
+        var reply = await ServerCall.AskAsync(
+            endpoint, async (client, options) => await client.SetMailPasswordAsync(request, options), cancellationToken);
+        Describe(reply);
+    }
+
+    private static string Describe(SetMailPasswordReply reply) => reply.Result == ChangeResult.Saved
+        ? Text.Saved
+        : throw new RefusedException(ExitCode.InvalidValue, Text.PasswordRefused);
+
     private static Task<int> ChangePasswordAsync(
         IpcEndpoint endpoint, ParseResult result, string password, CancellationToken cancellationToken) =>
         ServerCall.RunAsync(
@@ -60,9 +73,7 @@ internal static class SmtpCommand
             result,
             (client, options) => client.SetMailPasswordAsync(
                 new SetMailPasswordRequest { SystemUser = Caller.SystemUser, Password = password }, options),
-            reply => reply.Result == ChangeResult.Saved
-                ? Text.Saved
-                : throw new RefusedException(ExitCode.InvalidValue, Text.PasswordRefused),
+            Describe,
             cancellationToken);
 
     private static Command CreateTest(IpcEndpoint endpoint)
