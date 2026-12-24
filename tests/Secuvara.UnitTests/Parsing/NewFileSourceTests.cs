@@ -93,6 +93,9 @@ public sealed class NewFileSourceTests : IDisposable
                 <Command>powershell.exe</Command><Arguments>-enc AAAA</Arguments></Exec></Actions></Task>
                 """));
         Assert.Null(AutostartText.OfWindowsTask("not xml"));
+        Assert.Equal(
+            "/tmp/x --daemon",
+            AutostartText.OfDesktop("[Desktop Entry]\n# a comment\nType=Application\nExec=/tmp/x --daemon\nName=X\n"));
     }
 
     private FileWatch Uploads() => FileWatch.Scripts([_root]);
