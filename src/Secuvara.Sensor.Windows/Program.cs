@@ -77,6 +77,20 @@ builder.Services.AddSwitched(
         WindowsProcessEventParser.Parse,
         services.GetRequiredService<ILogger<EventLogSource>>()),
     () => webFolders.Any(Directory.Exists) ? AuditPolicy.FindProcessCreation() : SourceState.NotConfigured);
+builder.Services.AddSwitched(
+    services => new EventLogSource(
+        "processes/commands",
+        "Security",
+        EventLogSource.ProcessQuery,
+        WindowsCommandEventParser.Parse,
+        services.GetRequiredService<ILogger<EventLogSource>>()),
+    AuditPolicy.FindProcessCreation);
+builder.Services.AddSingleton<ILogSource>(services => new EventLogSource(
+    "eventlog/powershell",
+    "Microsoft-Windows-PowerShell/Operational",
+    EventLogSource.PowerShellQuery,
+    WindowsPowerShellEventParser.Parse,
+    services.GetRequiredService<ILogger<EventLogSource>>()));
 builder.Services.AddWindowsFirewallLog(WindowsFirewall.LogPaths, WindowsFirewall.FindState);
 builder.Services.AddFiles<WindowsFileFacts>("files/autostart", new FileWatch(
     CollectedEventTypes.TaskAdded, [tasks], path => !path.StartsWith(ownTasks, StringComparison.OrdinalIgnoreCase), AutostartText.OfWindowsTask));

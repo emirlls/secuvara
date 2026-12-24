@@ -57,7 +57,9 @@ public sealed class LabelledLogsTests(ITestOutputHelper output)
             LogKind.Sshd => SshdMessageParser.Parse(text) is { } login
                 ? new CollectedEvent(login.Type, time, reference, login.SourceIp, login.User, text)
                 : null,
-            LogKind.Windows => WindowsSecurityEventParser.Parse(text),
+            LogKind.Windows => WindowsSecurityEventParser.Parse(text)
+                ?? WindowsCommandEventParser.Parse(text)
+                ?? WindowsPowerShellEventParser.Parse(text),
             LogKind.Accounts => AccountMessageParser.Parse(text) is { } added
                 ? new CollectedEvent("account.administrator-added", time, reference, null, added.By, text)
                 : null,

@@ -38,6 +38,12 @@ public static class EventTypes
     /// <summary>The web server started a command line.</summary>
     public const string WebServerShell = "process.web-server-shell";
 
+    /// <summary>A command line that matches a way attackers abuse built-in programs.</summary>
+    public const string SuspiciousCommand = "process.suspicious-command";
+
+    /// <summary>A PowerShell script with contents that attackers typically use.</summary>
+    public const string SuspiciousPowerShell = "powershell.suspicious";
+
     /// <summary>A program appeared in a folder where visitors store files.</summary>
     public const string ScriptUploaded = "file.uploaded-script";
 

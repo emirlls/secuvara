@@ -173,3 +173,17 @@ AV-002:
     - Check who turned the protection off and when.
     - If it was not expected, turn the protection back on at once.
     - Look at what else happened on the machine at that time, such as a new program or persistence.
+HOST-007:
+  title: A built-in program was used in an unusual way
+  description: A program that Windows trusts (such as certutil, mshta, regsvr32 or bitsadmin) was called in a way attackers use to download files or run code. Because these tools are signed, this method is chosen to avoid being checked. It can, more rarely, be a legitimate administrative task.
+  advice:
+    - Look at the command line and the downloaded address in the evidence.
+    - Investigate who ran the command, and with which account.
+    - If it is unfamiliar, examine the machine and look for the downloaded file.
+HOST-008:
+  title: A PowerShell script with suspicious contents ran
+  description: A PowerShell script contained things attackers typically use, such as downloading and running code from the internet, an encoded command, or an AMSI bypass. It is a strong sign when command-line logging is on, but some management tools can produce similar patterns.
+  advice:
+    - Look at the piece of the script in the evidence; what is it trying to do?
+    - Investigate where the script came from and who ran it.
+    - If it is unfamiliar, isolate the machine and examine it.
