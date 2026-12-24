@@ -23,8 +23,6 @@ internal static class UserAccountsRegistration
                 options.Password.RequireLowercase = false;
                 options.Password.RequireUppercase = false;
                 options.Password.RequireNonAlphanumeric = false;
-                options.Lockout.MaxFailedAccessAttempts = 5;
-                options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
             })
             .AddEntityFrameworkStores<SecuvaraDbContext>()
             .AddTokenProvider<AuthenticatorTokenProvider<PanelUser>>(TokenOptions.DefaultAuthenticatorProvider);

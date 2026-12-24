@@ -5,8 +5,8 @@ using Secuvara.Application.Users;
 
 namespace Secuvara.Infrastructure.Users;
 
-/// <summary>Accounts on top of ASP.NET Core Identity, which handles passwords, lockout and codes.</summary>
-internal sealed class UserAccounts(UserManager<PanelUser> users) : IUserAccounts
+/// <summary>Accounts on top of ASP.NET Core Identity, which handles passwords and codes.</summary>
+internal sealed class UserAccounts(UserManager<PanelUser> users, TimeProvider timeProvider) : IUserAccounts
 {
     private const int MfaCodeLength = 6;
 
@@ -158,18 +158,28 @@ internal sealed class UserAccounts(UserManager<PanelUser> users) : IUserAccounts
     /// <summary>Counts a failure, and refuses even correct input while the account is locked.</summary>
     private async Task<bool> CountAsync(PanelUser user, bool isCorrect, bool isComplete)
     {
-        if (await users.IsLockedOutAsync(user))
+        var now = timeProvider.GetUtcNow();
+
+        if (user.LockoutEnd > now)
         {
             return false;
         }
 
+        // Identity can only lock for the same time again and again.
         if (!isCorrect)
         {
-            Ensure(await users.AccessFailedAsync(user));
+            var isForgotten = user.LockoutEnd < now - SignInDelay.ForgottenAfter;
+            user.AccessFailedCount = isForgotten ? 1 : user.AccessFailedCount + 1;
+            user.LockoutEnd = SignInDelay.After(user.AccessFailedCount) is var delay && delay > TimeSpan.Zero
+                ? now + delay
+                : null;
+            Ensure(await users.UpdateAsync(user));
         }
-        else if (isComplete)
+        else if (isComplete && user.AccessFailedCount > 0)
         {
-            Ensure(await users.ResetAccessFailedCountAsync(user));
+            user.AccessFailedCount = 0;
+            user.LockoutEnd = null;
+            Ensure(await users.UpdateAsync(user));
         }
 
         return isCorrect;

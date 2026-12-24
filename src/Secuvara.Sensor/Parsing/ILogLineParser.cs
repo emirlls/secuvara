@@ -12,6 +12,10 @@ internal interface ILogLineParser
     /// <summary>Returns null when the line is of no interest or not in the expected format.</summary>
     CollectedEvent? Parse(string line, string sourceRef);
 
+    /// <summary>Differs from <see cref="Parse"/> when one line can stand for several events.</summary>
+    IReadOnlyList<CollectedEvent> ParseAll(string line, string sourceRef) =>
+        Parse(line, sourceRef) is { } collected ? [collected] : [];
+
     /// <summary>Whether a line for which there is no event is at least in the expected format.</summary>
     bool IsIrrelevant(string line) => false;
 }

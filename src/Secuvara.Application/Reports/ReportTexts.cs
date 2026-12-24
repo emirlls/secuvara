@@ -168,7 +168,7 @@ internal sealed partial record ReportTexts
     /// <summary>Names a log the way people talk about what it belongs to.</summary>
     public string DescribeTarget(string source) => source switch
     {
-        "journal/sshd" => "SSH",
+        "journal/sshd" or "syslog/auth" => "SSH",
         "eventlog/Security" => WindowsLogon,
         "web/nginx" => Format(Website, "nginx"),
         "web/apache" => Format(Website, "Apache"),

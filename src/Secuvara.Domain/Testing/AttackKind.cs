@@ -27,14 +27,14 @@ public static class AttackKinds
     private static readonly Dictionary<AttackKind, Traits> s_traits = new()
     {
         [AttackKind.PortScan] = new(["SCAN-001"], ["firewall/"]),
-        [AttackKind.PasswordGuessing] = new(["AUTH-001", "AUTH-002", "AUTH-003"], ["journal/sshd", "eventlog/Security"]),
+        [AttackKind.PasswordGuessing] = new(["AUTH-001", "AUTH-002", "AUTH-003"], ["journal/sshd", "syslog/auth", "eventlog/Security"]),
         [AttackKind.WebScan] = new(["WEB-001", "WEB-002"], ["web/"]),
         [AttackKind.SqlInjection] = new(["WEB-003"], ["web/"]),
         [AttackKind.PathTraversal] = new(["WEB-004"], ["web/"]),
         [AttackKind.SensitiveFile] = new(["WEB-005"], ["web/"]),
         [AttackKind.FileUpload] = new(["HOST-005", "WEB-006"], ["files/web", "web/"]),
         [AttackKind.CommandExecution] = new(["HOST-004"], ["processes/webserver"]),
-        [AttackKind.NewAdministrator] = new(["HOST-001"], ["journal/accounts", "eventlog/Security"]),
+        [AttackKind.NewAdministrator] = new(["HOST-001"], ["journal/accounts", "syslog/auth", "eventlog/Security"]),
         [AttackKind.Autostart] = new(["HOST-002", "HOST-003"], ["files/autostart", "eventlog/System"]),
         [AttackKind.GatewaySpoofing] = new(["ARP-001", "ARP-002", "ARP-003"], ["net/"]),
         [AttackKind.LogClearing] = new(["SELF-002"], ["eventlog/Security"]),

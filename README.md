@@ -200,6 +200,8 @@ secuvara incidents show 1
 
 Logins are read from the Security event log on Windows and from the OpenSSH messages in the systemd journal on Linux. Both require administrator rights or root.
 
+A Linux that keeps no journal, for example with `Storage=none`, is read from `/var/log/auth.log` or `/var/log/secure` instead. This happens by itself; `secuvara status` then says "Working" for `syslog/auth`. Prefer the journal where you can: it records who really wrote a message, while any user of the machine can write a false line into these files with `logger`.
+
 ### Port scans and traces on the machine
 
 New administrators, services and scheduled tasks, and new scripts in upload folders are noticed without any setup. Two sources only work if the operating system writes what they need. Until then, `secuvara status` and the page "Coverage" say "Turned off".
@@ -273,12 +275,12 @@ secuvara network approve 192.168.1.1 00:1a:2b:3c:4d:5e
 
 **Known limits**
 
-- Windows does not always record the address of a failed logon. Such failures are counted together for the whole machine, and a later successful login cannot be linked to them.
+- Windows does not always record the address of a failed logon. For remote desktop, the address is then looked up in the log of that service, and the evidence says `IpFrom=RdpCoreTS`. If several addresses are possible, none is chosen. Failures without an address are counted together for the whole machine, and a later successful login cannot be linked to them.
 - Web attacks are recognized by the address of a request. Data sent in its body is not in the logs, and the logs do not show whether an attack worked.
 - IIS writes its log with a delay, so its events arrive up to a minute late.
 - Rotated logs may be compressed with gzip. Other formats are not read. With `copytruncate`, `logrotate` itself loses the lines written while it copies.
 - Only IPv4 neighbors in the network segments of the watched machines are visible. An attack between two other devices usually is not.
-- On Linux, only SSH logins are covered, and only on systems that use the systemd journal.
+- On Linux, only SSH logins are covered. Port scans are only noticed on systems that use the systemd journal.
 - Failed SSH public keys are ignored, because ordinary clients try several keys.
 
 ## Prove that it works
@@ -360,6 +362,8 @@ secuvara report generate --period 7d --lang tr --output report.html
 ## Web panel
 
 The panel opens with what needs attention now. "Live" shows every finding within seconds and can be paused and filtered. "Trends" compares the last 7, 30 or 90 days: incidents by day, how far they got, and the most frequent findings, sources and machines. The panel also shows incidents with their evidence, the network, reports, what Secuvara can and cannot see, rules, mail, settings, users, penetration tests and an audit log. It is available in English and Turkish, with a light and a dark theme; both can be switched on every page, and before signing in.
+
+After five wrong passwords or codes in a row, an account is locked for one minute. Every further failure doubles that, up to 15 minutes; a successful sign-in ends it. Somebody who knows a name can keep that account locked, so do not open the panel to the internet. A new setup code, see below, always lets you back in.
 
 There is no default password. Create the first administrator with a code that only an administrator or root of the machine can request, then open the address it prints:
 

@@ -33,8 +33,9 @@ string[] webFolders = options.WebFolders ?? ["/var/www", "/srv/www", "/srv/http"
 
 builder.Services.AddSystemd();
 builder.Services.AddSensor(createChannel);
-builder.Services.AddSingleton<ILogSource>(_ => JournalSources.CreateLogins());
-builder.Services.AddSingleton<ILogSource>(_ => JournalSources.CreateAccounts(LinuxAccounts.FindName));
+builder.Services.AddSwitched(_ => JournalSources.CreateLogins(), LinuxSwitches.Journal);
+builder.Services.AddSwitched(_ => JournalSources.CreateAccounts(LinuxAccounts.FindName), LinuxSwitches.Journal);
+builder.Services.AddAuthLog(LinuxSwitches.AuthLogs, LinuxSwitches.AuthLog);
 builder.Services.AddSwitched(
     services => JournalSources.CreateFirewall(services.GetRequiredService<TimeProvider>()), LinuxSwitches.Firewall);
 builder.Services.AddAuditLog(LinuxAccounts.FindName, () => LinuxSwitches.Audit(webFolders));
