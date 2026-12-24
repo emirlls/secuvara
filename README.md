@@ -293,7 +293,7 @@ secuvara selftest
 
 This leaves two harmless traces and waits until Secuvara has read them: one refused login of an account that does not exist, and one web request that looks like SQL injection. They go to the machine itself; there is no option for another address. The traces carry a random mark, so they never become incidents, mails or statistics. The page "Coverage" shows the last result.
 
-The command ends with exit code 9 when a trace was not noticed. On Windows, check that the audit policy "Logon" includes failures. A website that only answers to its own name may log the request somewhere else.
+The command ends with exit code 9 when a trace was not noticed. On Windows, check that the audit policy "Logon" includes failures, and that the feature "HTTP Logging" of IIS is installed. Without it, IIS writes no log. A website that only answers to its own name may log the request somewhere else.
 
 The login test covers SSH on port 22 on Linux and a network login on Windows. One refused login is not an attack, so it only proves that the log is read. Port scans, changes on the machine and ARP are not tested, because that would change the machine or the network.
 

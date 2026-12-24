@@ -140,6 +140,12 @@ jobs:
         with:
           name: packages-${{ matrix.packages }}
           path: packages
+      - name: Let IIS write a log
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          Install-WindowsFeature Web-Http-Logging | Format-List Success, RestartNeeded
+          Restart-Service W3SVC
       - name: Test on Windows
         if: runner.os == 'Windows'
         run: |

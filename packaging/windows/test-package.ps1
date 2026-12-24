@@ -19,11 +19,9 @@ function Fail($message) {
     Write-Host '-- web server'
     Get-NetTCPConnection -State Listen -LocalPort 80, 443 -ErrorAction SilentlyContinue |
         ForEach-Object { "$($_.LocalAddress):$($_.LocalPort) $((Get-Process -Id $_.OwningProcess).Name)" } | Write-Host
-    foreach ($url in 'http://127.0.0.1/', 'https://127.0.0.1/') { curl.exe --insecure --silent --max-time 5 --head $url | Write-Host }
     Get-Service W3SVC, WAS -ErrorAction SilentlyContinue | ForEach-Object { "$($_.Name) $($_.Status)" } | Write-Host
-    netsh.exe http show servicestate view=requestq verbose=no | Select-String 'HTTPS?://|Process|Log' | Select-Object -First 25 | Out-String | Write-Host
     $sites = "$env:windir\System32\inetsrv\config\applicationHost.config"
-    if (Test-Path $sites) { Select-String -Path $sites -Pattern '<logFile|<log |LogFile|<binding |httpLogging|<site ' | ForEach-Object Line | Write-Host }
+    if (Test-Path $sites) { Select-String -Path $sites -Pattern '<logFile|HttpLoggingModule|<site ' | ForEach-Object Line | Write-Host }
     Get-ChildItem "$env:SystemDrive\inetpub\logs", "$env:windir\System32\LogFiles\HTTPERR" -Recurse -File -ErrorAction SilentlyContinue |
         ForEach-Object { "$($_.FullName) $($_.Length)"; Get-Content $_.FullName -Tail 2 } | Write-Host
     cmd.exe /c "`"$cli`" status 2>nul" | Write-Host
