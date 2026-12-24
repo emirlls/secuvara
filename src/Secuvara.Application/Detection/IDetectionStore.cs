@@ -21,6 +21,13 @@ public interface IDetectionStore
     /// <summary>Returns the highest incident ID in use, or zero.</summary>
     Task<long> GetLastIncidentIdAsync(CancellationToken cancellationToken);
 
+    /// <summary>
+    /// Returns one event for each source a sensor's accounts have signed in from since the given time,
+    /// so that a novelty rule knows which sources are already familiar.
+    /// </summary>
+    Task<IReadOnlyList<SecurityEvent>> LoadKnownLoginSourcesAsync(
+        long sensorId, IReadOnlyCollection<string> eventTypes, DateTimeOffset since, CancellationToken cancellationToken);
+
     Task<IReadOnlySet<string>> FindKnownReferencesAsync(
         EventSource source, IReadOnlyCollection<string> sourceRefs, CancellationToken cancellationToken);
 

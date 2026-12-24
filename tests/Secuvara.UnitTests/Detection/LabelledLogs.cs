@@ -47,6 +47,8 @@ internal static class LabelledLogs
         Windows("password spraying in a domain", "AUTH-002", Repeat(12, 4, i => Logon(4625, $"user{i}", "3", Attacker))),
         Windows("a guessed RDP password", "AUTH-003",
             [.. Repeat(12, 3, _ => Logon(4625, "anna", "10", Attacker)), (40, Logon(4624, "anna", "10", Attacker))]),
+        Windows("a login from a place never seen before", "AUTH-004",
+            [.. Repeat(3, 3600, _ => Logon(4624, "cathy", "10", Visitor)), (20000, Logon(4624, "cathy", "10", Attacker))]),
         Windows("the security log is cleared", "SELF-002", [(0, LogCleared)]),
 
         // Scanners

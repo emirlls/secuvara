@@ -151,11 +151,30 @@ public sealed class EventIngestion(
             .DefaultIfEmpty(TimeSpan.Zero)
             .Max();
 
-        var history = await store.LoadHistoryAsync(sensorId, memory, timeProvider.GetUtcNow(), cancellationToken);
+        var now = timeProvider.GetUtcNow();
+        var history = await store.LoadHistoryAsync(sensorId, memory, now, cancellationToken);
         var engine = new DetectionEngine(_enabledRules, values.RuleExceptions);
 
         engine.Restore(history.Events, history.Alerts);
+        await TeachKnownSourcesAsync(engine, sensorId, now, cancellationToken);
         return _engines[sensorId] = engine;
+    }
+
+    // Novelty rules need the sources an account is already known to use, from further back than the
+    // ordinary memory reaches, so that only a later, unfamiliar source is reported.
+    private async Task TeachKnownSourcesAsync(
+        DetectionEngine engine, long sensorId, DateTimeOffset now, CancellationToken cancellationToken)
+    {
+        var novelty = _enabledRules.Select(rule => rule.Condition).OfType<NoveltyCondition>().ToList();
+
+        if (novelty.Count == 0)
+        {
+            return;
+        }
+
+        var types = novelty.Select(condition => condition.EventType).Distinct().ToArray();
+        var since = now - novelty.Max(condition => condition.Learning);
+        engine.LearnSources(await store.LoadKnownLoginSourcesAsync(sensorId, types, since, cancellationToken));
     }
 
     // The sensor repeats a batch when the answer to it got lost.

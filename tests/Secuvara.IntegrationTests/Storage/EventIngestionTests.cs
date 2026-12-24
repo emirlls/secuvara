@@ -119,6 +119,23 @@ public sealed class EventIngestionTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task A_login_from_a_new_place_is_reported_even_after_a_restart()
+    {
+        // The account's usual source is learned, and one login from it does not alarm.
+        await IngestAsync("p1", [Event(0, EventTypes.AuthenticationSuccess, "203.0.113.7")]);
+        Assert.Empty(await Incidents.ListAsync(10, Token));
+
+        await RestartAsync();
+
+        // After a restart the usual network is still familiar, but a different one is reported.
+        await IngestAsync("p2", [Event(100, EventTypes.AuthenticationSuccess, "203.0.113.90")]);
+        Assert.Empty(await Incidents.ListAsync(10, Token));
+
+        await IngestAsync("p3", [Event(200, EventTypes.AuthenticationSuccess, "198.51.100.4")]);
+        Assert.Equal(["AUTH-004"], Assert.Single(await Incidents.ListAsync(10, Token)).RuleIds);
+    }
+
+    [Fact]
     public async Task Incident_numbers_continue_after_a_restart()
     {
         await IngestAsync("p1", Failures(0, 10, "203.0.113.1"));

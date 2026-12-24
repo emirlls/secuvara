@@ -20,6 +20,9 @@ public enum AttackKind
 
     /// <summary>Something that no rule looks for.</summary>
     Other = 12,
+
+    /// <summary>A sign-in from a source the account has not been seen from before.</summary>
+    NewSourceLogin = 13,
 }
 
 public static class AttackKinds
@@ -38,6 +41,7 @@ public static class AttackKinds
         [AttackKind.Autostart] = new(["HOST-002", "HOST-003", "HOST-006"], ["files/autostart", "files/startup", "autorun/registry", "eventlog/System"]),
         [AttackKind.GatewaySpoofing] = new(["ARP-001", "ARP-002", "ARP-003"], ["net/"]),
         [AttackKind.LogClearing] = new(["SELF-002"], ["eventlog/Security"]),
+        [AttackKind.NewSourceLogin] = new(["AUTH-004"], ["journal/sshd", "syslog/auth", "eventlog/Security"]),
         [AttackKind.Other] = new([], []),
     };
 
