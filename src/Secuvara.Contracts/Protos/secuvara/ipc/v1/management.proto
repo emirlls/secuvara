@@ -21,7 +21,11 @@ service Management {
   rpc ListSettings (ListSettingsRequest) returns (ListSettingsReply);
   rpc ChangeSetting (ChangeSettingRequest) returns (ChangeSettingReply);
   rpc ListRules (ListRulesRequest) returns (ListRulesReply);
-  rpc SetRuleEnabled (SetRuleEnabledRequest) returns (SetRuleEnabledReply);
+  rpc SetRuleEnabled (SetRuleEnabledRequest) returns (RuleChangeReply);
+  rpc SetRuleThreshold (SetRuleThresholdRequest) returns (RuleChangeReply);
+  rpc ListRuleExceptions (ListRuleExceptionsRequest) returns (ListRuleExceptionsReply);
+  rpc AddRuleException (AddRuleExceptionRequest) returns (RuleChangeReply);
+  rpc RemoveRuleException (RemoveRuleExceptionRequest) returns (RuleChangeReply);
 
   rpc GetNetwork (GetNetworkRequest) returns (GetNetworkReply);
   rpc ApproveGateway (GatewayApprovalRequest) returns (GatewayApprovalReply);
@@ -267,6 +271,34 @@ message Rule {
   string title = 2;
   Severity severity = 3;
   bool is_enabled = 4;
+  // Not set for a rule that does not count.
+  RuleThreshold threshold = 5;
+  // The threshold that comes with the rule.
+  RuleThreshold original_threshold = 6;
+  // The number of exceptions that apply now.
+  int32 exceptions = 7;
+}
+
+message RuleThreshold {
+  int32 count = 1;
+  int32 minutes = 2;
+}
+
+message RuleException {
+  // Chosen by the server.
+  int32 id = 1;
+  string rule_id = 2;
+  // Everything that is set has to match.
+  optional string source = 3;
+  optional string user = 4;
+  // A path, a file or a service. May end with "*".
+  optional string target = 5;
+  string reason = 6;
+  // Not set when it does not end by itself.
+  google.protobuf.Timestamp expires_at = 7;
+  string created_by = 8;
+  google.protobuf.Timestamp created_at = 9;
+  bool is_active = 10;
 }
 
 message SetRuleEnabledRequest {
@@ -275,7 +307,45 @@ message SetRuleEnabledRequest {
   bool is_enabled = 3;
 }
 
-message SetRuleEnabledReply {}
+message SetRuleThresholdRequest {
+  string system_user = 1;
+  string id = 2;
+  // Not set to go back to the threshold that comes with the rule.
+  RuleThreshold threshold = 3;
+}
+
+message ListRuleExceptionsRequest {}
+
+message ListRuleExceptionsReply {
+  repeated RuleException exceptions = 1;
+}
+
+message AddRuleExceptionRequest {
+  string system_user = 1;
+  RuleException exception = 2;
+}
+
+message RemoveRuleExceptionRequest {
+  string system_user = 1;
+  int32 id = 2;
+}
+
+message RuleChangeReply {
+  RuleError error = 1;
+}
+
+enum RuleError {
+  RULE_ERROR_UNSPECIFIED = 0;
+  RULE_ERROR_NONE = 1;
+  RULE_ERROR_NO_THRESHOLD = 2;
+  RULE_ERROR_INVALID_THRESHOLD = 3;
+  RULE_ERROR_NOTHING_EXCEPTED = 4;
+  RULE_ERROR_INVALID_SOURCE = 5;
+  RULE_ERROR_INVALID_TARGET = 6;
+  RULE_ERROR_NO_REASON = 7;
+  RULE_ERROR_ALREADY_EXPIRED = 8;
+  RULE_ERROR_TOO_MANY_EXCEPTIONS = 9;
+}
 
 message GetNetworkRequest {}
 

@@ -1,3 +1,5 @@
+using Secuvara.Domain.Detection;
+
 namespace Secuvara.Application.Settings;
 
 /// <summary>Settings that take effect while the server is running.</summary>
@@ -42,6 +44,15 @@ public sealed record PanelSettings
     public int MailDigestHour { get; init; } = 8;
 
     public IReadOnlyList<string> DisabledRules { get; init; } = [];
+
+    /// <summary>The thresholds that differ from those of the rules, by rule ID.</summary>
+    public IReadOnlyDictionary<string, RuleThreshold> RuleThresholds { get; init; } =
+        new Dictionary<string, RuleThreshold>();
+
+    public IReadOnlyList<RuleException> RuleExceptions { get; init; } = [];
+
+    /// <summary>Keeps the number of a removed exception from being used again.</summary>
+    public int LastExceptionId { get; init; }
 }
 
 /// <param name="Version">Grows with every change, so that nobody overwrites a change they did not see.</param>

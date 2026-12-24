@@ -33,9 +33,9 @@ internal static class Text
 
     public static string BackupRefused => Get();
 
-    public static string BackupRestoreDescription => Get();
-
     public static string BackupRestored => Get();
+
+    public static string BackupRestoreDescription => Get();
 
     public static string BackupSavedFormat => Get();
 
@@ -81,9 +81,9 @@ internal static class Text
 
     public static string Daily => Get();
 
-    public static string DataDeleteDescription => Get();
-
     public static string DataDeleted => Get();
+
+    public static string DataDeleteDescription => Get();
 
     public static string DataDescription => Get();
 
@@ -100,6 +100,42 @@ internal static class Text
     public static string Enabled => Get();
 
     public static string EvidenceFormat => Get();
+
+    public static string Exception => Get();
+
+    public static string ExceptionAddDescription => Get();
+
+    public static string ExceptionAlreadyExpired => Get();
+
+    public static string ExceptionBy => Get();
+
+    public static string ExceptionDescription => Get();
+
+    public static string ExceptionEnd => Get();
+
+    public static string ExceptionExpired => Get();
+
+    public static string ExceptionIdDescription => Get();
+
+    public static string ExceptionListDescription => Get();
+
+    public static string ExceptionNotFoundFormat => Get();
+
+    public static string ExceptionReason => Get();
+
+    public static string ExceptionReasonDescription => Get();
+
+    public static string ExceptionRemoveDescription => Get();
+
+    public static string Exceptions => Get();
+
+    public static string ExceptionSourceDescription => Get();
+
+    public static string ExceptionTargetDescription => Get();
+
+    public static string ExceptionUntilDescription => Get();
+
+    public static string ExceptionUserDescription => Get();
 
     public static string FailureCertificateRefused => Get();
 
@@ -159,6 +195,10 @@ internal static class Text
 
     public static string InvalidAddressFormat => Get();
 
+    public static string InvalidExceptionSource => Get();
+
+    public static string InvalidExceptionTarget => Get();
+
     public static string InvalidJoinCode => Get();
 
     public static string InvalidLimitFormat => Get();
@@ -181,6 +221,8 @@ internal static class Text
 
     public static string InvalidServerAddressFormat => Get();
 
+    public static string InvalidThreshold => Get();
+
     public static string InvalidTimeFormat => Get();
 
     public static string InvalidValueFormat => Get();
@@ -195,15 +237,15 @@ internal static class Text
 
     public static string JoinDescription => Get();
 
+    public static string JoinedElsewhere => Get();
+
+    public static string JoinedFormat => Get();
+
     public static string JoinInstructionsFormat => Get();
 
     public static string JoinServerDescription => Get();
 
     public static string JoinServerUnreachableFormat => Get();
-
-    public static string JoinedElsewhere => Get();
-
-    public static string JoinedFormat => Get();
 
     public static string JsonOptionDescription => Get();
 
@@ -275,6 +317,10 @@ internal static class Text
 
     public static string Never => Get();
 
+    public static string NoExceptionReason => Get();
+
+    public static string NoExceptions => Get();
+
     public static string NoIncidents => Get();
 
     public static string NoPentestActions => Get();
@@ -285,13 +331,15 @@ internal static class Text
 
     public static string NoSensors => Get();
 
-    public static string NoUsers => Get();
-
     public static string NotAcceptedFormat => Get();
+
+    public static string NothingExcepted => Get();
 
     public static string NotJoined => Get();
 
     public static string NotListening => Get();
+
+    public static string NoUsers => Get();
 
     public static string Outcome => Get();
 
@@ -335,9 +383,9 @@ internal static class Text
 
     public static string PentestOutputDescription => Get();
 
-    public static string PentestRemoveDescription => Get();
-
     public static string PentestRemoved => Get();
+
+    public static string PentestRemoveDescription => Get();
 
     public static string PentestShowDescription => Get();
 
@@ -371,9 +419,9 @@ internal static class Text
 
     public static string RecipientNotFoundFormat => Get();
 
-    public static string RecipientRemoveDescription => Get();
-
     public static string RecipientRemoved => Get();
+
+    public static string RecipientRemoveDescription => Get();
 
     public static string RecipientSetDescription => Get();
 
@@ -405,17 +453,31 @@ internal static class Text
 
     public static string Rule => Get();
 
+    public static string RuleCountDescription => Get();
+
     public static string RuleDisableDescription => Get();
 
     public static string RuleEnableDescription => Get();
 
+    public static string RuleHasNoThreshold => Get();
+
     public static string RuleIdDescription => Get();
 
+    public static string RuleMinutesDescription => Get();
+
     public static string RuleNotFoundFormat => Get();
+
+    public static string RuleResetDescription => Get();
 
     public static string RulesDescription => Get();
 
     public static string RulesListDescription => Get();
+
+    public static string RuleThresholdDescription => Get();
+
+    public static string RuleThresholdFormat => Get();
+
+    public static string RuleThresholdUsage => Get();
 
     public static string Saved => Get();
 
@@ -433,9 +495,9 @@ internal static class Text
 
     public static string SelfTestNoRuleFormat => Get();
 
-    public static string SelfTestNoWebsite => Get();
-
     public static string SelfTestNotLeft => Get();
+
+    public static string SelfTestNoWebsite => Get();
 
     public static string SelfTestReplaced => Get();
 
@@ -563,6 +625,10 @@ internal static class Text
 
     public static string TestSentFormat => Get();
 
+    public static string Threshold => Get();
+
+    public static string TooManyExceptions => Get();
+
     public static string TooManyPentests => Get();
 
     public static string TooManyRecipients => Get();
@@ -622,6 +688,12 @@ internal static class Text
 
     public static string MfaReset(string name) =>
         string.Format(CultureInfo.CurrentCulture, MfaResetFormat, name);
+
+    public static string ExceptionNotFound(int id) =>
+        string.Format(CultureInfo.CurrentCulture, ExceptionNotFoundFormat, id);
+
+    public static string RuleThreshold(int count, int minutes) =>
+        string.Format(CultureInfo.CurrentCulture, RuleThresholdFormat, count, minutes);
 
     public static string RuleNotFound(string id) =>
         string.Format(CultureInfo.CurrentCulture, RuleNotFoundFormat, id);

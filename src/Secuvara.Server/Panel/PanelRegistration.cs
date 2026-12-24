@@ -110,6 +110,7 @@ internal static class PanelRegistration
         api.MapSelfTests();
         api.MapMail();
         api.MapSettings();
+        api.MapRules();
         api.MapUsers();
         api.MapAudit();
         api.MapFallback(() => Results.NotFound()).AllowAnonymous();

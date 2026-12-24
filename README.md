@@ -148,7 +148,18 @@ The other machine is now called `web-1` everywhere, and an attacker who shows up
 | `SELF-001` | The sensor or one of its data sources stopped working | High |
 | `SELF-002` | The Windows security log was cleared | Critical |
 
-The exact thresholds are in [rules](rules). Alerts about the same source, account or file become one incident, which tells step by step what happened, for example a guessed password followed by a new administrator. In the panel, a finding that only looked related can be moved to its own incident.
+The original thresholds are in [rules](rules). Alerts about the same source, account or file become one incident, which tells step by step what happened, for example a guessed password followed by a new administrator. In the panel, a finding that only looked related can be moved to its own incident.
+
+When something harmless keeps being reported, make an exception instead of turning the rule off. It applies to one rule and names an address or network, a user, or a path, file or service; if it names several, all of them have to match. It needs a reason and can end by itself. A finding in the panel has a link that fills in the form. Exceptions and changed thresholds are written to the audit log, and the score card of a penetration test says when an exception may be why something was missed.
+
+```bash
+secuvara rules list
+secuvara rules threshold AUTH-001 --count 20 --minutes 5
+secuvara rules exception add WEB-002 --source 10.0.0.5 --reason "Our own scanner" --until 2027-03-01T00:00
+secuvara rules exception list
+```
+
+In failed logins, the user is what somebody typed. An exception for a user alone also hides attacks on that account, so name the address too.
 
 ```bash
 secuvara incidents list
@@ -327,7 +338,7 @@ secuvara user setup-code
 | Role | May |
 |---|---|
 | Viewer | See incidents, without log excerpts |
-| Analyst | Also see evidence, change the status of incidents, write notes, approve gateways, enter the actions of testers and download reports |
+| Analyst | Also see evidence, change the status of incidents, write notes, approve gateways, make exceptions, enter the actions of testers and download reports |
 | Administrator | Also manage settings, rules, mail and users, let machines join and revoke them, allow penetration tests, and read the audit log. Requires an authenticator app. |
 
 The panel listens on `http://127.0.0.1:8470`. To change that, create `/etc/secuvara/secuvara.json` or `%ProgramData%\Secuvara\config\secuvara.json` and restart the server:

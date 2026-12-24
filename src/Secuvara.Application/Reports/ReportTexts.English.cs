@@ -69,6 +69,7 @@ internal sealed partial record ReportTexts
             [MissReason.NoRule] = "No rule looks for this.",
             [MissReason.RuleOff] = "The rule for this is turned off now.",
             [MissReason.SourceOff] = "No log with traces of this can be read now.",
+            [MissReason.Excepted] = "An exception of the rule may cover this.",
             [MissReason.DataDeleted] = "Too old to judge: incidents of that time have been deleted.",
         },
         Severity = "Severity",

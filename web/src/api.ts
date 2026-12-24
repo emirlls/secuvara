@@ -12,6 +12,7 @@ export type Permission =
   | 'viewEvidence'
   | 'handleIncidents'
   | 'approveGateways'
+  | 'manageExceptions'
   | 'exportReports'
   | 'managePentests'
   | 'manageSettings'
@@ -223,7 +224,7 @@ export interface PentestAction {
   description: string;
   outcome: 'detected' | 'onlyOthers' | 'missed' | 'waiting';
   /** A likely reason why it was not detected, or null when none is known. */
-  reason: 'noRule' | 'ruleOff' | 'sourceOff' | 'dataDeleted' | null;
+  reason: 'noRule' | 'ruleOff' | 'sourceOff' | 'excepted' | 'dataDeleted' | null;
   basis: { incidentId: number; ruleId: string }[];
 }
 
@@ -253,6 +254,28 @@ export interface Rule {
   severity: Severity;
   mitreTechniques: string[];
   isEnabled: boolean;
+  /** Null for a rule that does not count. */
+  threshold: Threshold | null;
+  originalThreshold: Threshold | null;
+  exceptions: number;
+}
+
+export interface Threshold {
+  count: number;
+  minutes: number;
+}
+
+export interface RuleException {
+  id: number;
+  ruleId: string;
+  source: string | null;
+  user: string | null;
+  target: string | null;
+  reason: string;
+  createdBy: string;
+  createdAt: string;
+  expiresAt: string | null;
+  isActive: boolean;
 }
 
 export interface Settings {

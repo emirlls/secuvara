@@ -1,12 +1,10 @@
 using Secuvara.Application.Access;
 using Secuvara.Application.Audit;
-using Secuvara.Application.Detection;
 
 namespace Secuvara.Application.Settings;
 
 /// <summary>Changes settings for the command line and the web panel alike.</summary>
-public sealed class SettingsAdministration(
-    ISettingsStore store, RuleCatalog rules, EventIngestion ingestion, TimeProvider timeProvider)
+public sealed class SettingsAdministration(ISettingsStore store, TimeProvider timeProvider)
 {
     public Task<VersionedSettings> GetAsync(CancellationToken cancellationToken) => store.GetAsync(cancellationToken);
 
@@ -60,43 +58,6 @@ public sealed class SettingsAdministration(
             }
         }
     }
-
-    /// <summary>Returns false when there is no such rule.</summary>
-    public async Task<bool> SetRuleEnabledAsync(
-        Actor actor, string ruleId, bool enabled, CancellationToken cancellationToken)
-    {
-        if (rules.Rules.All(rule => rule.Id != ruleId))
-        {
-            return false;
-        }
-
-        while (true)
-        {
-            var (before, version) = await store.GetAsync(cancellationToken);
-
-            if (before.DisabledRules.Contains(ruleId) != enabled)
-            {
-                return true;
-            }
-
-            var after = before with
-            {
-                DisabledRules = enabled
-                    ? [.. before.DisabledRules.Where(id => id != ruleId)]
-                    : [.. before.DisabledRules, ruleId],
-            };
-            var audit = Entry(
-                actor, AuditActions.RuleEnabledChanged, ruleId, OnOff(!enabled), OnOff(enabled));
-
-            if (await store.TrySaveAsync(after, version, [audit], cancellationToken))
-            {
-                await ingestion.ReloadRulesAsync(cancellationToken);
-                return true;
-            }
-        }
-    }
-
-    private static string OnOff(bool enabled) => enabled ? "on" : "off";
 
     private AuditEntry Entry(Actor actor, string action, string target, string before, string after) =>
         AuditEntry.Create(timeProvider.GetUtcNow(), actor, action, target, before, after);

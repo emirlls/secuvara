@@ -25,6 +25,8 @@ public sealed record DetectionRule
     public required RuleCondition Condition { get; init; }
 
     public IReadOnlyList<string> MitreTechniques { get; init; } = [];
+
+    public DetectionRule WithThreshold(RuleThreshold threshold) => this with { Condition = Condition.WithThreshold(threshold) };
 }
 
 public enum RuleGrouping

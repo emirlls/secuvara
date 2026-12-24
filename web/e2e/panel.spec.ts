@@ -77,6 +77,8 @@ test('an administrator sets up the panel, handles an attack and changes settings
 
   await test.step('sign in again', async () => {
     await page.getByRole('button', { name: 'Sign out' }).click();
+    // The menu has the same buttons and stays until the session has ended.
+    await expect(page.getByLabel('User name')).toBeVisible();
     await page.getByRole('button', { name: 'Dark' }).click();
     await page.getByLabel('User name').fill('admin');
     await page.getByLabel('Password').fill(password);
@@ -213,6 +215,27 @@ test('an administrator sets up the panel, handles an attack and changes settings
     await page.getByRole('button', { name: 'Import', exact: true }).click();
     await expect(page.getByText('Detected: 0 of 1 actions')).toBeVisible();
     await expect(page.getByText('<b>nmap</b>')).toBeVisible();
+  });
+
+  await test.step('keep something harmless out of a rule and change a threshold', async () => {
+    await page.goto('/incidents/1');
+    await page.getByRole('link', { name: /^Do not report this any more/ }).first().click();
+    await expect(page.getByLabel('Address or network')).toHaveValue('203.0.113.7');
+    await page.getByLabel('Address or network').fill('10.0.0.0/8');
+    await page.getByLabel('Reason').fill('Our own <b>scanner</b>');
+    await page.getByRole('button', { name: 'Add exception' }).click();
+    await expect(page.getByText('This is not an address or network.')).toBeVisible();
+    await page.getByLabel('Address or network').fill('10.0.0.5');
+    await page.getByRole('button', { name: 'Add exception' }).click();
+    await expect(page.getByRole('cell', { name: '10.0.0.5/32' })).toBeVisible();
+    await expect(page.getByText('Our own <b>scanner</b>')).toBeVisible();
+
+    await page.getByLabel('Change threshold: AUTH-002').click();
+    await page.getByRole('spinbutton', { name: 'Count' }).fill('12');
+    await page.getByRole('button', { name: 'Save changes' }).click();
+    await expect(page.getByText('Threshold: 12 within 10 minutes. Changed; originally 8')).toBeVisible();
+    await page.getByRole('button', { name: 'Restore original threshold' }).click();
+    await expect(page.getByText('Changed; originally')).toBeHidden();
   });
 
   await test.step('read and download a report', async () => {

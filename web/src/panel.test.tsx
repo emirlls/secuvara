@@ -1,11 +1,11 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';
-import type { Machine } from './api';
+import type { Alert, Machine } from './api';
 import { Perimeter } from './components/Perimeter';
 import { axisOf, roundUp } from './components/scale';
 import { isWatched } from './coverage';
 import { type Language, languages, translate } from './i18n';
-import { Finding } from './pages/Incident';
+import { exceptionLink, Finding } from './pages/Incident';
 
 const placeholders = (text: string) => [...text.matchAll(/\{\w+\}/g)].map(([name]) => name).sort();
 
@@ -91,4 +91,12 @@ test('the picture of the attacks says in words that somebody got inside', () => 
 
   expect(renderToStaticMarkup(<Perimeter stages={{ ...none, accessAttempt: 4 }} />)).toContain('None of them left traces inside.');
   expect(renderToStaticMarkup(<Perimeter stages={{ ...none, access: 1, impact: 2 }} />)).toContain('With traces inside: 3');
+});
+
+test('an exception starts with what the finding is about', () => {
+  const alert = { ruleId: 'HOST-002', evidence: [{ user: 'CORP\\deploy' }] } as Alert;
+
+  expect(exceptionLink(alert, '10.0.0.5')).toBe('/rules?rule=HOST-002&source=10.0.0.5');
+  expect(exceptionLink(alert, null)).toBe('/rules?rule=HOST-002&user=CORP%5Cdeploy');
+  expect(exceptionLink({ ...alert, evidence: null }, null)).toBe('/rules?rule=HOST-002');
 });
