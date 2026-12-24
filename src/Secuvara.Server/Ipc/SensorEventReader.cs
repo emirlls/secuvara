@@ -118,6 +118,7 @@ internal static partial class SensorEventReader
             or EventTypes.AdministratorAdded
             or EventTypes.ServiceAdded
             or EventTypes.TaskAdded
+            or EventTypes.AutorunAdded
             or EventTypes.WebServerShell))
         {
             throw Invalid("The event type is not known.");

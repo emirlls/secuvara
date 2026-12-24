@@ -13,7 +13,7 @@ public enum AttackKind
     CommandExecution = 7,
     NewAdministrator = 8,
 
-    /// <summary>A new service or scheduled task.</summary>
+    /// <summary>A new service, scheduled task, or autorun entry.</summary>
     Autostart = 9,
     GatewaySpoofing = 10,
     LogClearing = 11,
@@ -35,7 +35,7 @@ public static class AttackKinds
         [AttackKind.FileUpload] = new(["HOST-005", "WEB-006"], ["files/web", "web/"]),
         [AttackKind.CommandExecution] = new(["HOST-004"], ["processes/webserver"]),
         [AttackKind.NewAdministrator] = new(["HOST-001"], ["journal/accounts", "syslog/auth", "eventlog/Security"]),
-        [AttackKind.Autostart] = new(["HOST-002", "HOST-003"], ["files/autostart", "eventlog/System"]),
+        [AttackKind.Autostart] = new(["HOST-002", "HOST-003", "HOST-006"], ["files/autostart", "files/startup", "autorun/registry", "eventlog/System"]),
         [AttackKind.GatewaySpoofing] = new(["ARP-001", "ARP-002", "ARP-003"], ["net/"]),
         [AttackKind.LogClearing] = new(["SELF-002"], ["eventlog/Security"]),
         [AttackKind.Other] = new([], []),

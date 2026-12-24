@@ -75,6 +75,9 @@ builder.Services.AddWindowsFirewallLog(WindowsFirewall.LogPaths, WindowsFirewall
 builder.Services.AddFiles<WindowsFileFacts>("files/autostart", new FileWatch(
     CollectedEventTypes.TaskAdded, [tasks], path => !path.StartsWith(ownTasks, StringComparison.OrdinalIgnoreCase), AutostartText.OfWindowsTask));
 builder.Services.AddFiles<WindowsFileFacts>("files/web", FileWatch.Scripts(webFolders));
+builder.Services.AddFiles<WindowsFileFacts>("files/startup", new FileWatch(
+    CollectedEventTypes.AutorunAdded, WindowsStartup.Folders(), _ => true, Describe: null));
+builder.Services.AddAutorun("autorun/registry", WindowsRegistryAutorun.Read);
 builder.Services.AddNetwork<IpHelperNeighborTable>();
 builder.Services.AddIisLogs("web/iis", options.WebLogs.Iis ?? WebLogOptions.DefaultIis);
 

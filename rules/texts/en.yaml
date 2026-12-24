@@ -75,6 +75,13 @@ HOST-005:
     - Open the file in an editor, not in a browser, and check whether it belongs to the website.
     - If not, block access to it, keep a copy and look for more files with the same date.
     - Configure the web server so that it never runs scripts in upload folders.
+HOST-006:
+  title: A program was set to run at every start
+  description: A program will now run by itself whenever the machine or a user starts, through a registry autorun key or a startup folder. Attackers favour this because it needs no privileges, and some programs use it legitimately.
+  advice:
+    - Check whether software was installed at that time.
+    - Look at the command in the evidence. Downloads and unreadable text are suspicious.
+    - If nobody knows it, remove the entry and look for how it got there.
 SCAN-001:
   title: One source is trying many ports
   description: The same source tried many different ports, all of which the firewall refused. This is how attackers find out which services exist. On the internet this happens all the time. From inside your own network it deserves attention. Only what the firewall refuses is visible, and very slow scans are not noticed.

@@ -10,6 +10,7 @@ internal static class CollectedEventTypes
     public const string AdministratorAdded = "account.administrator-added";
     public const string ServiceAdded = "host.service-added";
     public const string TaskAdded = "host.task-added";
+    public const string AutorunAdded = "host.autorun-added";
     public const string WebServerShell = "process.web-server-shell";
 
     /// <summary>A script appeared in the folder of a website. The server decides whether it belongs there.</summary>

@@ -32,6 +32,9 @@ public static class EventTypes
     /// <summary>A program will be started at certain times from now on.</summary>
     public const string TaskAdded = "host.task-added";
 
+    /// <summary>A program will run at every start, from a registry autorun key or a startup folder.</summary>
+    public const string AutorunAdded = "host.autorun-added";
+
     /// <summary>The web server started a command line.</summary>
     public const string WebServerShell = "process.web-server-shell";
 
