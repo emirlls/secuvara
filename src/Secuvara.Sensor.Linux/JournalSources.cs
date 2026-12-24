@@ -21,10 +21,7 @@ internal static class JournalSources
         [.. programs.SelectMany(program => new[] { "+", "_UID=0", $"_COMM={program}" }).Skip(1)];
 
     private static CollectedEvent? ToLogin(JournalEntry entry) =>
-        SshdMessageParser.Parse(entry.Message) is { } attempt
-            ? new CollectedEvent(
-                attempt.Type, entry.TimeUtc, entry.Cursor, attempt.SourceIp, attempt.User, $"sshd: {entry.Message}")
-            : null;
+        SshdMessageParser.Parse(entry.Message)?.ToEvent(entry.Message, entry.TimeUtc, entry.Cursor);
 
     private static CollectedEvent? ToNewAdministrator(JournalEntry entry, Func<string, string?> findUser)
     {
@@ -36,15 +33,6 @@ internal static class JournalSources
         // The message names root after "sudo". Whoever logged in says more.
         var by = (entry.LoginUserId is { } id ? findUser(id) : null) ?? added.By;
 
-        return new CollectedEvent(
-            CollectedEventTypes.AdministratorAdded,
-            entry.TimeUtc,
-            entry.Cursor,
-            SourceIp: null,
-            by,
-            by is null ? entry.Message : $"{entry.Message} (by {by})")
-        {
-            Target = added.Account,
-        };
+        return (added with { By = by }).ToEvent(entry.Message, entry.TimeUtc, entry.Cursor);
     }
 }

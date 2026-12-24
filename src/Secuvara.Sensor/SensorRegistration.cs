@@ -41,6 +41,11 @@ public static class SensorRegistration
         this IServiceCollection services, string name, IReadOnlyList<string> paths) =>
         services.AddLogFiles(name, paths, _ => new IisLogParser());
 
+    /// <summary>Adds the log about logins and accounts of a Linux without a journal.</summary>
+    public static IServiceCollection AddAuthLog(
+        this IServiceCollection services, IReadOnlyList<string> paths, Func<SourceState> findState) =>
+        services.AddLogFiles("syslog/auth", paths, time => new AuthLogParser(time), findState);
+
     /// <summary>Adds the log of the audit system of Linux.</summary>
     /// <param name="services">Where to add it.</param>
     /// <param name="findUser">Finds the name for the number of an account.</param>

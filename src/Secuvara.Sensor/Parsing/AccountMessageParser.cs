@@ -4,7 +4,19 @@ namespace Secuvara.Sensor.Parsing;
 
 /// <param name="Account">The account that got the rights.</param>
 /// <param name="By">Who gave them, when the message says so.</param>
-public sealed record NewAdministrator(string Account, string? By);
+public sealed record NewAdministrator(string Account, string? By)
+{
+    internal CollectedEvent ToEvent(string message, DateTimeOffset time, string sourceRef) => new(
+        CollectedEventTypes.AdministratorAdded,
+        time,
+        sourceRef,
+        SourceIp: null,
+        By,
+        By is null ? message : $"{message} (by {By})")
+    {
+        Target = Account,
+    };
+}
 
 /// <summary>Reads the messages of useradd, usermod and gpasswd.</summary>
 public static partial class AccountMessageParser

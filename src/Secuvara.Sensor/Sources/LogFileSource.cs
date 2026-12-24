@@ -20,6 +20,9 @@ internal sealed partial class LogFileSource(
 
     private const int CheckedFiles = 5;
 
+    /// <summary>The server refuses more at once.</summary>
+    private const int MaxBatchSize = 1000;
+
     public string Name => name;
 
     public TimeSpan PollInterval { get; init; } = TimeSpan.FromSeconds(1);
@@ -39,7 +42,8 @@ internal sealed partial class LogFileSource(
         }
 
         CheckFormat(log);
-        yield return new LogBatch([], log.Position);
+        var confirmed = log.Position;
+        yield return new LogBatch([], confirmed);
 
         var unreadable = 0;
 
@@ -52,9 +56,9 @@ internal sealed partial class LogFileSource(
 
                 foreach (var line in lines)
                 {
-                    if (Parse(parser, line, file) is { } collected)
+                    if (Parse(parser, line, file) is { Count: > 0 } collected)
                     {
-                        events.Add(collected);
+                        events.AddRange(collected);
                         unreadable = 0;
                     }
                     else if (parser.IsIrrelevant(line.Text))
@@ -67,7 +71,15 @@ internal sealed partial class LogFileSource(
                     }
                 }
 
-                yield return new LogBatch(events, log.Position);
+                // Only the last part moves the position. The server recognizes parts it already has.
+                while (events.Count > MaxBatchSize)
+                {
+                    yield return new LogBatch(events[..MaxBatchSize], confirmed);
+                    events.RemoveRange(0, MaxBatchSize);
+                }
+
+                confirmed = log.Position;
+                yield return new LogBatch(events, confirmed);
                 cancellationToken.ThrowIfCancellationRequested();
             }
 
@@ -114,7 +126,7 @@ internal sealed partial class LogFileSource(
         }
 
         var parser = CreateParser(file, end: lines[0].Offset);
-        return lines.Any(line => Parse(parser, line, file) is not null || parser.IsIrrelevant(line.Text));
+        return lines.Any(line => Parse(parser, line, file).Count > 0 || parser.IsIrrelevant(line.Text));
     }
 
     private ILogLineParser CreateParser(LogFile file, long end)
@@ -134,15 +146,15 @@ internal sealed partial class LogFileSource(
 
     // The offset alone is not enough, because the next file has the same ones. The name of the
     // file would not do either, because it changes.
-    private static CollectedEvent? Parse(ILogLineParser parser, LogLine line, LogFile file)
+    private static IReadOnlyList<CollectedEvent> Parse(ILogLineParser parser, LogLine line, LogFile file)
     {
         if (parser.ReadHeader(line.Text))
         {
-            return null;
+            return [];
         }
 
         var hash = SHA256.HashData(Encoding.UTF8.GetBytes($"{file.Directory}\n{line.Text}")).AsSpan(0, 8);
-        return parser.Parse(line.Text, $"{line.Offset}-{Convert.ToHexStringLower(hash)}");
+        return parser.ParseAll(line.Text, $"{line.Offset}-{Convert.ToHexStringLower(hash)}");
     }
 
     private static bool IsContent(LogLine line) => line.Text.Length > 0 && line.Text[0] != '#';

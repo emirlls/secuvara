@@ -303,6 +303,34 @@ public sealed class LogFileSourceTests : IDisposable
         Assert.Equal(SourceState.Failed, (await Assert.ThrowsAsync<LogSourceException>(() => OpenAsync())).State);
     }
 
+    // The server refuses more than 1000 events at once, and the sensor would be stuck.
+    [Fact]
+    public async Task Lines_that_stand_for_many_events_are_sent_in_parts()
+    {
+        var log = Path.Combine(_directory, "auth.log");
+        File.WriteAllText(log, "2026-01-01T12:00:00Z web-1 cron[1]: start\n");
+        var source = new LogFileSource(
+            "syslog/test", [log], () => new AuthLogParser(TimeProvider.System), TimeProvider.System, NullLogger<LogFileSource>.Instance)
+        { PollInterval = TimeSpan.FromMilliseconds(20) };
+        await using var batches = source.ReadAsync(null, Token).GetAsyncEnumerator(Token);
+        Assert.True(await batches.MoveNextAsync());
+        var start = batches.Current.Position;
+        File.AppendAllLines(log, Enumerable.Repeat(
+            "2026-01-01T12:00:00Z web-1 sshd[1]: message repeated 100 times: [ Failed password for root from 203.0.113.7 port 1 ssh2]", 25));
+
+        List<LogBatch> read = [];
+        while (read.Sum(batch => batch.Events.Count) < 2500)
+        {
+            Assert.True(await batches.MoveNextAsync());
+            read.Add(batches.Current);
+        }
+
+        Assert.All(read, batch => Assert.InRange(batch.Events.Count, 1, 1000));
+        Assert.Equal(2500, read.SelectMany(batch => batch.Events).Select(e => e.SourceRef).Distinct().Count());
+        Assert.Equal(start, read[0].Position);
+        Assert.NotEqual(start, read[^1].Position);
+    }
+
     private async Task CheckRotationAsync(bool isRunning, Action rotate)
     {
         var first = _next;

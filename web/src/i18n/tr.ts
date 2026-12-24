@@ -556,7 +556,7 @@ export const tr: Texts = {
   'error.unexpected': 'Sunucuda bir sorun oluştu. Ayrıntılar sunucunun günlüğünde.',
   'error.unreachable': 'Sunucu yanıt vermiyor. Secuvara hizmetinin çalıştığını kontrol edin.',
   'error.tooMany': 'Çok fazla deneme yapıldı. Bir dakika bekleyip yeniden deneyin.',
-  'error.signInRefused': 'Ad ya da parola doğru değil veya hesap birkaç dakikalığına kilitli.',
+  'error.signInRefused': 'Ad ya da parola doğru değil veya hesap çok sayıda hata yüzünden en fazla 15 dakikalığına kilitli.',
   'error.wrongCode': 'Bu kod doğru değil ya da daha önce kullanıldı. Sıradaki kodu bekleyin.',
   'error.wrongSetupCode': 'Bu kurulum kodu doğru değil, kullanılmış ya da süresi dolmuş. Yeni bir kod oluşturun.',
   'error.invalid': 'Değerlerden birine izin verilmiyor.',

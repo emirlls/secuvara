@@ -23,6 +23,28 @@ public sealed class WindowsSecurityEventParserTests
     public void A_failed_login_may_have_no_address(string ip) =>
         Assert.Null(WindowsSecurityEventParser.Parse(Logon(4625, "admin", "3", ip))!.SourceIp);
 
+    [Theory]
+    [InlineData("3")]
+    [InlineData("10")]
+    public void The_remote_desktop_service_may_know_a_missing_address(string logonType)
+    {
+        var collected = WindowsSecurityEventParser.Parse(
+            Logon(4625, "admin", logonType, "-"),
+            findRemoteDesktopAddress: time => time.Hour == 12 ? "203.0.113.7" : null)!;
+
+        Assert.Equal("203.0.113.7", collected.SourceIp);
+        Assert.EndsWith("IpFrom=RdpCoreTS", collected.Excerpt, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData(4625, "3", "198.51.100.9")]
+    [InlineData(4625, "8", "-")]
+    [InlineData(4624, "3", "-")]
+    public void The_remote_desktop_service_is_only_asked_when_it_can_help(int id, string logonType, string ip) =>
+        WindowsSecurityEventParser.Parse(
+            Logon(id, "admin", logonType, ip),
+            findRemoteDesktopAddress: _ => throw new InvalidOperationException("Not needed"));
+
     [Fact]
     public void Reads_a_successful_remote_login() =>
         Assert.Equal(

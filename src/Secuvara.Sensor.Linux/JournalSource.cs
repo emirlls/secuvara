@@ -18,7 +18,7 @@ internal sealed class JournalSource(
     string name, IReadOnlyList<string> matches, Func<JournalEntry, CollectedEvent?> parse) : ILogSource
 {
     // A full path, so that a manipulated PATH cannot make root run something else.
-    private const string Journalctl = "/usr/bin/journalctl";
+    public const string Journalctl = "/usr/bin/journalctl";
 
     private const int MaxBatchSize = 200;
 

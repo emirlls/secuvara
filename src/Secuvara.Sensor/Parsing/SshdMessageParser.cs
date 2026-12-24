@@ -2,7 +2,11 @@ using System.Text.RegularExpressions;
 
 namespace Secuvara.Sensor.Parsing;
 
-public sealed record LoginAttempt(string Type, string User, string SourceIp);
+public sealed record LoginAttempt(string Type, string User, string SourceIp)
+{
+    internal CollectedEvent ToEvent(string message, DateTimeOffset time, string sourceRef) =>
+        new(Type, time, sourceRef, SourceIp, User, $"sshd: {message}");
+}
 
 /// <summary>
 /// Reads the messages of OpenSSH. Failed public keys are ignored on purpose: ordinary clients

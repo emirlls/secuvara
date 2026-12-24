@@ -55,7 +55,7 @@ builder.Services.AddSingleton<ILogSource>(services => new EventLogSource(
     "eventlog/Security",
     "Security",
     EventLogSource.SecurityQuery,
-    xml => WindowsSecurityEventParser.Parse(xml, WindowsAccounts.FindName),
+    xml => WindowsSecurityEventParser.Parse(xml, WindowsAccounts.FindName, RemoteDesktopLog.FindAddress),
     services.GetRequiredService<ILogger<EventLogSource>>()));
 builder.Services.AddSingleton<ILogSource>(services => new EventLogSource(
     "eventlog/System",

@@ -554,7 +554,7 @@ export const en = {
   'error.unexpected': 'Something went wrong on the server. Its log contains the details.',
   'error.unreachable': 'The server does not answer. Check that the Secuvara service is running.',
   'error.tooMany': 'Too many attempts. Wait a minute and try again.',
-  'error.signInRefused': 'The name or password is not correct, or the account is locked for a few minutes.',
+  'error.signInRefused': 'The name or password is not correct, or the account is locked for up to 15 minutes after too many failures.',
   'error.wrongCode': 'This code is not correct or was already used. Wait for the next one.',
   'error.wrongSetupCode': 'This setup code is not correct, was already used or has expired. Create a new one.',
   'error.invalid': 'One of the values is not allowed.',

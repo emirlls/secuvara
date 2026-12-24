@@ -17,13 +17,19 @@ public static partial class WindowsSecurityEventParser
 
     /// <param name="xml">The record.</param>
     /// <param name="findAccount">Finds the name for the number (SID) of an account.</param>
-    public static CollectedEvent? Parse(string xml, Func<string, string?>? findAccount = null)
+    /// <param name="findRemoteDesktopAddress">
+    /// Finds the address of a failed login at this time. Windows often leaves it out for remote desktop.
+    /// </param>
+    public static CollectedEvent? Parse(
+        string xml,
+        Func<string, string?>? findAccount = null,
+        Func<DateTimeOffset, string?>? findRemoteDesktopAddress = null)
     {
         var record = WindowsEventRecord.Parse(xml);
 
         return record.Id switch
         {
-            LogonFailed => ParseLogon(record, CollectedEventTypes.AuthenticationFailure),
+            LogonFailed => ParseLogon(record, CollectedEventTypes.AuthenticationFailure, findRemoteDesktopAddress),
             LogonSucceeded => ParseLogon(record, CollectedEventTypes.AuthenticationSuccess),
             LogCleared => ParseLogCleared(record),
             GlobalGroupMemberAdded or LocalGroupMemberAdded or UniversalGroupMemberAdded =>
@@ -32,7 +38,8 @@ public static partial class WindowsSecurityEventParser
         };
     }
 
-    private static CollectedEvent? ParseLogon(WindowsEventRecord record, string type)
+    private static CollectedEvent? ParseLogon(
+        WindowsEventRecord record, string type, Func<DateTimeOffset, string?>? findRemoteDesktopAddress = null)
     {
         var logonType = record.Find("LogonType") ?? string.Empty;
         var user = record.Find("TargetUserName") ?? string.Empty;
@@ -47,7 +54,16 @@ public static partial class WindowsSecurityEventParser
 
         var status = record.Find("Status") is { } code ? $" Status={code}" : string.Empty;
 
-        return Create(record, type, ip, user, $"LogonType={logonType}{status}");
+        var origin = string.Empty;
+
+        // Remote desktop asks for the password over the network first, which has a type of its own.
+        if (ip is null && logonType is "3" or "10" && findRemoteDesktopAddress?.Invoke(record.TimeUtc) is { } found)
+        {
+            ip = found;
+            origin = " IpFrom=RdpCoreTS";
+        }
+
+        return Create(record, type, ip, user, $"LogonType={logonType}{status}{origin}");
     }
 
     private static CollectedEvent ParseLogCleared(WindowsEventRecord record) =>
