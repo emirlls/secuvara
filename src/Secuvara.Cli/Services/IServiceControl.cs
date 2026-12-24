@@ -15,6 +15,14 @@ internal interface IServiceControl
     /// <exception cref="UnauthorizedAccessException">The caller is not an administrator or root.</exception>
     /// <exception cref="ServiceControlException">The service did not stop.</exception>
     void Stop(string service);
+
+    /// <summary>Lets a service that may not use the network connect to this server, from its next start on.</summary>
+    /// <exception cref="UnauthorizedAccessException">The caller is not an administrator or root.</exception>
+    void AllowConnection(string service, string host);
+
+    /// <summary>Undoes <see cref="AllowConnection"/>.</summary>
+    /// <exception cref="UnauthorizedAccessException">The caller is not an administrator or root.</exception>
+    void DenyConnections(string service);
 }
 
 internal sealed class ServiceControlException(string service, Exception? innerException = null)

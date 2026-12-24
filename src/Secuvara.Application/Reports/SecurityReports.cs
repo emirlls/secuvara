@@ -16,7 +16,7 @@ namespace Secuvara.Application.Reports;
 public sealed class SecurityReports(
     IIncidentReader incidents,
     RuleCatalog rules,
-    SensorMonitor sensor,
+    SensorDirectory sensors,
     IAuditLog audit,
     TimeProvider timeProvider)
 {
@@ -101,7 +101,7 @@ public sealed class SecurityReports(
                 texts.Statuses[summary.Incident.Status],
                 texts.Outcomes[summary.Incident.Outcome],
                 summary.Incident.SourceIp ?? string.Empty,
-                summary.Incident.Host,
+                string.Join(", ", summary.Incident.Hosts),
                 FormatForSpreadsheet(summary.Incident.FirstSeenAtUtc),
                 FormatForSpreadsheet(summary.Incident.LastSeenAtUtc),
                 string.Join(' ', summary.RuleIds),
@@ -220,14 +220,9 @@ public sealed class SecurityReports(
 
     private IEnumerable<Block> BlindSpots(ReportTexts texts, IReadOnlyList<IncidentSummary> found)
     {
-        var status = sensor.GetStatus();
-        List<string> blind = status.State switch
-        {
-            SensorState.NeverConnected => [texts.SensorNeverConnected],
-            SensorState.Lost => [texts.SensorLost],
-            _ => [.. status.Sources.Where(source => source.IsBlind)
-                .Select(source => texts.Format(texts.BlindSources[source.State], texts.DescribeTarget(source.Name)))],
-        };
+        var machines = sensors.GetMachines();
+        var blind = machines.SelectMany(machine => BlindSpots(texts, machine.Status)
+            .Select(problem => machines.Count == 1 ? problem : $"{machine.Name}: {problem}")).ToList();
         var losses = found.Count(summary => summary.RuleIds.Contains(VisibilityRule));
 
         yield return new Heading(texts.BlindSpots);
@@ -249,6 +244,14 @@ public sealed class SecurityReports(
 
         yield return new Paragraph(texts.OnlyWatchedSources);
     }
+
+    private static IEnumerable<string> BlindSpots(ReportTexts texts, SensorStatus status) => status.State switch
+    {
+        SensorState.NeverConnected => [texts.SensorNeverConnected],
+        SensorState.Lost => [texts.SensorLost],
+        _ => status.Sources.Where(source => source.IsBlind)
+            .Select(source => texts.Format(texts.BlindSources[source.State], texts.DescribeTarget(source.Name))),
+    };
 
     private IEnumerable<Block> Advice(ReportTexts texts, IReadOnlyList<IncidentSummary> found, string language)
     {

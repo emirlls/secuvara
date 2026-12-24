@@ -2,7 +2,7 @@
 
 Secuvara is a free, self-hosted security detector for small companies. It watches a Windows or Linux server for signs of an attack and explains what it found, with the evidence.
 
-> **Status: early development.** Secuvara detects password attacks, suspicious web requests and changes of the network gateway on the machine it runs on. It can notify people by mail. It has not been tested on real servers for a longer time yet, so do not rely on it to protect anything.
+> **Status: early development.** Secuvara detects password attacks, suspicious web requests and changes of the network gateway on the machine it runs on and on others that [join](#watch-other-machines). It can notify people by mail. It has not been tested on real servers for a longer time yet, so do not rely on it to protect anything.
 
 ## Install
 
@@ -31,7 +31,7 @@ secuvara network show        # Approve the gateway if its hardware address is ri
 secuvara selftest            # Is a refused login and a suspicious request noticed? See "Prove that it works"
 ```
 
-Then set up [mail](#mail-and-reports). Nothing on the machine is changed besides the files of Secuvara: no port is open to the network, no firewall rule is added and no agent is installed elsewhere.
+Then set up [mail](#mail-and-reports). Nothing on the machine is changed besides the files of Secuvara: no port is open to the network, no firewall rule is added and no agent is installed elsewhere. To watch more than one machine, see [below](#watch-other-machines).
 
 | | Windows | Linux |
 |---|---|---|
@@ -51,9 +51,9 @@ secuvara backup create secuvara-backup.db
 secuvara backup restore secuvara-backup.db
 ```
 
-A backup contains everything that is stored: incidents, users, settings and the audit log. It does not contain `secuvara.json`, nor the key of the mail password, which has to be entered again on another machine. It does contain password hashes and the secrets of authenticator apps, so keep it in a safe place.
+A backup contains everything that is stored: incidents, users, settings and the audit log. It does not contain `secuvara.json`, nor the key of the mail password, which has to be entered again on another machine, nor the key by which [other machines](#watch-other-machines) recognize the server. It does contain password hashes and the secrets of authenticator apps, so keep it in a safe place.
 
-Restoring asks first, restarts the server and keeps the previous data in the folder `backups` of the data directory. A file that is damaged or from a newer version is refused, and nothing changes.
+Restoring asks first, restarts the server and keeps the previous data in the folder `backups` of the data directory. A file that is damaged or from a newer version is refused, and nothing changes. An old backup also brings back machines that were revoked since then, so check `secuvara sensors list` afterwards.
 
 ### Upgrade
 
@@ -78,6 +78,50 @@ On Debian and Ubuntu, `sudo apt purge secuvara` asks the same question. Without 
 | `secuvara` | The command line interface. |
 
 They talk over gRPC on a named pipe (Windows) or a Unix domain socket (Linux). Only the service account and administrators or root can connect.
+
+## Watch other machines
+
+One server can watch several machines. Choose one that always runs, because nothing is detected or mailed while it is off. The sensors keep reading where they stopped, but logs that were deleted in the meantime are lost.
+
+1. On the server, add one of its addresses to `secuvara.json` (see "Web panel" for its location) and restart it. Without this section, nobody can connect:
+
+   ```json
+   {
+     "sensors": { "address": "10.0.0.5", "port": 8471 }
+   }
+   ```
+
+2. Allow TCP port 8471 in the firewall of the server, only from the machines that shall join. Do not open it to the internet.
+3. On the server, create a code. It works once, for 30 minutes, and is also available in the panel on the page "Coverage":
+
+   ```bash
+   secuvara sensors add web-1
+   ```
+
+4. Install the same package on the other machine and enter the code there, as an administrator or with `sudo`:
+
+   ```bash
+   secuvara join 10.0.0.5
+   secuvara status
+   ```
+
+The other machine is now called `web-1` everywhere, and an attacker who shows up on several machines becomes one incident. The server that was installed there with the sensor stops working until `secuvara leave`: it has no panel and sends no mail, but its data stays.
+
+`secuvara sensors list` shows all machines, and a lost one is reported like a lost sensor on the server itself. `secuvara sensors revoke web-1` ends the access of a machine at once. Do that first when one was stolen or replaced. Approve the gateway of another machine with `--machine web-1`.
+
+**How it is protected**
+
+- Both sides have a certificate and only accept the one they know, so no certificate authority is needed. The code contains the fingerprint of the server. Give it to nobody else.
+- A sensor can only report. The server cannot send it commands, and the panel cannot be reached on this port.
+- The name of a machine comes from its certificate, not from what it sends. A machine in the wrong hands can lie about itself, but not speak for others or silence them.
+- How much a machine can send is limited: 20 requests and 100 events a second for longer times. Beyond that, its logs are read more slowly.
+
+**Known limits**
+
+- Failures are counted for every machine on its own. An attacker who tries only a few passwords on each of many machines is not noticed.
+- Two branches with the same private addresses can end up in one incident. Move the finding to its own incident in the panel.
+- If the folder `keys` of the server is lost, every machine has to `leave` and `join` again. The same is true after moving to another machine with a backup.
+- `secuvara selftest` only tests the machine of the server.
 
 ## What it detects
 
@@ -190,7 +234,7 @@ secuvara network approve 192.168.1.1 00:1a:2b:3c:4d:5e
 - Web attacks are recognized by the address of a request. Data sent in its body is not in the logs, and the logs do not show whether an attack worked.
 - IIS writes its log with a delay, so its events arrive up to a minute late.
 - Rotated logs may be compressed with gzip. Other formats are not read. With `copytruncate`, `logrotate` itself loses the lines written while it copies.
-- Only IPv4 neighbors in the network segment of this machine are visible. An attack between two other devices usually is not.
+- Only IPv4 neighbors in the network segments of the watched machines are visible. An attack between two other devices usually is not.
 - On Linux, only SSH logins are covered, and only on systems that use the systemd journal.
 - Failed SSH public keys are ignored, because ordinary clients try several keys.
 
@@ -284,7 +328,7 @@ secuvara user setup-code
 |---|---|
 | Viewer | See incidents, without log excerpts |
 | Analyst | Also see evidence, change the status of incidents, write notes, approve gateways, enter the actions of testers and download reports |
-| Administrator | Also manage settings, rules, mail and users, allow penetration tests, and read the audit log. Requires an authenticator app. |
+| Administrator | Also manage settings, rules, mail and users, let machines join and revoke them, allow penetration tests, and read the audit log. Requires an authenticator app. |
 
 The panel listens on `http://127.0.0.1:8470`. To change that, create `/etc/secuvara/secuvara.json` or `%ProgramData%\Secuvara\config\secuvara.json` and restart the server:
 
@@ -330,7 +374,7 @@ The [labelled logs](tests/Secuvara.UnitTests/Detection/LabelledLogs.cs) were wri
 
 ## Privacy
 
-Addresses, account names and access logs can be personal data. Secuvara stores them only on the machine it runs on, deletes them after the retention time and hides the values in the addresses of web requests. Informing employees and complying with laws such as the GDPR or KVKK is up to the company that installs it.
+Addresses, account names and access logs can be personal data. Secuvara stores them only on the machine of the server, deletes them after the retention time and hides the values in the addresses of web requests. Informing employees and complying with laws such as the GDPR or KVKK is up to the company that installs it.
 
 ## Try it on your servers
 
@@ -397,7 +441,7 @@ dotnet ef migrations add <Name> --project src/Secuvara.Infrastructure -o Storage
 | 3 | Permission denied |
 | 4 | The server cannot be reached, or a service is not running |
 | 5 | A value is not valid |
-| 6 | There is no such incident, rule, setting, gateway, user, recipient or penetration test |
+| 6 | There is no such incident, rule, setting, gateway, user, recipient, penetration test or machine |
 | 7 | The mail server did not accept a test mail |
 | 8 | Somebody did not confirm, or another self-test started |
 | 9 | The self-test was not noticed, or a trace could not be left |

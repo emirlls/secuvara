@@ -11,6 +11,9 @@ public sealed class Incident
     /// <summary>Keeps one incident from connecting everything with everything.</summary>
     private const int MaxLinks = 50;
 
+    private const int MaxHosts = 200;
+    private const int NamedHosts = 2;
+
     private Incident()
     {
     }
@@ -21,13 +24,24 @@ public sealed class Incident
 
     public string? SourceIp { get; private set; }
 
-    public string Host { get; private set; } = null!;
+    /// <summary>The machines on which something happened, in the order in which it did.</summary>
+    public IReadOnlyList<string> Hosts { get; private set; } = [];
+
+    /// <summary>The machines on which more than an attempt was seen.</summary>
+    public IReadOnlyList<string> ReachedHosts { get; private set; } = [];
+
+    /// <summary>The machines, short enough for a table.</summary>
+    public string HostText =>
+        string.Join(", ", Hosts.Take(NamedHosts)) + (Hosts.Count > NamedHosts ? $" +{Hosts.Count - NamedHosts}" : string.Empty);
 
     /// <summary>What its alerts have in common with each other or with later ones.</summary>
     public IReadOnlyList<string> Links { get; private set; } = [];
 
     /// <summary>Whether new events made a resolved incident current again.</summary>
     public bool IsReopened { get; private set; }
+
+    /// <summary>Whether new events show that one more machine was reached.</summary>
+    public bool HasSpread { get; private set; }
 
     public Severity Severity { get; private set; }
 
@@ -45,12 +59,12 @@ public sealed class Incident
         {
             Id = id,
             Status = IncidentStatus.New,
-            Host = alert.Host,
             FirstSeenAtUtc = alert.FirstEventAtUtc,
             LastSeenAtUtc = alert.LastEventAtUtc,
         };
 
         incident.Include(alert);
+        incident.HasSpread = false;
         return incident;
     }
 
@@ -58,7 +72,7 @@ public sealed class Incident
     public void Recalculate(IReadOnlyCollection<Alert> alerts)
     {
         var status = Status;
-        (Severity, Stage, Outcome, SourceIp, Links) = (default, default, default, null, []);
+        (Severity, Stage, Outcome, SourceIp, Links, Hosts, ReachedHosts) = (default, default, default, null, [], [], []);
         (FirstSeenAtUtc, LastSeenAtUtc) = (DateTimeOffset.MaxValue, DateTimeOffset.MinValue);
 
         foreach (var alert in alerts)
@@ -67,7 +81,7 @@ public sealed class Incident
         }
 
         // Nothing new happened.
-        (Status, IsReopened) = (status, false);
+        (Status, IsReopened, HasSpread) = (status, false, false);
     }
 
     /// <summary>Adds an alert, or takes over what changed in one that already belongs here.</summary>
@@ -76,6 +90,14 @@ public sealed class Incident
         alert.IncidentId = Id;
         SourceIp ??= alert.SourceIp;
         Links = [.. Links.Union(alert.Links).Take(MaxLinks)];
+        Hosts = [.. Hosts.Union([alert.Host]).Take(MaxHosts)];
+
+        if (IsMoreThanAttempt(alert) && !ReachedHosts.Contains(alert.Host) && ReachedHosts.Count < MaxHosts)
+        {
+            ReachedHosts = [.. ReachedHosts, alert.Host];
+            HasSpread = true;
+        }
+
         Severity = Max(Severity, alert.Severity);
         Stage = Max(Stage, alert.Stage);
         Outcome = Max(Outcome, alert.Outcome);
@@ -89,6 +111,9 @@ public sealed class Incident
             IsReopened = true;
         }
     }
+
+    private static bool IsMoreThanAttempt(Alert alert) =>
+        alert.Stage >= AttackStage.Access || alert.Outcome >= AttackOutcome.LikelySucceeded;
 
     private static T Max<T>(T left, T right) where T : struct, Enum =>
         Comparer<T>.Default.Compare(left, right) >= 0 ? left : right;

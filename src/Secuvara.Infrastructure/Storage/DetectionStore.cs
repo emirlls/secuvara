@@ -9,40 +9,45 @@ namespace Secuvara.Infrastructure.Storage;
 internal sealed class DetectionStore(IDbContextFactory<SecuvaraDbContext> contextFactory)
     : IDetectionStore, IRetentionStore
 {
-    public async Task<string?> GetPositionAsync(string source, CancellationToken cancellationToken)
+    public async Task<string?> GetPositionAsync(EventSource source, CancellationToken cancellationToken)
     {
         await using var context = await contextFactory.CreateDbContextAsync(cancellationToken);
-        return (await context.Positions.FindAsync([source], cancellationToken))?.Position;
+        return (await context.Positions.FindAsync([source.SensorId, source.Name], cancellationToken))?.Position;
     }
 
     public async Task<DetectionHistory> LoadHistoryAsync(
-        TimeSpan duration, DateTimeOffset now, CancellationToken cancellationToken)
+        long sensorId, TimeSpan duration, DateTimeOffset now, CancellationToken cancellationToken)
     {
         await using var context = await contextFactory.CreateDbContextAsync(cancellationToken);
 
         var end = await context.Events
-            .Where(e => e.OccurredAtUtc <= now)
+            .Where(e => e.SensorId == sensorId && e.OccurredAtUtc <= now)
             .MaxAsync(e => (DateTimeOffset?)e.OccurredAtUtc, cancellationToken) ?? now;
         var since = end - duration;
 
         return new DetectionHistory(
             await context.Events.AsNoTracking()
-                .Where(e => e.OccurredAtUtc >= since)
+                .Where(e => e.SensorId == sensorId && e.OccurredAtUtc >= since)
                 .OrderBy(e => e.OccurredAtUtc)
                 .ToListAsync(cancellationToken),
             await context.Alerts.AsNoTracking()
-                .Where(a => a.LastEventAtUtc >= since)
-                .ToListAsync(cancellationToken),
-            await context.Incidents.MaxAsync(i => (long?)i.Id, cancellationToken) ?? 0);
+                .Where(a => a.SensorId == sensorId && a.LastEventAtUtc >= since)
+                .ToListAsync(cancellationToken));
+    }
+
+    public async Task<long> GetLastIncidentIdAsync(CancellationToken cancellationToken)
+    {
+        await using var context = await contextFactory.CreateDbContextAsync(cancellationToken);
+        return await context.Incidents.MaxAsync(i => (long?)i.Id, cancellationToken) ?? 0;
     }
 
     public async Task<IReadOnlySet<string>> FindKnownReferencesAsync(
-        string source, IReadOnlyCollection<string> sourceRefs, CancellationToken cancellationToken)
+        EventSource source, IReadOnlyCollection<string> sourceRefs, CancellationToken cancellationToken)
     {
         await using var context = await contextFactory.CreateDbContextAsync(cancellationToken);
 
         return await context.Events
-            .Where(e => e.Source == source && sourceRefs.Contains(e.SourceRef))
+            .Where(e => e.SensorId == source.SensorId && e.Source == source.Name && sourceRefs.Contains(e.SourceRef))
             .Select(e => e.SourceRef)
             .ToHashSetAsync(cancellationToken);
     }
@@ -174,13 +179,18 @@ internal sealed class DetectionStore(IDbContextFactory<SecuvaraDbContext> contex
             return;
         }
 
-        if (await context.Positions.FindAsync([result.Source], cancellationToken) is { } existing)
+        if (await context.Positions.FindAsync([result.Source.SensorId, result.Source.Name], cancellationToken) is { } existing)
         {
             existing.Position = result.Position;
         }
         else
         {
-            context.Positions.Add(new SourcePosition { Source = result.Source, Position = result.Position });
+            context.Positions.Add(new SourcePosition
+            {
+                SensorId = result.Source.SensorId,
+                Source = result.Source.Name,
+                Position = result.Position,
+            });
         }
     }
 }

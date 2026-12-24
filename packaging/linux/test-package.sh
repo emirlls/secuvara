@@ -123,6 +123,34 @@ exit_code=0; secuvara backup restore "$backup.broken" --yes || exit_code=$?
 expect "broken backup" "$exit_code" 5
 expect "setting after a broken backup" "$(setting)" 90
 
+step "Report to another server"
+# Plays the other machine with a second server that has its own data, configuration and socket.
+other=$(mktemp -d)
+elsewhere=(env SECUVARA_CONFIG="$other/secuvara.json" SECUVARA_DATA_DIRECTORY="$other/data"
+  SECUVARA_IPC_ENDPOINT="$other/ipc/server.sock" SECUVARA_PANEL__PORT=8480 SECUVARA_SENSORS__ADDRESS=127.0.0.1)
+"${elsewhere[@]}" /usr/lib/secuvara/secuvara-server > "$other/log" 2>&1 &
+other_server=$!
+for _ in $(seq 60); do "${elsewhere[@]}" secuvara status > /dev/null 2>&1 && break; sleep 0.5; done
+code=$("${elsewhere[@]}" secuvara sensors add lab-1 | tail -n 1 | tr -d ' ')
+echo "$code" | secuvara join 127.0.0.1 --yes
+expect "connection file" "$(stat -c '%U %a' /etc/secuvara/sensor-connection.json)" "root 600"
+for _ in $(seq 60); do
+  "${elsewhere[@]}" secuvara sensors list | grep -F Connected > /dev/null && break
+  sleep 0.5
+done
+"${elsewhere[@]}" secuvara sensors list | tee "$other/list"
+grep -F Connected "$other/list" > /dev/null || { cat "$other/log" >&2; fail "the sensor did not connect to the other server"; }
+wait_for "reports to 127.0.0.1:8471"
+if ss --no-header --listening --tcp | grep 127.0.0.1:8470; then fail "the own server still listens"; fi
+secuvara leave --yes
+wait_for "Connected (v$first_version)"
+[ ! -e /etc/secuvara/sensor-connection.json ] || fail "leaving kept the connection file"
+[ ! -e /etc/systemd/system/secuvara-sensor.service.d/secuvara-join.conf ] || fail "the sensor may still use the network"
+expect "setting after leaving" "$(setting)" 90
+kill "$other_server"
+wait "$other_server" || true
+rm -r "$other"
+
 step "Upgrade"
 echo '{ "panel": { "port": 8471 } }' > /etc/secuvara/secuvara.json
 apt-get install --yes --quiet "$newer"

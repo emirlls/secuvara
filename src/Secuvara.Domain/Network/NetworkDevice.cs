@@ -7,6 +7,9 @@ public sealed class NetworkDevice
     {
     }
 
+    /// <summary>The sensor that sees it.</summary>
+    public long SensorId { get; private set; }
+
     public string Interface { get; private set; } = null!;
 
     public string Address { get; private set; } = null!;
@@ -33,8 +36,9 @@ public sealed class NetworkDevice
     /// <summary>Whether it uses the hardware address of a gateway without being one.</summary>
     public bool SharesGatewayMac { get; internal set; }
 
-    internal static NetworkDevice Discover(Neighbor neighbor, DateTimeOffset now) => new()
+    internal static NetworkDevice Discover(long sensorId, Neighbor neighbor, DateTimeOffset now) => new()
     {
+        SensorId = sensorId,
         Interface = neighbor.Interface,
         Address = neighbor.Address,
         Mac = neighbor.Mac,

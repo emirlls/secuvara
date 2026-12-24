@@ -52,10 +52,13 @@ internal sealed class LogFile : IDisposable
     public string Position => string.Create(CultureInfo.InvariantCulture, $"{_prefixHash}.{_prefixLength}.{Offset}");
 
     /// <summary>Continues with a <see cref="Position"/> whose file is yet to be found.</summary>
-    public static LogFile Restore(string position) => position.Split('.') is [var hash, var length, var offset]
-        ? new LogFile(
-            int.Parse(length, CultureInfo.InvariantCulture), hash, long.Parse(offset, CultureInfo.InvariantCulture))
-        : throw new FormatException("The position is not valid.");
+    public static LogFile Restore(string position) =>
+        position.Split('.') is [var hash, var length, var offset]
+        && int.TryParse(length, NumberStyles.None, CultureInfo.InvariantCulture, out var prefixLength)
+        && prefixLength <= MaxPrefixLength
+        && long.TryParse(offset, NumberStyles.None, CultureInfo.InvariantCulture, out var start)
+            ? new LogFile(prefixLength, hash, start)
+            : throw new FormatException("The position is not valid.");
 
     public FileMatch Compare(string directory, LogContent content)
     {

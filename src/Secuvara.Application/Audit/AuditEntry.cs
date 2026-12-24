@@ -50,6 +50,8 @@ public static class AuditActions
     public const string PentestActionsAdded = "pentest.actionsAdded";
     public const string PentestActionRemoved = "pentest.actionRemoved";
     public const string SelfTestStarted = "selfTest.started";
+    public const string SensorJoined = "sensor.joined";
+    public const string SensorRevoked = "sensor.revoked";
     public const string BackupCreated = "backup.created";
     public const string BackupRestored = "backup.restored";
 }

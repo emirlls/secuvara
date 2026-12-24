@@ -13,6 +13,8 @@ internal static class Text
 
     public static string Allowed => Get();
 
+    public static string AlreadyJoined => Get();
+
     public static string ApprovalNotFoundFormat => Get();
 
     public static string ApprovedBy => Get();
@@ -45,6 +47,8 @@ internal static class Text
 
     public static string CannotWriteFileFormat => Get();
 
+    public static string ClockWrongFormat => Get();
+
     public static string Confidence => Get();
 
     public static string ConfidenceHigh => Get();
@@ -63,9 +67,15 @@ internal static class Text
 
     public static string ConfirmDeleteFormat => Get();
 
+    public static string ConfirmJoinFormat => Get();
+
+    public static string ConfirmLeave => Get();
+
     public static string ConfirmPromptFormat => Get();
 
     public static string ConfirmRestoreFormat => Get();
+
+    public static string ConfirmRevokeFormat => Get();
 
     public static string ConfirmWord => Get();
 
@@ -149,6 +159,8 @@ internal static class Text
 
     public static string InvalidAddressFormat => Get();
 
+    public static string InvalidJoinCode => Get();
+
     public static string InvalidLimitFormat => Get();
 
     public static string InvalidMacFormat => Get();
@@ -165,11 +177,33 @@ internal static class Text
 
     public static string InvalidRecipient => Get();
 
+    public static string InvalidSensorNameFormat => Get();
+
+    public static string InvalidServerAddressFormat => Get();
+
     public static string InvalidTimeFormat => Get();
 
     public static string InvalidValueFormat => Get();
 
     public static string InvalidWait => Get();
+
+    public static string JoinCodeLabel => Get();
+
+    public static string JoinCodePrompt => Get();
+
+    public static string JoinCodeRefused => Get();
+
+    public static string JoinDescription => Get();
+
+    public static string JoinInstructionsFormat => Get();
+
+    public static string JoinServerDescription => Get();
+
+    public static string JoinServerUnreachableFormat => Get();
+
+    public static string JoinedElsewhere => Get();
+
+    public static string JoinedFormat => Get();
 
     public static string JsonOptionDescription => Get();
 
@@ -187,9 +221,15 @@ internal static class Text
 
     public static string LastSeenTitle => Get();
 
+    public static string LeaveDescription => Get();
+
+    public static string Left => Get();
+
     public static string LimitOptionDescription => Get();
 
     public static string Mac => Get();
+
+    public static string Machine => Get();
 
     public static string MailConfigured => Get();
 
@@ -227,6 +267,8 @@ internal static class Text
 
     public static string NetworkEmpty => Get();
 
+    public static string NetworkMachineDescription => Get();
+
     public static string NetworkRevokeDescription => Get();
 
     public static string NetworkShowDescription => Get();
@@ -241,7 +283,15 @@ internal static class Text
 
     public static string NoRecipients => Get();
 
+    public static string NoSensors => Get();
+
     public static string NoUsers => Get();
+
+    public static string NotAcceptedFormat => Get();
+
+    public static string NotJoined => Get();
+
+    public static string NotListening => Get();
 
     public static string Outcome => Get();
 
@@ -285,9 +335,9 @@ internal static class Text
 
     public static string PentestOutputDescription => Get();
 
-    public static string PentestRemoved => Get();
-
     public static string PentestRemoveDescription => Get();
+
+    public static string PentestRemoved => Get();
 
     public static string PentestShowDescription => Get();
 
@@ -341,6 +391,8 @@ internal static class Text
 
     public static string ReportSavedFormat => Get();
 
+    public static string ReportsToFormat => Get();
+
     public static string Role => Get();
 
     public static string RoleAdministrator => Get();
@@ -381,9 +433,9 @@ internal static class Text
 
     public static string SelfTestNoRuleFormat => Get();
 
-    public static string SelfTestNotLeft => Get();
-
     public static string SelfTestNoWebsite => Get();
+
+    public static string SelfTestNotLeft => Get();
 
     public static string SelfTestReplaced => Get();
 
@@ -401,11 +453,29 @@ internal static class Text
 
     public static string SensorLost => Get();
 
+    public static string SensorNameDescription => Get();
+
+    public static string SensorNameTakenFormat => Get();
+
     public static string SensorNeverConnected => Get();
+
+    public static string SensorNotFoundFormat => Get();
+
+    public static string SensorRevokedFormat => Get();
+
+    public static string SensorsAddDescription => Get();
+
+    public static string SensorsDescription => Get();
+
+    public static string SensorsListDescription => Get();
+
+    public static string SensorsRevokeDescription => Get();
 
     public static string Server => Get();
 
     public static string ServerError => Get();
+
+    public static string ServerPlaceholder => Get();
 
     public static string ServerRunning => Get();
 
@@ -633,6 +703,39 @@ internal static class Text
 
     public static string SelfTestSeen(string source) =>
         string.Format(CultureInfo.CurrentCulture, SelfTestSeenFormat, source);
+
+    public static string ClockWrong(int seconds) => string.Format(CultureInfo.CurrentCulture, ClockWrongFormat, seconds);
+
+    public static string ConfirmJoin(string server) => string.Format(CultureInfo.CurrentCulture, ConfirmJoinFormat, server);
+
+    public static string ConfirmRevoke(string name) => string.Format(CultureInfo.CurrentCulture, ConfirmRevokeFormat, name);
+
+    public static string InvalidSensorName(string name) =>
+        string.Format(CultureInfo.CurrentCulture, InvalidSensorNameFormat, name);
+
+    public static string InvalidServerAddress(string address) =>
+        string.Format(CultureInfo.CurrentCulture, InvalidServerAddressFormat, address);
+
+    public static string JoinInstructions(int minutes) =>
+        string.Format(CultureInfo.CurrentCulture, JoinInstructionsFormat, minutes);
+
+    public static string JoinServerUnreachable(string server) =>
+        string.Format(CultureInfo.CurrentCulture, JoinServerUnreachableFormat, server);
+
+    public static string Joined(string server, string name) =>
+        string.Format(CultureInfo.CurrentCulture, JoinedFormat, server, name);
+
+    public static string NotAccepted(string server) => string.Format(CultureInfo.CurrentCulture, NotAcceptedFormat, server);
+
+    public static string ReportsTo(string server) => string.Format(CultureInfo.CurrentCulture, ReportsToFormat, server);
+
+    public static string SensorNameTaken(string name) =>
+        string.Format(CultureInfo.CurrentCulture, SensorNameTakenFormat, name);
+
+    public static string SensorNotFound(string name) =>
+        string.Format(CultureInfo.CurrentCulture, SensorNotFoundFormat, name);
+
+    public static string SensorRevoked(string name) => string.Format(CultureInfo.CurrentCulture, SensorRevokedFormat, name);
 
     private static string Get([CallerMemberName] string name = "") =>
         Resources.GetString(name, CultureInfo.CurrentUICulture)

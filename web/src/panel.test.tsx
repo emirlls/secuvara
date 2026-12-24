@@ -23,6 +23,7 @@ test('HTML in logs is shown as text', () => {
       alert={{
         id: '1',
         ruleId: 'AUTH-001',
+        host: 'server-1',
         title: 'title',
         description: 'description',
         advice: [],

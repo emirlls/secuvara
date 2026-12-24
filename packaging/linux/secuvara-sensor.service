@@ -10,6 +10,7 @@ Restart=on-failure
 RestartSec=5
 
 # The sensor runs as root to read every log, but it cannot change anything or reach the network.
+# "secuvara join" allows the connection to one server in a file of its own.
 CapabilityBoundingSet=CAP_DAC_OVERRIDE CAP_DAC_READ_SEARCH
 IPAddressDeny=any
 NoNewPrivileges=yes

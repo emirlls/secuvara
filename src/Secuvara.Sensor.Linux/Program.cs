@@ -1,7 +1,7 @@
 using System.Runtime.Versioning;
+using Grpc.Net.Client;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
-using Secuvara.Contracts.Ipc;
 using Secuvara.Sensor;
 using Secuvara.Sensor.Linux;
 using Secuvara.Sensor.Sources;
@@ -9,10 +9,12 @@ using Secuvara.Sensor.Sources;
 [assembly: SupportedOSPlatform("linux")]
 
 SensorOptions options;
+Func<GrpcChannel> createChannel;
 
 try
 {
     options = SensorOptions.Load();
+    createChannel = ServerChannel.Find();
 }
 catch (InvalidSensorOptionsException exception)
 {
@@ -29,7 +31,7 @@ var builder = Host.CreateApplicationBuilder(new HostApplicationBuilderSettings
 string[] webFolders = options.WebFolders ?? ["/var/www", "/srv/www", "/srv/http", "/usr/share/nginx/html"];
 
 builder.Services.AddSystemd();
-builder.Services.AddSensor(IpcEndpoint.FromEnvironment());
+builder.Services.AddSensor(createChannel);
 builder.Services.AddSingleton<ILogSource>(_ => JournalSources.CreateLogins());
 builder.Services.AddSingleton<ILogSource>(_ => JournalSources.CreateAccounts(LinuxAccounts.FindName));
 builder.Services.AddSwitched(

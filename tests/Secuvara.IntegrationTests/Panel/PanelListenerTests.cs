@@ -58,12 +58,28 @@ public sealed class PanelListenerTests : IDisposable
 
         var options = StartupFile.Load(path);
 
-        Assert.Equal(9000, options.Port);
-        Assert.Equal(["secuvara.example"], options.HostNames);
-        Assert.Equal("127.0.0.1", options.Address);
+        Assert.Equal(9000, options.Panel.Port);
+        Assert.Equal(["secuvara.example"], options.Panel.HostNames);
+        Assert.Equal("127.0.0.1", options.Panel.Address);
+        Assert.Null(options.Sensors.GetAddress());
     }
 
+    [Fact]
+    public void The_startup_file_says_where_sensors_connect()
+    {
+        var sensors = StartupFile.Load(WriteFile("""{ "sensors": { "address": "10.0.0.5" } }""")).Sensors;
+
+        Assert.Equal(IPAddress.Parse("10.0.0.5"), sensors.GetAddress());
+        Assert.Equal(8471, sensors.Port);
+    }
+
+    [Fact]
+    public void A_sensor_address_that_is_none_is_refused() =>
+        Assert.Throws<InvalidStartupFileException>(
+            () => new Server.Sensors.SensorListenerOptions { Address = "everywhere" }.GetAddress());
+
     [Theory]
+    [InlineData("""{ "sensors": { "adress": "10.0.0.5" } }""")]
     [InlineData("""{ "panel": { "prot": 9000 } }""")]
     [InlineData("""{ "panel": { "port": "many" } }""")]
     [InlineData("{ nonsense")]
@@ -72,7 +88,7 @@ public sealed class PanelListenerTests : IDisposable
 
     [Fact]
     public void A_missing_startup_file_means_the_defaults() =>
-        Assert.Equal(PanelOptions.DefaultPort, StartupFile.Load(Path.Combine(_directory, "missing.json")).Port);
+        Assert.Equal(PanelOptions.DefaultPort, StartupFile.Load(Path.Combine(_directory, "missing.json")).Panel.Port);
 
     private string WriteFile(string content)
     {

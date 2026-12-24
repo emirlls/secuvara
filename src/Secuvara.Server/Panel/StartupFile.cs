@@ -1,13 +1,14 @@
 using Secuvara.Contracts;
+using Secuvara.Server.Sensors;
 
 namespace Secuvara.Server.Panel;
 
-/// <summary>Reads what the panel needs to know before it can start.</summary>
+/// <summary>Reads what the server needs to know before it can start.</summary>
 internal static class StartupFile
 {
-    public static PanelOptions Load() => Load(StartupFileLocation.Find());
+    public static StartupOptions Load() => Load(StartupFileLocation.Find());
 
-    internal static PanelOptions Load(string path)
+    internal static StartupOptions Load(string path)
     {
         if (!StartupFileLocation.IsTrusted(path))
         {
@@ -16,16 +17,24 @@ internal static class StartupFile
 
         try
         {
-            return new ConfigurationBuilder()
+            var file = new ConfigurationBuilder()
                 .AddJsonFile(path, optional: true)
                 .AddEnvironmentVariables(StartupFileLocation.EnvironmentPrefix)
-                .Build()
-                .GetSection("panel")
-                .Get<PanelOptions>(options => options.ErrorOnUnknownConfiguration = true) ?? new PanelOptions();
+                .Build();
+
+            return new StartupOptions(
+                Read<PanelOptions>(file, "panel"), Read<SensorListenerOptions>(file, "sensors"));
         }
         catch (Exception exception) when (exception is InvalidDataException or InvalidOperationException)
         {
             throw new InvalidStartupFileException($"'{path}' is not valid. {exception.GetBaseException().Message}", exception);
         }
     }
+
+    private static T Read<T>(IConfigurationRoot file, string section) where T : new() =>
+        file.GetSection(section).Get<T>(options => options.ErrorOnUnknownConfiguration = true) ?? new T();
 }
+
+/// <param name="Panel">Where the web panel listens.</param>
+/// <param name="Sensors">Where sensors on other machines connect.</param>
+internal sealed record StartupOptions(PanelOptions Panel, SensorListenerOptions Sensors);

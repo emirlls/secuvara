@@ -7,7 +7,6 @@ using Microsoft.AspNetCore.HostFiltering;
 using Microsoft.AspNetCore.Server.Kestrel.Core;
 using Microsoft.Extensions.FileProviders;
 using Secuvara.Application.Reports;
-using Secuvara.Server.Ipc;
 using Secuvara.Server.Panel.Endpoints;
 using Secuvara.Server.Storage;
 
@@ -62,12 +61,12 @@ internal static class PanelRegistration
                 }));
         });
 
-        AddKeys(builder.Services, Path.Combine(dataDirectory, "keys"));
+        AddKeys(builder.Services, Path.Combine(dataDirectory, PrivateDirectory.Keys));
     }
 
     public static void UsePanel(this WebApplication app)
     {
-        app.UseWhen(context => !IpcConnection.IsUsedBy(context), panel =>
+        app.UseWhen(context => Entrance.Of(context) == Entrance.Panel, panel =>
         {
             panel.UseExceptionHandler(error => error.Run(context =>
                 Results.Json(new ApiError("unexpected"), statusCode: StatusCodes.Status500InternalServerError)
@@ -103,6 +102,7 @@ internal static class PanelRegistration
         api.MapOwnAccount();
         api.MapIncidents();
         api.MapOverview();
+        api.MapSensors();
         api.MapNetwork();
         api.MapReports();
         api.MapPentests();

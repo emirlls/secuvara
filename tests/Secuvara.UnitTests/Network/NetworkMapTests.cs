@@ -1,5 +1,6 @@
 using Secuvara.Domain.Events;
 using Secuvara.Domain.Network;
+using Secuvara.Domain.Sensors;
 
 namespace Secuvara.UnitTests.Network;
 
@@ -13,7 +14,7 @@ public sealed class NetworkMapTests
 
     private static readonly DateTimeOffset s_start = new(2026, 1, 1, 12, 0, 0, TimeSpan.Zero);
 
-    private NetworkMap _map = new([], []);
+    private NetworkMap _map = new(JoinedSensor.LocalId, [], []);
     private int _minute;
 
     [Fact]
@@ -67,6 +68,27 @@ public sealed class NetworkMapTests
         }
 
         Assert.Equal(GatewayState.Approved, State());
+    }
+
+    // Several sensors may be in the same network. One approval is enough for all of them.
+    [Fact]
+    public void An_approval_for_another_sensor_counts_for_the_same_hardware()
+    {
+        ApproveElsewhere(Router);
+        Observe(Router);
+
+        Assert.Equal(GatewayState.Approved, State());
+        Assert.Contains(EventTypes.GatewayChanged, Observe(Attacker));
+    }
+
+    // Or they are in different networks, both of which have a gateway at 192.168.1.1.
+    [Fact]
+    public void An_approval_for_another_sensor_is_no_alarm_for_other_hardware()
+    {
+        ApproveElsewhere(Router);
+
+        Assert.Empty(Observe(Backup));
+        Assert.Equal(GatewayState.AwaitingApproval, State());
     }
 
     [Fact]
@@ -158,7 +180,12 @@ public sealed class NetworkMapTests
 
     // What was approved is loaded anew for every observation.
     private void Approve(params string[] macs) => _map = new NetworkMap(
-        _map.Devices, [.. macs.Select(mac => new GatewayApproval(Gateway, mac, "admin", s_start))]);
+        JoinedSensor.LocalId,
+        _map.Devices,
+        [.. macs.Select(mac => new GatewayApproval(JoinedSensor.LocalId, Gateway, mac, "admin", s_start))]);
+
+    private void ApproveElsewhere(string mac) => _map = new NetworkMap(
+        JoinedSensor.LocalId, _map.Devices, [new GatewayApproval(SensorId: 7, Gateway, mac, "admin", s_start)]);
 
     private IEnumerable<string> Observe(string gatewayMac, params Neighbor[] others) =>
         [.. _map.Observe([GatewayWith(gatewayMac), .. others], Now()).Select(change => change.Type)];

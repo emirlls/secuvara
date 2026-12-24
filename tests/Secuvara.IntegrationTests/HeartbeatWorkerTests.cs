@@ -44,7 +44,7 @@ public sealed class HeartbeatWorkerTests : IDisposable
     private async Task<IHost> StartSensorAsync()
     {
         var builder = Host.CreateEmptyApplicationBuilder(settings: null);
-        builder.Services.AddSensor(_test.Endpoint);
+        builder.Services.AddSensor(() => IpcChannel.Create(_test.Endpoint));
         var host = builder.Build();
         await host.StartAsync(TestContext.Current.CancellationToken);
         return host;

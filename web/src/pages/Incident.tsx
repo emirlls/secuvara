@@ -84,6 +84,7 @@ function Fact({ name, children }: { name: string; children: React.ReactNode }) {
 /** The findings in the order in which they happened, each as one step. */
 function Story({ alerts }: { alerts: Alert[] }) {
   const { t, formatTime } = useTexts();
+  const hasSeveral = new Set(alerts.map((alert) => alert.host)).size > 1;
 
   return (
     <ol className="story">
@@ -92,6 +93,7 @@ function Story({ alerts }: { alerts: Alert[] }) {
           <time dateTime={alert.firstEventAt}>{formatTime(alert.firstEventAt)}</time>
           <strong>{t(`stage.${alert.stage}`)}</strong>
           <a href={`#${alert.id}`}>{alert.title}</a>
+          {hasSeveral && <span className="value">{alert.host}</span>}
         </li>
       ))}
     </ol>

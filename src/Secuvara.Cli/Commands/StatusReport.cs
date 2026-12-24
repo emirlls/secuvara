@@ -4,7 +4,8 @@ using Secuvara.Contracts.Ipc.V1;
 namespace Secuvara.Cli.Commands;
 
 /// <summary>The machine-readable status. Raise <see cref="CurrentSchemaVersion"/> on breaking changes.</summary>
-internal sealed record StatusReport(StatusReport.ServerPart Server, StatusReport.SensorPart Sensor)
+internal sealed record StatusReport(
+    StatusReport.ServerPart Server, StatusReport.SensorPart Sensor, IEnumerable<StatusReport.JoinedPart>? Joined = null)
 {
     private const int CurrentSchemaVersion = 1;
 
@@ -16,24 +17,39 @@ internal sealed record StatusReport(StatusReport.ServerPart Server, StatusReport
 
     public static StatusReport From(GetStatusReply status) => new(
         new ServerPart("running", status.Server.Version, status.Server.StartedAt.ToDateTimeOffset()),
-        new SensorPart(
-            status.Sensor.Connection switch
-            {
-                SensorConnection.NeverConnected => "neverConnected",
-                SensorConnection.Connected => "connected",
-                SensorConnection.Lost => "lost",
-                _ => "unknown",
-            },
-            status.Sensor.HasVersion ? status.Sensor.Version : null,
-            status.Sensor.LastSeenAt?.ToDateTimeOffset(),
-            status.Sensor.Sources.Select(source => new SourcePart(source.Name, Json.Name(source.State)))));
+        ToPart(status.Sensor),
+        status.Joined.Select(joined => new JoinedPart(joined.Name, ToPart(joined.Status))));
+
+    /// <summary>Describes a machine that is watched by a server elsewhere.</summary>
+    public static string ToJson(string server, bool isAccepted, bool isRunning) => new StatusReport(
+        new ServerPart(isAccepted ? "elsewhere" : "unreachable", null, null, server),
+        new SensorPart(isRunning ? "running" : "stopped", null, null, null)).ToJson();
+
+    public static SensorPart ToPart(SensorStatus sensor) => new(
+        sensor.Connection switch
+        {
+            SensorConnection.NeverConnected => "neverConnected",
+            SensorConnection.Connected => "connected",
+            SensorConnection.Lost => "lost",
+            _ => "unknown",
+        },
+        sensor.HasVersion ? sensor.Version : null,
+        sensor.LastSeenAt?.ToDateTimeOffset(),
+        sensor.Sources.Select(source => new SourcePart(source.Name, Json.Name(source.State))),
+        sensor.ClockDifference is { } difference ? (int)difference.ToTimeSpan().TotalSeconds : null);
 
     public string ToJson() => Json.Write(this);
 
-    internal sealed record ServerPart(string State, string? Version, DateTimeOffset? StartedAtUtc);
+    internal sealed record ServerPart(string State, string? Version, DateTimeOffset? StartedAtUtc, string? Address = null);
 
     internal sealed record SensorPart(
-        string State, string? Version, DateTimeOffset? LastSeenAtUtc, IEnumerable<SourcePart>? Sources);
+        string State,
+        string? Version,
+        DateTimeOffset? LastSeenAtUtc,
+        IEnumerable<SourcePart>? Sources,
+        int? ClockDifferenceSeconds = null);
+
+    internal sealed record JoinedPart(string Name, SensorPart Sensor);
 
     internal sealed record SourcePart(string Name, string State);
 }

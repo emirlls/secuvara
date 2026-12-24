@@ -5,6 +5,9 @@ public sealed record SecurityEvent
 {
     public required Guid Id { get; init; }
 
+    /// <summary>Who reported it, see <see cref="Sensors.JoinedSensor"/>.</summary>
+    public long SensorId { get; init; }
+
     public required string Type { get; init; }
 
     public required DateTimeOffset OccurredAtUtc { get; init; }
@@ -27,7 +30,10 @@ public sealed record SecurityEvent
     /// </summary>
     public string? User { get; init; }
 
-    /// <summary>What was aimed at, such as the path of a web request, a port or a new account.</summary>
+    /// <summary>
+    /// What was aimed at, such as the path of a web request, a port or a new account, or the hardware
+    /// that an address moved to.
+    /// </summary>
     public string? Target { get; init; }
 
     /// <summary>The file the event is about, as the source knows it: a path on the disk or in an address.</summary>

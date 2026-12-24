@@ -11,6 +11,10 @@ option csharp_namespace = "Secuvara.Contracts.Ipc.V1";
 // Called by the command line interface.
 service Management {
   rpc GetStatus (GetStatusRequest) returns (GetStatusReply);
+  // Lets the sensor of another machine join under a name.
+  rpc CreateJoinCode (CreateJoinCodeRequest) returns (CreateJoinCodeReply);
+  rpc RevokeSensor (RevokeSensorRequest) returns (RevokeSensorReply);
+
   rpc ListIncidents (ListIncidentsRequest) returns (ListIncidentsReply);
   rpc GetIncident (GetIncidentRequest) returns (IncidentDetails);
 
@@ -55,7 +59,16 @@ message GetStatusRequest {}
 
 message GetStatusReply {
   ServerStatus server = 1;
+  // The one on the machine of the server.
   SensorStatus sensor = 2;
+  // The ones on other machines.
+  repeated JoinedSensor joined = 3;
+}
+
+message JoinedSensor {
+  string name = 1;
+  SensorStatus status = 2;
+  google.protobuf.Timestamp joined_at = 3;
 }
 
 message ServerStatus {
@@ -69,7 +82,38 @@ message SensorStatus {
   optional string version = 2;
   google.protobuf.Timestamp last_seen_at = 3;
   repeated SourceStatus sources = 4;
+  // How far its clock is ahead. Only set when that is misleading.
+  google.protobuf.Duration clock_difference = 5;
 }
+
+message CreateJoinCodeRequest {
+  string system_user = 1;
+  string name = 2;
+}
+
+message CreateJoinCodeReply {
+  JoinCodeError error = 1;
+  // Works once. Not set after an error.
+  string code = 2;
+  google.protobuf.Duration valid_for = 3;
+  // Where the server listens for the sensors of other machines.
+  int32 port = 4;
+}
+
+enum JoinCodeError {
+  JOIN_CODE_ERROR_NONE = 0;
+  // The startup file does not let sensors connect.
+  JOIN_CODE_ERROR_NOT_LISTENING = 1;
+  JOIN_CODE_ERROR_INVALID_NAME = 2;
+  JOIN_CODE_ERROR_NAME_TAKEN = 3;
+}
+
+message RevokeSensorRequest {
+  string system_user = 1;
+  string name = 2;
+}
+
+message RevokeSensorReply {}
 
 enum SensorConnection {
   SENSOR_CONNECTION_UNSPECIFIED = 0;
@@ -102,11 +146,13 @@ message Incident {
   Outcome outcome = 4;
   // Not set when the address is unknown or the incident is about the host itself.
   optional string source_ip = 5;
+  // The machines on which it happened, as text.
   string host = 6;
   google.protobuf.Timestamp first_seen_at = 7;
   google.protobuf.Timestamp last_seen_at = 8;
   // The name of the authorized test it belongs to. Not set for a real attack.
   optional string pentest = 9;
+  repeated string hosts = 10;
 }
 
 message IncidentDetails {
@@ -131,6 +177,7 @@ message Alert {
   // The first events that caused the alert, oldest first.
   repeated Evidence evidence = 11;
   Stage stage = 12;
+  string host = 13;
 }
 
 message Evidence {
@@ -245,6 +292,8 @@ message NetworkDevice {
   // Not set for a device that is not a gateway.
   optional GatewayState gateway = 4;
   google.protobuf.Timestamp last_seen_at = 5;
+  // The machine that sees it.
+  string host = 6;
 }
 
 enum GatewayState {
@@ -258,12 +307,16 @@ message GatewayApproval {
   string address = 1;
   string mac = 2;
   string approved_by = 3;
+  // The machine for whose gateway it was approved. Not set when its sensor was revoked.
+  optional string host = 4;
 }
 
 message GatewayApprovalRequest {
   string system_user = 1;
   string address = 2;
   string mac = 3;
+  // The machine that sees the gateway. Not set for the machine of the server.
+  optional string host = 4;
 }
 
 message GatewayApprovalReply {

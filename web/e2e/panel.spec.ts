@@ -117,6 +117,28 @@ test('an administrator sets up the panel, handles an attack and changes settings
     await expect(page.getByRole('button', { name: 'Withdraw: 192.168.1.1, 00:00:5e:00:01:02' })).toBeVisible();
   });
 
+  await test.step('let another machine join', async () => {
+    await page.getByRole('link', { name: 'Coverage' }).click();
+    await page.getByLabel('Name of the machine').fill('web 1');
+    await page.getByRole('button', { name: 'Create code' }).click();
+    await expect(page.getByText('Use up to 63 letters without accents')).toBeVisible();
+    await page.getByLabel('Name of the machine').fill('web-1');
+    await page.getByRole('button', { name: 'Create code' }).click();
+    await expect(page.getByText('secuvara join <server>:8472')).toBeVisible();
+    await expectAccessible(page, 'join');
+    await capture(page, 'join');
+    const code = await page.locator('main [role=status] pre').last().innerText();
+    execFileSync('dotnet', ['run', 'e2e/JoinMachine.cs', '127.0.0.1:8472', code]);
+
+    await page.reload();
+    await expect(page.getByRole('heading', { name: 'web-1' })).toBeVisible();
+    await expect(page.getByText(/Its clock is wrong by 1\d\d seconds/)).toBeVisible();
+    await page.getByRole('link', { name: 'Network' }).click();
+    await expect(page.getByRole('button', { name: 'Approve this hardware: 10.1.0.1, 00:00:5e:00:01:09, web-1' })).toBeVisible();
+    await page.goto('/incidents/1');
+    await expect(page.getByText(/server-1, web-1|web-1, server-1/)).toBeVisible();
+  });
+
   await test.step('change settings here and on the command line', async () => {
     await page.getByRole('link', { name: 'Settings' }).click();
     await page.getByLabel('Keep events without an incident').fill('9');
@@ -191,11 +213,12 @@ test('an administrator sets up the panel, handles an attack and changes settings
     expect((await download).suggestedFilename()).toMatch(/^secuvara-[\d-]+\.csv$/);
   });
 
+  // A third one appears once the sensor of the other machine has been silent for long enough.
   for (const [language, theme, heading] of [
-    ['en', 'light', '2 incidents need your attention.'],
-    ['en', 'dark', '2 incidents need your attention.'],
-    ['tr', 'light', 'İlgilenmeniz gereken 2 olay var.'],
-    ['tr', 'dark', 'İlgilenmeniz gereken 2 olay var.'],
+    ['en', 'light', /^[23] incidents need your attention\.$/],
+    ['en', 'dark', /^[23] incidents need your attention\.$/],
+    ['tr', 'light', /^İlgilenmeniz gereken [23] olay var\.$/],
+    ['tr', 'dark', /^İlgilenmeniz gereken [23] olay var\.$/],
   ] as const) {
     await test.step(`every page works in ${language}, ${theme}`, async () => {
       await page.goto('/account');
@@ -233,6 +256,14 @@ test('an administrator sets up the panel, handles an attack and changes settings
       expect(await page.evaluate(() => document.documentElement.scrollWidth), path).toBeLessThanOrEqual(360);
       await capture(page, `phone${path.replaceAll('/', '-')}`);
     }
+  });
+
+  await test.step('revoke the machine', async () => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto('/coverage');
+    page.once('dialog', (dialog) => void dialog.accept());
+    await page.getByRole('button', { name: 'İptal et: web-1' }).click();
+    await expect(page.getByRole('heading', { name: 'web-1' })).toHaveCount(0);
   });
 
   expect(problems).toEqual([]);

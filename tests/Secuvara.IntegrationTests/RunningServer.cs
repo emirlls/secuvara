@@ -3,6 +3,7 @@ using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.DependencyInjection;
 using Secuvara.Server;
 using Secuvara.Server.Panel;
+using Secuvara.Server.Sensors;
 
 namespace Secuvara.IntegrationTests;
 
@@ -12,10 +13,14 @@ internal sealed class RunningServer : IAsyncDisposable
 
     private RunningServer(WebApplication app) => _app = app;
 
-    public static async Task<RunningServer> StartAsync(TestEndpoint test, PanelOptions? panel = null)
+    public static async Task<RunningServer> StartAsync(
+        TestEndpoint test, PanelOptions? panel = null, SensorListenerOptions? sensors = null)
     {
         var app = ServerHost.Create(
-            test.Endpoint, test.DataDirectory, panel ?? new PanelOptions { Port = 0 }, []);
+            test.Endpoint,
+            test.DataDirectory,
+            new StartupOptions(panel ?? new PanelOptions { Port = 0 }, sensors ?? new SensorListenerOptions()),
+            []);
 
         try
         {
@@ -32,7 +37,13 @@ internal sealed class RunningServer : IAsyncDisposable
     }
 
     /// <summary>The address of the web panel, on a port chosen by the system.</summary>
-    public Uri PanelAddress => new(_app.Urls.Single(url => url.Contains("127.0.0.1", StringComparison.Ordinal)));
+    public Uri PanelAddress => new(NetworkUrls[0]);
+
+    /// <summary>Where sensors on other machines connect. Null when the server does not listen for them.</summary>
+    public Uri? SensorAddress => NetworkUrls is [_, var url] ? new Uri(url) : null;
+
+    private List<string> NetworkUrls =>
+        [.. _app.Urls.Where(url => url.Contains("127.0.0.1", StringComparison.Ordinal))];
 
     public IServiceProvider Services => _app.Services;
 

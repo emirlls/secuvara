@@ -10,6 +10,11 @@ if [ "$1" = purge ]; then
     rm -f /etc/systemd/system/multi-user.target.wants/secuvara-server.service
     rm -f /etc/systemd/system/multi-user.target.wants/secuvara-sensor.service
 
+    # Written by "secuvara join". The server that watched this machine still knows it.
+    rm -f /etc/secuvara/sensor-connection.json
+    rm -f /etc/systemd/system/secuvara-sensor.service.d/secuvara-join.conf
+    rmdir /etc/systemd/system/secuvara-sensor.service.d 2>/dev/null || true
+
     delete=false
 
     # Without anybody to answer, the data stays.

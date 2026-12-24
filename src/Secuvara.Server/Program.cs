@@ -2,8 +2,16 @@ using System.Diagnostics;
 using Microsoft.Extensions.Hosting.WindowsServices;
 using Secuvara.Contracts;
 using Secuvara.Contracts.Ipc;
+using Secuvara.Contracts.Remote;
 using Secuvara.Server;
 using Secuvara.Server.Panel;
+
+if (JoinedMachine.IsThis(ServerConnection.FindPath()))
+{
+    using var idle = JoinedMachine.CreateIdleHost(args);
+    await idle.RunAsync();
+    return 0;
+}
 
 try
 {

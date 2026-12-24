@@ -14,11 +14,14 @@ using Secuvara.Application.Testing;
 using Secuvara.Application.Users;
 using Secuvara.Contracts.Ipc.V1;
 using Secuvara.Server.Panel;
+using Secuvara.Server.Sensors;
 
 namespace Secuvara.Server.Ipc;
 
 internal sealed class ManagementService(
-    SensorMonitor monitor,
+    SensorDirectory directory,
+    SensorAdministration sensors,
+    JoinCodes joinCodes,
     ServerInfo server,
     PanelOptions panel,
     IIncidentReader incidents,
@@ -38,16 +41,40 @@ internal sealed class ManagementService(
     private const int MaxIncidents = 1000;
     private const int BackupPartBytes = 256 * 1024;
 
-    public override Task<GetStatusReply> GetStatus(GetStatusRequest request, ServerCallContext context) =>
-        Task.FromResult(new GetStatusReply
+    public override Task<GetStatusReply> GetStatus(GetStatusRequest request, ServerCallContext context)
+    {
+        var machines = directory.GetMachines();
+
+        return Task.FromResult(new GetStatusReply
         {
             Server = new ServerStatus
             {
                 Version = server.Version,
                 StartedAt = server.StartedAtUtc.ToTimestamp(),
             },
-            Sensor = MessageMapping.ToMessage(monitor.GetStatus()),
+            Sensor = MessageMapping.ToMessage(machines.Single(machine => machine.IsLocal).Status),
+            Joined =
+            {
+                machines.Where(machine => !machine.IsLocal).Select(machine => new Contracts.Ipc.V1.JoinedSensor
+                {
+                    Name = machine.Name,
+                    Status = MessageMapping.ToMessage(machine.Status),
+                    JoinedAt = machine.JoinedAtUtc?.ToTimestamp(),
+                }),
+            },
         });
+    }
+
+    public override Task<CreateJoinCodeReply> CreateJoinCode(
+        CreateJoinCodeRequest request, ServerCallContext context) => Task.FromResult(
+        MessageMapping.ToMessage(joinCodes.Create(ToActor(request.SystemUser), request.Name), joinCodes.Port));
+
+    public override async Task<RevokeSensorReply> RevokeSensor(
+        RevokeSensorRequest request, ServerCallContext context) =>
+        directory.FindId(request.Name) is { } id
+        && await sensors.RevokeAsync(ToActor(request.SystemUser), id, context.CancellationToken)
+            ? new RevokeSensorReply()
+            : throw NotFound("sensor");
 
     public override async Task<ListIncidentsReply> ListIncidents(
         ListIncidentsRequest request, ServerCallContext context)
@@ -141,14 +168,24 @@ internal sealed class ManagementService(
 
         return new GetNetworkReply
         {
-            Devices = { overview.Devices.Select(MessageMapping.ToMessage) },
+            Devices = { overview.Devices.Select(device => MessageMapping.ToMessage(device, directory)) },
             Approvals =
             {
-                overview.Approvals.Select(approval => new GatewayApproval
+                overview.Approvals.Select(approval =>
                 {
-                    Address = approval.Address,
-                    Mac = approval.Mac,
-                    ApprovedBy = approval.ApprovedBy,
+                    var message = new GatewayApproval
+                    {
+                        Address = approval.Address,
+                        Mac = approval.Mac,
+                        ApprovedBy = approval.ApprovedBy,
+                    };
+
+                    if (directory.FindName(approval.SensorId) is { } host)
+                    {
+                        message.Host = host;
+                    }
+
+                    return message;
                 }),
             },
         };
@@ -157,12 +194,12 @@ internal sealed class ManagementService(
     public override async Task<GatewayApprovalReply> ApproveGateway(
         GatewayApprovalRequest request, ServerCallContext context) =>
         ToReply(await network.ApproveAsync(
-            ToActor(request.SystemUser), request.Address, request.Mac, context.CancellationToken));
+            ToActor(request.SystemUser), FindSensor(request), request.Address, request.Mac, context.CancellationToken));
 
     public override async Task<GatewayApprovalReply> RevokeGateway(
         GatewayApprovalRequest request, ServerCallContext context) =>
         ToReply(await network.RevokeAsync(
-            ToActor(request.SystemUser), request.Address, request.Mac, context.CancellationToken));
+            ToActor(request.SystemUser), FindSensor(request), request.Address, request.Mac, context.CancellationToken));
 
     public override async Task<GetMailReply> GetMail(GetMailRequest request, ServerCallContext context)
     {
@@ -344,6 +381,10 @@ internal sealed class ManagementService(
             context.CancellationToken) == UserError.None
             ? new ResetMfaReply()
             : throw NotFound("user");
+
+    private long FindSensor(GatewayApprovalRequest request) =>
+        !request.HasHost ? Domain.Sensors.JoinedSensor.LocalId
+            : directory.FindId(request.Host) ?? throw NotFound("gateway");
 
     private static GatewayApprovalReply ToReply(ApprovalResult result) => result switch
     {

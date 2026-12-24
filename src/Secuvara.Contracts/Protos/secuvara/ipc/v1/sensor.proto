@@ -7,7 +7,23 @@ import "google/protobuf/timestamp.proto";
 
 option csharp_namespace = "Secuvara.Contracts.Ipc.V1";
 
-// Called by the sensor.
+// Called once by a machine that wants its sensor to report to this server. It is connected with the
+// certificate that it will use from then on.
+service SensorEnrollment {
+  rpc Join (JoinRequest) returns (JoinReply);
+}
+
+message JoinRequest {
+  // From the code that somebody created on the server.
+  bytes secret = 1;
+}
+
+message JoinReply {
+  // What the machine is called on the server.
+  string name = 1;
+}
+
+// Called by the sensor, either on the machine of the server or on one that joined.
 service SensorGateway {
   rpc SendHeartbeat (HeartbeatRequest) returns (HeartbeatReply);
 
@@ -24,6 +40,8 @@ service SensorGateway {
 message HeartbeatRequest {
   string sensor_version = 1;
   repeated SourceStatus sources = 2;
+  // Shows whether the clocks of both machines agree.
+  google.protobuf.Timestamp sent_at = 3;
 }
 
 message HeartbeatReply {
@@ -60,6 +78,7 @@ message GetPositionReply {
 
 message SendEventsRequest {
   string source = 1;
+  // Ignored when the sensor is on another machine, whose name somebody chose on the server.
   string host = 2;
   // Only the sensor understands this value.
   string position = 3;
@@ -69,6 +88,7 @@ message SendEventsRequest {
 message SendEventsReply {}
 
 message ReportNetworkRequest {
+  // Ignored like that of SendEventsRequest.
   string host = 1;
   repeated Neighbor neighbors = 2;
 }

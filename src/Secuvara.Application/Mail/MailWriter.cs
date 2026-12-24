@@ -25,7 +25,7 @@ public sealed class MailWriter(RuleCatalog rules, PanelLink panel, SecurityRepor
             subject = $"{texts.AuthorizedTest}, {subject}";
         }
 
-        return ToContent($"{subject} ({incident.Host})", new Document(subject, recipient.Language, [
+        return ToContent($"{subject} ({incident.HostText})", new Document(subject, recipient.Language, [
             CreateFacts(texts, recipient.Detail, summary),
             new Heading(texts.WhatHappened),
             .. found.Select(rule => new Paragraph(
@@ -80,7 +80,7 @@ public sealed class MailWriter(RuleCatalog rules, PanelLink panel, SecurityRepor
         [
             [texts.Severity, texts.Severities[incident.Severity]],
             [texts.Outcome, texts.Outcomes[incident.Outcome]],
-            [texts.Host, incident.Host],
+            [texts.Host, string.Join(", ", incident.Hosts)],
             [texts.FirstSeen, texts.FormatTime(incident.FirstSeenAtUtc, zone)],
             [texts.LastSeen, texts.FormatTime(incident.LastSeenAtUtc, zone)],
         ];

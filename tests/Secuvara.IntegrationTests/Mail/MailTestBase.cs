@@ -88,7 +88,7 @@ public abstract class MailTestBase : IAsyncLifetime
     protected Task BreakInAsync(string ip = Attacker) => IngestAsync([Event(EventTypes.AuthenticationSuccess, ip)]);
 
     protected Task IngestAsync(SecurityEvent[] events) =>
-        Get<EventIngestion>().IngestAsync("journal/sshd", $"{_reference}", events, Token);
+        Get<EventIngestion>().IngestAsync(EventSource.Local("journal/sshd"), $"{_reference}", events, Token);
 
     /// <summary>Does what the server does every few seconds.</summary>
     protected async Task RunMailAsync()
@@ -126,6 +126,7 @@ public abstract class MailTestBase : IAsyncLifetime
             .AddSingleton<SelfTests>()
             .AddSingleton<Pentests>()
             .AddSingleton<SensorMonitor>()
+            .AddSingleton<SensorDirectory>()
             .AddSingleton<SettingsAdministration>()
             .AddSingleton<IncidentHandling>()
             .AddSingleton<SecurityReports>()

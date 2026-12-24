@@ -69,7 +69,7 @@ public sealed class LogForwarderTests : IDisposable
     private async Task<IHost> StartSensorAsync(ILogSource log)
     {
         var builder = Host.CreateEmptyApplicationBuilder(settings: null);
-        builder.Services.AddSensor(_test.Endpoint);
+        builder.Services.AddSensor(() => IpcChannel.Create(_test.Endpoint));
         builder.Services.AddSingleton(log);
         var host = builder.Build();
         await host.StartAsync(Token);

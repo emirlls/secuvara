@@ -32,7 +32,7 @@ internal static class IncidentTable
                     $"{rules.Describe(summary.RuleIds[0], language).Title} (#{summary.Incident.Id})"
                         + (summary.Pentest is null ? string.Empty : $", {texts.AuthorizedTest}"),
                     .. isTechnical
-                        ? [summary.Incident.SourceIp ?? texts.UnknownSource, summary.Incident.Host]
+                        ? [summary.Incident.SourceIp ?? texts.UnknownSource, summary.Incident.HostText]
                         : Array.Empty<string>(),
                     texts.FormatTime(summary.Incident.LastSeenAtUtc, zone),
                     texts.Statuses[summary.Incident.Status],

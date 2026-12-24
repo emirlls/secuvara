@@ -34,6 +34,10 @@ internal sealed class InstalledServer(TestEndpoint test) : IServiceControl, IAsy
         }
     }
 
+    public void AllowConnection(string service, string host) => Changes.Add($"allow {service} {host}");
+
+    public void DenyConnections(string service) => Changes.Add($"deny {service}");
+
     public async ValueTask DisposeAsync()
     {
         if (_server is not null)

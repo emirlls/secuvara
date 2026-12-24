@@ -4,6 +4,7 @@ using Secuvara.Application.Testing;
 using Secuvara.Domain.Detection;
 using Secuvara.Domain.Events;
 using Secuvara.Domain.Incidents;
+using Secuvara.Domain.Sensors;
 
 namespace Secuvara.Application.Detection;
 
@@ -20,23 +21,40 @@ public sealed class EventIngestion(
     TimeProvider timeProvider) : IDisposable
 {
     private readonly SemaphoreSlim _lock = new(initialCount: 1);
-    private DetectionEngine? _engine;
+    private readonly Dictionary<long, DetectionEngine> _engines = [];
     private IReadOnlyList<DetectionRule> _enabledRules = [];
-    private long _lastIncidentId;
+    private readonly EventBudget _budget = new(timeProvider);
+    private long? _lastIncidentId;
 
-    public Task<string?> GetPositionAsync(string source, CancellationToken cancellationToken) =>
+    public Task<string?> GetPositionAsync(EventSource source, CancellationToken cancellationToken) =>
         store.GetPositionAsync(source, cancellationToken);
 
+    /// <param name="source">Where the events were read.</param>
+    /// <param name="position">How far it has been read, or null when it has no position.</param>
+    /// <param name="events">What was read, all from the sensor of the source.</param>
+    /// <param name="cancellationToken">Cancels the operation.</param>
+    /// <exception cref="EventLimitException">The sensor of another machine sent too much.</exception>
     public async Task IngestAsync(
-        string source, string? position, IReadOnlyList<SecurityEvent> events, CancellationToken cancellationToken)
+        EventSource source, string? position, IReadOnlyList<SecurityEvent> events, CancellationToken cancellationToken)
     {
         await _lock.WaitAsync(cancellationToken);
 
         try
         {
-            var engine = _engine ??= await RestoreEngineAsync(cancellationToken);
-            var newEvents = await selfTests.TakeOutAsync(
-                await WithoutKnownAsync(source, events, cancellationToken), _enabledRules, cancellationToken);
+            var engine = await GetEngineAsync(source.SensorId, cancellationToken);
+            var newEvents = await WithoutKnownAsync(source, events, cancellationToken);
+
+            // A self-test takes place on this machine only. Traces from another one were copied.
+            if (source.SensorId == JoinedSensor.LocalId)
+            {
+                newEvents = await selfTests.TakeOutAsync(newEvents, _enabledRules, cancellationToken);
+            }
+
+            if (!_budget.TrySpend(source.SensorId, newEvents.Count))
+            {
+                throw new EventLimitException();
+            }
+
             var changes = new Changes();
 
             foreach (var securityEvent in newEvents)
@@ -50,10 +68,10 @@ public sealed class EventIngestion(
             var notices = await CreateNoticesAsync(changes, cancellationToken);
             await store.CommitAsync(changes.ToResult(source, position, newEvents, notices), cancellationToken);
         }
-        catch
+        catch (Exception exception) when (exception is not EventLimitException)
         {
             // The engine may have seen events that were not saved. Start again from what was.
-            _engine = null;
+            _engines.Remove(source.SensorId);
             throw;
         }
         finally
@@ -66,7 +84,16 @@ public sealed class EventIngestion(
     public async Task ReloadRulesAsync(CancellationToken cancellationToken)
     {
         await _lock.WaitAsync(cancellationToken);
-        _engine = null;
+        _engines.Clear();
+        _lock.Release();
+    }
+
+    /// <summary>Forgets what a sensor saw that is not coming back.</summary>
+    public async Task ForgetAsync(long sensorId, CancellationToken cancellationToken)
+    {
+        await _lock.WaitAsync(cancellationToken);
+        _engines.Remove(sensorId);
+        _budget.Forget(sensorId);
         _lock.Release();
     }
 
@@ -87,26 +114,36 @@ public sealed class EventIngestion(
                 return null;
             }
 
-            // Knows the last ID that was given out.
-            _engine ??= await RestoreEngineAsync(cancellationToken);
             var remaining = await store.GetIncidentAsync(incidentId, cancellationToken);
-            var separated = Incident.Open(++_lastIncidentId, separate);
+            var separated = Incident.Open(await TakeIncidentIdAsync(cancellationToken), separate);
             remaining.Recalculate([.. alerts.Where(alert => alert != separate)]);
             await store.SeparateAsync(remaining, separated, separate, cancellationToken);
             return separated.Id;
         }
         finally
         {
-            // It remembers which incident the alert belonged to.
-            _engine = null;
+            // They remember which incident the alert belonged to.
+            _engines.Clear();
             _lock.Release();
         }
     }
 
     public void Dispose() => _lock.Dispose();
 
-    private async Task<DetectionEngine> RestoreEngineAsync(CancellationToken cancellationToken)
+    private async Task<long> TakeIncidentIdAsync(CancellationToken cancellationToken)
     {
+        var id = (_lastIncidentId ?? await store.GetLastIncidentIdAsync(cancellationToken)) + 1;
+        _lastIncidentId = id;
+        return id;
+    }
+
+    private async Task<DetectionEngine> GetEngineAsync(long sensorId, CancellationToken cancellationToken)
+    {
+        if (_engines.TryGetValue(sensorId, out var existing))
+        {
+            return existing;
+        }
+
         var disabled = (await settings.GetAsync(cancellationToken)).Values.DisabledRules;
         _enabledRules = [.. rules.Rules.Where(rule => !disabled.Contains(rule.Id))];
         var memory = _enabledRules
@@ -114,18 +151,16 @@ public sealed class EventIngestion(
             .DefaultIfEmpty(TimeSpan.Zero)
             .Max();
 
-        var history = await store.LoadHistoryAsync(memory, timeProvider.GetUtcNow(), cancellationToken);
+        var history = await store.LoadHistoryAsync(sensorId, memory, timeProvider.GetUtcNow(), cancellationToken);
         var engine = new DetectionEngine(_enabledRules);
 
         engine.Restore(history.Events, history.Alerts);
-        _lastIncidentId = history.LastIncidentId;
-
-        return engine;
+        return _engines[sensorId] = engine;
     }
 
     // The sensor repeats a batch when the answer to it got lost.
     private async Task<IReadOnlyList<SecurityEvent>> WithoutKnownAsync(
-        string source, IReadOnlyList<SecurityEvent> events, CancellationToken cancellationToken)
+        EventSource source, IReadOnlyList<SecurityEvent> events, CancellationToken cancellationToken)
     {
         if (events.Count == 0)
         {
@@ -158,7 +193,7 @@ public sealed class EventIngestion(
 
         if (existing is null)
         {
-            changes.Opened(alert, Incident.Open(++_lastIncidentId, alert));
+            changes.Opened(alert, Incident.Open(await TakeIncidentIdAsync(cancellationToken), alert));
         }
         else
         {
@@ -222,18 +257,21 @@ public sealed class EventIngestion(
         }
 
         /// <summary>
-        /// Returns the incidents that were opened, opened again or became more serious, with their
-        /// severity before that. It is null for those that nobody had to care about until now.
+        /// Returns the incidents that were opened, opened again, reached another machine or became more
+        /// serious, with their severity before that. It is null for those that deserve attention as if
+        /// they were new.
         /// </summary>
         public IReadOnlyList<(Incident Incident, Severity? Before)> FindWorse() =>
         [
             .. _newIncidents.Select(incident => (incident, (Severity?)null)),
-            .. _changedIncidents.Where(change => change.Key.IsReopened || change.Key.Severity > change.Value)
-                .Select(change => (change.Key, change.Key.IsReopened ? null : (Severity?)change.Value)),
+            .. _changedIncidents.Where(change => IsLikeNew(change.Key) || change.Key.Severity > change.Value)
+                .Select(change => (change.Key, IsLikeNew(change.Key) ? null : (Severity?)change.Value)),
         ];
 
+        private static bool IsLikeNew(Incident incident) => incident.IsReopened || incident.HasSpread;
+
         public IngestionResult ToResult(
-            string source,
+            EventSource source,
             string? position,
             IReadOnlyCollection<SecurityEvent> events,
             IReadOnlyCollection<PendingNotice> notices) =>

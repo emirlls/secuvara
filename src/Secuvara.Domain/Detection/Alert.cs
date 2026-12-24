@@ -16,6 +16,9 @@ public sealed class Alert
 
     public long IncidentId { get; internal set; }
 
+    /// <summary>The sensor whose events satisfied the rule.</summary>
+    public long SensorId { get; private set; }
+
     public string RuleId { get; private set; } = null!;
 
     public int RuleVersion { get; private set; }
@@ -51,6 +54,7 @@ public sealed class Alert
         DetectionRule rule, string groupKey, SecurityEvent trigger, Evidence evidence) => new()
         {
             Id = Guid.CreateVersion7(),
+            SensorId = trigger.SensorId,
             RuleId = rule.Id,
             RuleVersion = rule.Version,
             Severity = rule.Severity,
@@ -64,7 +68,9 @@ public sealed class Alert
             LastEventAtUtc = trigger.OccurredAtUtc,
             EventCount = evidence.EventIds.Count,
             EvidenceIds = evidence.EventIds,
-            Links = [.. EventLinks.Of(trigger).Prepend(groupKey).Distinct()],
+            Links = rule.GroupBy == RuleGrouping.Source && trigger.SourceIp is not null
+                ? EventLinks.Of(trigger)
+                : [.. EventLinks.Of(trigger).Prepend(groupKey).Distinct()],
         };
 
     /// <param name="securityEvent">The event to add.</param>

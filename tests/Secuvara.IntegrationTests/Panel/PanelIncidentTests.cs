@@ -119,7 +119,8 @@ public sealed class PanelIncidentTests : PanelTestBase
         var hours = overview.GetProperty("failedLogins").EnumerateArray().ToList();
         Assert.Equal(24, hours.Count);
         Assert.Equal(10, hours.Sum(h => h.GetProperty("count").GetInt32()));
-        Assert.Equal("neverConnected", overview.GetProperty("coverage").GetProperty("sensor").GetString());
+        Assert.Equal("neverConnected", overview.GetProperty("coverage")
+            .GetProperty("machines").EnumerateArray().Single().GetProperty("sensor").GetString());
     }
 
     [Fact]

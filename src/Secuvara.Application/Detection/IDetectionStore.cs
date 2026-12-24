@@ -9,17 +9,20 @@ namespace Secuvara.Application.Detection;
 public interface IDetectionStore
 {
     /// <summary>Returns how far a source has been read, or null when it is new.</summary>
-    Task<string?> GetPositionAsync(string source, CancellationToken cancellationToken);
+    Task<string?> GetPositionAsync(EventSource source, CancellationToken cancellationToken);
 
     /// <summary>
-    /// Loads what happened in the given time before the last saved event. Counting from there and
-    /// not from now matters when the server was down: the sensor continues where it stopped.
+    /// Loads what a sensor saw in the given time before its last saved event. Counting from there and
+    /// not from now matters when one of both was down: the sensor continues where it stopped.
     /// </summary>
     Task<DetectionHistory> LoadHistoryAsync(
-        TimeSpan duration, DateTimeOffset now, CancellationToken cancellationToken);
+        long sensorId, TimeSpan duration, DateTimeOffset now, CancellationToken cancellationToken);
+
+    /// <summary>Returns the highest incident ID in use, or zero.</summary>
+    Task<long> GetLastIncidentIdAsync(CancellationToken cancellationToken);
 
     Task<IReadOnlySet<string>> FindKnownReferencesAsync(
-        string source, IReadOnlyCollection<string> sourceRefs, CancellationToken cancellationToken);
+        EventSource source, IReadOnlyCollection<string> sourceRefs, CancellationToken cancellationToken);
 
     /// <summary>Returns the latest open incident that shares a link.</summary>
     Task<Incident?> FindOpenIncidentAsync(
@@ -39,14 +42,12 @@ public interface IDetectionStore
 
 /// <param name="Events">Recent events, oldest first.</param>
 /// <param name="Alerts">Alerts that may still be ongoing.</param>
-/// <param name="LastIncidentId">The highest incident ID in use, or zero.</param>
-public sealed record DetectionHistory(
-    IReadOnlyList<SecurityEvent> Events, IReadOnlyList<Alert> Alerts, long LastIncidentId);
+public sealed record DetectionHistory(IReadOnlyList<SecurityEvent> Events, IReadOnlyList<Alert> Alerts);
 
 /// <param name="Notices">Who must hear about the incidents.</param>
 /// <param name="Position">How far the source has been read, or null when it has no position.</param>
 public sealed record IngestionResult(
-    string Source,
+    EventSource Source,
     string? Position,
     IReadOnlyCollection<SecurityEvent> Events,
     IReadOnlyCollection<Alert> NewAlerts,

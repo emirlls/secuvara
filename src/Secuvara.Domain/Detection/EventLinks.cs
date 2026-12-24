@@ -24,7 +24,7 @@ public static class EventLinks
     ];
 
     public static IReadOnlyList<string> Of(SecurityEvent securityEvent) =>
-        [.. new[] { Address(securityEvent), Account(securityEvent), File(securityEvent) }.OfType<string>()];
+        [.. new[] { Origin(securityEvent), Account(securityEvent), File(securityEvent) }.OfType<string>()];
 
     public static string? Address(SecurityEvent securityEvent) =>
         securityEvent.SourceIp is { } address ? AddressPrefix + address : null;
@@ -44,6 +44,18 @@ public static class EventLinks
         // Some logs name the domain and some do not.
         return $"user:{securityEvent.Host}:{user[(user.LastIndexOf('\\') + 1)..].ToLowerInvariant()}";
     }
+
+    /// <summary>
+    /// Returns where the event came from. An address that moved is only the same one elsewhere if it
+    /// moved to the same hardware: half of all networks have a gateway at 192.168.1.1.
+    /// </summary>
+    private static string? Origin(SecurityEvent securityEvent) =>
+        securityEvent is
+        {
+            Type: EventTypes.GatewayChanged or EventTypes.AddressChanged, SourceIp: { } address, Target: { } hardware,
+        }
+            ? $"arp:{address}|{hardware}"
+            : Address(securityEvent);
 
     private static string? File(SecurityEvent securityEvent) =>
         securityEvent.File is { } file && UploadedScript.FindName(file) is { } name

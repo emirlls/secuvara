@@ -36,18 +36,18 @@ internal static class IncidentText
             [Text.Severity, Describe(incident.Severity)],
             [Text.Outcome, Describe(incident.Outcome)],
             [Text.Source, Source(incident)],
-            [Text.Host, incident.Host],
+            [Text.Host, string.Join(", ", incident.Hosts)],
             [Text.Period, Period(incident.FirstSeenAt, incident.LastSeenAt)],
             .. incident.HasPentest ? new[] { new[] { Text.AuthorizedTest, incident.Pentest } } : [],
         ]);
 
-        return Layout.Lines([$"#{incident.Id}  {incident.Title}", "", facts, .. details.Alerts.SelectMany(Describe), .. Related(details)]);
+        return Layout.Lines([$"#{incident.Id}  {incident.Title}", "", facts, .. details.Alerts.SelectMany(alert => Describe(alert, isNamed: incident.Hosts.Count > 1)), .. Related(details)]);
     }
 
-    private static IEnumerable<string> Describe(Alert alert) =>
+    private static IEnumerable<string> Describe(Alert alert, bool isNamed) =>
     [
         "",
-        $"{alert.RuleId}  {alert.Title}",
+        $"{alert.RuleId}  {alert.Title}{(isNamed ? $" ({alert.Host})" : string.Empty)}",
         $"{Indent}{LocalTime.Format(alert.FirstEventAt)}  {Describe(alert.Stage)}",
         $"{Indent}{Describe(alert.Severity)}, {Text.Confidence}: {Describe(alert.Confidence)}",
         $"{Indent}{alert.Description}",

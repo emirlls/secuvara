@@ -21,6 +21,9 @@
   <data name="Allowed" xml:space="preserve">
     <value>İzin verilen</value>
   </data>
+  <data name="AlreadyJoined" xml:space="preserve">
+    <value>Bu makine zaten bir sunucuya rapor veriyor. Önce şununla bitirin: secuvara leave</value>
+  </data>
   <data name="ApprovalNotFoundFormat" xml:space="preserve">
     <value>Bu donanım adresi {0} için onaylı değil.</value>
   </data>
@@ -69,6 +72,9 @@
   <data name="CannotWriteFileFormat" xml:space="preserve">
     <value>{0} dosyası yazılamıyor.</value>
   </data>
+  <data name="ClockWrongFormat" xml:space="preserve">
+    <value>saati {0} saniye yanlış</value>
+  </data>
   <data name="Confidence" xml:space="preserve">
     <value>güven</value>
   </data>
@@ -96,11 +102,20 @@
   <data name="ConfirmDeleteFormat" xml:space="preserve">
     <value>Bu işlem {0} içindeki tüm olayları, kullanıcıları, ayarları ve otomatik yedekleri siler. Geri alınamaz.</value>
   </data>
+  <data name="ConfirmJoinFormat" xml:space="preserve">
+    <value>Bu makineyi {0} adresindeki sunucu izleyecek. Bu makinedeki Secuvara sunucusu çalışmayı bırakır: paneli açılmaz, e-posta göndermez. Verileri durur.</value>
+  </data>
+  <data name="ConfirmLeave" xml:space="preserve">
+    <value>Bu makineyi yeniden kendi sunucusu izleyecek. Diğer sunucu, orada iptal edilene kadar bu makineyi kayıp olarak bildirir.</value>
+  </data>
   <data name="ConfirmPromptFormat" xml:space="preserve">
     <value>Devam etmek için "{0}" yazın: </value>
   </data>
   <data name="ConfirmRestoreFormat" xml:space="preserve">
     <value>Bu işlem tüm olayların, kullanıcıların ve ayarların yerine {0} dosyasındakileri koyar.</value>
+  </data>
+  <data name="ConfirmRevokeFormat" xml:space="preserve">
+    <value>{0} makinesinden artık hiçbir şey kabul edilmez ve yeniden katılana kadar o makineyi kimse izlemez. Olayları durur.</value>
   </data>
   <data name="ConfirmWord" xml:space="preserve">
     <value>evet</value>
@@ -225,6 +240,9 @@
   <data name="InvalidAddressFormat" xml:space="preserve">
     <value>"{0}" bir e-posta adresi değil.</value>
   </data>
+  <data name="InvalidJoinCode" xml:space="preserve">
+    <value>Bu, eksiksiz bir kod değil. Sunucuda şununla kod oluşturun: secuvara sensors add &lt;ad&gt;</value>
+  </data>
   <data name="InvalidLimitFormat" xml:space="preserve">
     <value>Sınır 1 ile {0} arasında olmalıdır.</value>
   </data>
@@ -249,6 +267,12 @@
   <data name="InvalidRecipient" xml:space="preserve">
     <value>Değerlerden birine izin verilmiyor. Ad en fazla 100 karakter olabilir.</value>
   </data>
+  <data name="InvalidSensorNameFormat" xml:space="preserve">
+    <value>{0} geçerli bir ad değil. En çok 63 karakter; Türkçe karakter içermeyen harf, rakam, nokta, tire ve alt çizgi kullanın.</value>
+  </data>
+  <data name="InvalidServerAddressFormat" xml:space="preserve">
+    <value>{0} bir adres değil. Örnekler: 10.0.0.5, secuvara.example:8471</value>
+  </data>
   <data name="InvalidTimeFormat" xml:space="preserve">
     <value>"{0}" bir zaman değil. 2026-03-01T09:00 gibi yazın.</value>
   </data>
@@ -257,6 +281,33 @@
   </data>
   <data name="InvalidWait" xml:space="preserve">
     <value>Bekleme süresi 1 ile 240 saniye arasında olmalı.</value>
+  </data>
+  <data name="JoinCodeLabel" xml:space="preserve">
+    <value>ve sorduğunda bu kodu girin:</value>
+  </data>
+  <data name="JoinCodePrompt" xml:space="preserve">
+    <value>Sunucudan alınan kod: </value>
+  </data>
+  <data name="JoinCodeRefused" xml:space="preserve">
+    <value>Sunucu bu kodu kabul etmiyor. Kod bir kez ve kısa süre geçerlidir. Orada yenisini oluşturun.</value>
+  </data>
+  <data name="JoinDescription" xml:space="preserve">
+    <value>Bu makineyi başka bir makinedeki Secuvara sunucusunun izlemesini sağlar.</value>
+  </data>
+  <data name="JoinInstructionsFormat" xml:space="preserve">
+    <value>{0} dakika içinde diğer makinede, bu sunucunun adresiyle ve yönetici olarak şunu çalıştırın</value>
+  </data>
+  <data name="JoinServerDescription" xml:space="preserve">
+    <value>Sunucunun adresi; portu 8471 değilse portuyla birlikte.</value>
+  </data>
+  <data name="JoinServerUnreachableFormat" xml:space="preserve">
+    <value>{0} adresindeki sunucuya ulaşılamıyor, sensörleri dinlemiyor ya da kodu oluşturan sunucu değil.</value>
+  </data>
+  <data name="JoinedElsewhere" xml:space="preserve">
+    <value>Bu makineyi başka yerdeki bir sunucu izliyor. Bu komutu orada kullanın. Bkz: secuvara status</value>
+  </data>
+  <data name="JoinedFormat" xml:space="preserve">
+    <value>Bu makine artık {0} adresine rapor veriyor; oradaki adı {1}.</value>
   </data>
   <data name="JsonOptionDescription" xml:space="preserve">
     <value>Sonucu JSON olarak yazar.</value>
@@ -282,11 +333,20 @@
   <data name="LastSeenTitle" xml:space="preserve">
     <value>Son görülme</value>
   </data>
+  <data name="LeaveDescription" xml:space="preserve">
+    <value>Bu makinenin yeniden kendi sunucusu tarafından izlenmesini sağlar.</value>
+  </data>
+  <data name="Left" xml:space="preserve">
+    <value>Bu makineyi yeniden kendi sunucusu izliyor. Diğer sunucudan şununla kaldırın: secuvara sensors revoke &lt;ad&gt;</value>
+  </data>
   <data name="LimitOptionDescription" xml:space="preserve">
     <value>En fazla kaç olay gösterileceği.</value>
   </data>
   <data name="Mac" xml:space="preserve">
     <value>Donanım adresi (MAC)</value>
+  </data>
+  <data name="Machine" xml:space="preserve">
+    <value>Makine</value>
   </data>
   <data name="MailConfigured" xml:space="preserve">
     <value>kurulu</value>
@@ -342,6 +402,9 @@
   <data name="NetworkEmpty" xml:space="preserve">
     <value>Ağda henüz bir cihaz görülmedi.</value>
   </data>
+  <data name="NetworkMachineDescription" xml:space="preserve">
+    <value>Ağ geçidini gören makine. Verilmezse sunucunun çalıştığı makine.</value>
+  </data>
   <data name="NetworkRevokeDescription" xml:space="preserve">
     <value>Bir donanım adresinin onayını geri alır.</value>
   </data>
@@ -363,8 +426,20 @@
   <data name="NoRecipients" xml:space="preserve">
     <value>Henüz kimse posta almıyor. "secuvara recipient set" ile birini ekleyin.</value>
   </data>
+  <data name="NoSensors" xml:space="preserve">
+    <value>Bu sunucuya başka makine rapor vermiyor. Şununla ekleyin: secuvara sensors add &lt;ad&gt;</value>
+  </data>
   <data name="NoUsers" xml:space="preserve">
     <value>Henüz kullanıcı yok. İlkini "secuvara user setup-code" ile oluşturun.</value>
+  </data>
+  <data name="NotAcceptedFormat" xml:space="preserve">
+    <value>{0} adresine ulaşılamıyor ya da bu makineyi artık kabul etmiyor</value>
+  </data>
+  <data name="NotJoined" xml:space="preserve">
+    <value>Bu makine başka yerdeki bir sunucuya rapor vermiyor.</value>
+  </data>
+  <data name="NotListening" xml:space="preserve">
+    <value>Bu sunucu diğer makineleri dinlemiyor. secuvara.json dosyasının "sensors" bölümünde adresi verip sunucuyu yeniden başlatın. README nasıl yapılacağını anlatır.</value>
   </data>
   <data name="Outcome" xml:space="preserve">
     <value>Sonuç</value>
@@ -429,11 +504,11 @@
   <data name="PentestOutputDescription" xml:space="preserve">
     <value>Karneyi HTML olarak bu dosyaya yaz.</value>
   </data>
-  <data name="PentestRemoved" xml:space="preserve">
-    <value>Test kaldırıldı.</value>
-  </data>
   <data name="PentestRemoveDescription" xml:space="preserve">
     <value>Bir testi kaldır. Olayları etiketsiz olarak kalır.</value>
+  </data>
+  <data name="PentestRemoved" xml:space="preserve">
+    <value>Test kaldırıldı.</value>
   </data>
   <data name="PentestShowDescription" xml:space="preserve">
     <value>Bir testin karnesini göster.</value>
@@ -513,6 +588,9 @@
   <data name="ReportSavedFormat" xml:space="preserve">
     <value>Rapor {0} dosyasına yazıldı.</value>
   </data>
+  <data name="ReportsToFormat" xml:space="preserve">
+    <value>Bu makine {0} adresine rapor veriyor</value>
+  </data>
   <data name="Role" xml:space="preserve">
     <value>Rol</value>
   </data>
@@ -573,11 +651,11 @@
   <data name="SelfTestNoRuleFormat" xml:space="preserve">
     <value>{0} içinde görüldü ama hiçbir kural çalışmadı. Kural kapalı olabilir.</value>
   </data>
-  <data name="SelfTestNotLeft" xml:space="preserve">
-    <value>İz bırakılamadı; bu yüzden Secuvara hakkında bir şey söylemiyor.</value>
-  </data>
   <data name="SelfTestNoWebsite" xml:space="preserve">
     <value>Port 80 veya 443'te yanıt veren web sunucusu olmadığı için sınanacak bir şey yok.</value>
+  </data>
+  <data name="SelfTestNotLeft" xml:space="preserve">
+    <value>İz bırakılamadı; bu yüzden Secuvara hakkında bir şey söylemiyor.</value>
   </data>
   <data name="SelfTestReplaced" xml:space="preserve">
     <value>Bu arada başka bir öz sınama başlatıldı.</value>
@@ -603,14 +681,41 @@
   <data name="SensorLost" xml:space="preserve">
     <value>Bağlantı koptu</value>
   </data>
+  <data name="SensorNameDescription" xml:space="preserve">
+    <value>Makinenin Secuvara'daki adı.</value>
+  </data>
+  <data name="SensorNameTakenFormat" xml:space="preserve">
+    <value>{0} adında bir makine zaten var. Yerine yenisi geldiyse önce onu iptal edin.</value>
+  </data>
   <data name="SensorNeverConnected" xml:space="preserve">
     <value>Hiç bağlanmadı</value>
+  </data>
+  <data name="SensorNotFoundFormat" xml:space="preserve">
+    <value>{0} adında katılmış bir makine yok.</value>
+  </data>
+  <data name="SensorRevokedFormat" xml:space="preserve">
+    <value>{0} artık bu sunucuya rapor veremez.</value>
+  </data>
+  <data name="SensorsAddDescription" xml:space="preserve">
+    <value>Başka bir makinenin katılabileceği bir kod oluşturur.</value>
+  </data>
+  <data name="SensorsDescription" xml:space="preserve">
+    <value>Bu sunucuyla diğer makineleri izler.</value>
+  </data>
+  <data name="SensorsListDescription" xml:space="preserve">
+    <value>Katılan makineleri gösterir.</value>
+  </data>
+  <data name="SensorsRevokeDescription" xml:space="preserve">
+    <value>Bir makineden artık hiçbir şey kabul etmez.</value>
   </data>
   <data name="Server" xml:space="preserve">
     <value>Sunucu</value>
   </data>
   <data name="ServerError" xml:space="preserve">
     <value>Sunucu hata bildirdi. Ayrıntılar sunucunun logundadır.</value>
+  </data>
+  <data name="ServerPlaceholder" xml:space="preserve">
+    <value>&lt;sunucu&gt;</value>
   </data>
   <data name="ServerRunning" xml:space="preserve">
     <value>Çalışıyor</value>

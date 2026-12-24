@@ -68,6 +68,9 @@ export function OverviewPage() {
   );
 }
 
-function canSeeEverything({ sensor, sources }: Coverage) {
-  return sensor === 'connected' && sources.length > 0 && sources.every((source) => source.state === 'working');
+function canSeeEverything({ machines }: Coverage) {
+  return machines.every(
+    ({ sensor, sources }) =>
+      sensor === 'connected' && sources.length > 0 && sources.every((source) => source.state === 'working'),
+  );
 }
