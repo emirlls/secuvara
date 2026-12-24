@@ -255,7 +255,16 @@ public sealed class RemoteSensorTests : IAsyncLifetime
             {
                 var client = new TcpClient();
                 clients.Add(client);
-                await client.ConnectAsync(IPAddress.Loopback, _server.SensorAddress!.Port, Token);
+
+                try
+                {
+                    await client.ConnectAsync(IPAddress.Loopback, _server.SensorAddress!.Port, Token);
+                }
+                catch (SocketException exception) when (i == 100 && exception.SocketErrorCode == SocketError.ConnectionReset)
+                {
+                    // The server refused it before this side knew that it was connected.
+                    return;
+                }
             }
 
             // Which one is refused depends on the order in which the server gets to them.

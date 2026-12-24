@@ -14,10 +14,11 @@ public sealed record LoginAttempt(string Type, string User, string SourceIp)
 /// </summary>
 public static class SshdMessageParser
 {
+    // OpenSSH writes "none" when the first password is empty.
     // The account name is chosen by the client and may look like the rest of the message.
     // The greedy group makes the last address win, which is the one written by sshd.
     private static readonly Regex s_failed = new(
-        @"^Failed (?:password|keyboard-interactive/pam) for (?:invalid user )?(?<user>.*) from (?<ip>\S+) port \d+(?: ssh2)?$",
+        @"^Failed (?:password|none|keyboard-interactive/pam) for (?:invalid user )?(?<user>.*) from (?<ip>\S+) port \d+(?: ssh2)?$",
         RegexOptions.NonBacktracking | RegexOptions.CultureInvariant | RegexOptions.Singleline);
 
     private static readonly Regex s_accepted = new(

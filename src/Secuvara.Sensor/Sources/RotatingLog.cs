@@ -59,6 +59,9 @@ internal sealed class RotatingLog : IDisposable
     public IReadOnlyList<LogFile> ActiveFiles =>
         [.. _files.Keys.Where(file => file.Content is not null).OrderByDescending(file => file.LastWriteTimeUtc)];
 
+    /// <summary>Returns the position from which everything is read that is written after this time.</summary>
+    public static string StartAt(DateTimeOffset time) => ToPosition(time, files: []);
+
     /// <summary>Looks for new, renamed and deleted files. Returns whether there are any files.</summary>
     public bool Refresh()
     {
@@ -346,10 +349,11 @@ internal sealed class RotatingLog : IDisposable
             .TakeLast(MaxSavedFiles)
             .Select(file => file.Position);
 
-        Position = string.Create(
-            CultureInfo.InvariantCulture,
-            $"1|{_timeProvider.GetUtcNow().ToUnixTimeSeconds()}|{string.Join(';', files)}");
+        Position = ToPosition(_timeProvider.GetUtcNow(), files);
     }
+
+    private static string ToPosition(DateTimeOffset time, IEnumerable<string> files) =>
+        string.Create(CultureInfo.InvariantCulture, $"1|{time.ToUnixTimeSeconds()}|{string.Join(';', files)}");
 
     private sealed record Entry(LogFile File, long Length, DateTime LastWriteTimeUtc)
     {

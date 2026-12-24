@@ -34,8 +34,7 @@ function Invoke-Secuvara([int] $ExitCode, [string[]] $Arguments, [string] $Secre
     $output = if ($Secret) { $Secret | & $cli @Arguments } else { & $cli @Arguments }
     $actual = $LASTEXITCODE
     $ErrorActionPreference = 'Stop'
-    if ($actual -ne $ExitCode) { $output | Write-Host }
-    Expect "secuvara $Arguments" $actual $ExitCode
+    if ($actual -ne $ExitCode) { Fail "secuvara ${Arguments}: expected '$ExitCode', got '$actual'`n$($output | Out-String)" }
     $output
 }
 

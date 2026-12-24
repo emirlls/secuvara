@@ -18,7 +18,7 @@ fail() {
   {
     journalctl --no-pager -n 15 -o cat -u secuvara-server -u secuvara-sensor
     echo "-- what sshd wrote"
-    journalctl --no-pager -n 8 -o json --output-fields=MESSAGE,_COMM,_UID,_SYSTEMD_UNIT -t sshd -t sshd-session | cut -c1-400
+    journalctl --no-pager -n 4 -o json --output-fields=MESSAGE,_COMM,_UID,_SYSTEMD_UNIT -t sshd -t sshd-session | cut -c1-400
     secuvara status || true
     echo "FAILED: $1"
   } >&2
