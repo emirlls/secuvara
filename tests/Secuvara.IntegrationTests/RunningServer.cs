@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.DependencyInjection;
+using Secuvara.Contracts.Startup;
 using Secuvara.Server;
 using Secuvara.Server.Panel;
 using Secuvara.Server.Sensors;

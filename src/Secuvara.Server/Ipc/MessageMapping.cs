@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using Google.Protobuf.WellKnownTypes;
+using Grpc.Core;
 using Secuvara.Application.Access;
 using Secuvara.Application.Detection;
 using Secuvara.Domain.Events;
@@ -220,6 +221,14 @@ internal static class MessageMapping
             SourceState.TurnedOff => V1.SourceState.TurnedOff,
             _ => throw new UnreachableException(),
         },
+    };
+
+    public static UserRole ToRole(V1.Role role) => role switch
+    {
+        V1.Role.Viewer => UserRole.Viewer,
+        V1.Role.Analyst => UserRole.Analyst,
+        V1.Role.Administrator => UserRole.Administrator,
+        _ => throw new RpcException(new Status(StatusCode.InvalidArgument, "The role is missing.")),
     };
 
     public static V1.Role ToMessage(UserRole role) => role switch

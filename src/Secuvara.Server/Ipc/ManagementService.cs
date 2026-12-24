@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using Google.Protobuf;
 using Google.Protobuf.WellKnownTypes;
 using Grpc.Core;
@@ -13,6 +14,7 @@ using Secuvara.Application.Settings;
 using Secuvara.Application.Testing;
 using Secuvara.Application.Users;
 using Secuvara.Contracts.Ipc.V1;
+using Secuvara.Contracts.Startup;
 using Secuvara.Server.Panel;
 using Secuvara.Server.Sensors;
 
@@ -27,6 +29,8 @@ internal sealed class ManagementService(
     IIncidentReader incidents,
     RuleCatalog rules,
     RuleAdministration ruleAdministration,
+    IRuleValidator ruleValidator,
+    StorageLimit storage,
     SettingsAdministration settings,
     NetworkMonitor network,
     MailAdministration mail,
@@ -43,11 +47,12 @@ internal sealed class ManagementService(
     private const int MaxIncidents = 1000;
     private const int BackupPartBytes = 256 * 1024;
 
-    public override Task<GetStatusReply> GetStatus(GetStatusRequest request, ServerCallContext context)
+    public override async Task<GetStatusReply> GetStatus(GetStatusRequest request, ServerCallContext context)
     {
         var machines = directory.GetMachines();
+        var use = await storage.GetUseAsync(context.CancellationToken);
 
-        return Task.FromResult(new GetStatusReply
+        return new GetStatusReply
         {
             Server = new ServerStatus
             {
@@ -64,7 +69,8 @@ internal sealed class ManagementService(
                     JoinedAt = machine.JoinedAtUtc?.ToTimestamp(),
                 }),
             },
-        });
+            Storage = new StorageStatus { UsedBytes = use.UsedBytes, LimitBytes = use.LimitBytes },
+        };
     }
 
     public override Task<CreateJoinCodeReply> CreateJoinCode(
@@ -101,10 +107,11 @@ internal sealed class ManagementService(
 
     public override async Task<ListSettingsReply> ListSettings(ListSettingsRequest request, ServerCallContext context)
     {
-        var values = (await settings.GetAsync(context.CancellationToken)).Values;
+        var (values, version) = await settings.GetAsync(context.CancellationToken);
 
         return new ListSettingsReply
         {
+            Version = version,
             Settings =
             {
                 SettingDefinition.All.Select(definition => new Setting
@@ -138,6 +145,27 @@ internal sealed class ManagementService(
         };
     }
 
+    public override async Task<ChangeSettingsReply> ChangeSettings(
+        ChangeSettingsRequest request, ServerCallContext context)
+    {
+        var change = await settings.ChangeAsync(
+            ToActor(request.SystemUser), request.Values, request.Version, context.CancellationToken);
+
+        return new ChangeSettingsReply
+        {
+            Result = change.Status switch
+            {
+                SettingsChangeStatus.Saved => ChangeResult.Saved,
+                SettingsChangeStatus.Invalid => ChangeResult.Invalid,
+                SettingsChangeStatus.Unknown => ChangeResult.Unknown,
+                SettingsChangeStatus.Conflict => ChangeResult.Conflict,
+                _ => throw new UnreachableException(),
+            },
+            Key = change.Key ?? string.Empty,
+            Allowed = change.Key is { } key ? SettingDefinition.Find(key)?.Allowed ?? string.Empty : string.Empty,
+        };
+    }
+
     public override async Task<ListRulesReply> ListRules(ListRulesRequest request, ServerCallContext context) => new()
     {
         Rules =
@@ -146,6 +174,9 @@ internal sealed class ManagementService(
                 RuleMapping.ToMessage(status, rules.Describe(status.Rule.Id, request.Language).Title)),
         },
     };
+
+    public override Task<ValidateRuleReply> ValidateRule(ValidateRuleRequest request, ServerCallContext context) =>
+        Task.FromResult(new ValidateRuleReply { Problem = ruleValidator.FindProblem(request.Content) ?? string.Empty });
 
     public override async Task<RuleChangeReply> SetRuleEnabled(
         SetRuleEnabledRequest request, ServerCallContext context) =>
@@ -369,6 +400,23 @@ internal sealed class ManagementService(
             ValidFor = SetupCodes.Lifetime.ToDuration(),
             PanelAddress = panel.PublicAddress,
         };
+
+    public override async Task<CreateUserReply> CreateUser(CreateUserRequest request, ServerCallContext context) => new()
+    {
+        Error = await users.CreateAsync(
+            ToActor(request.SystemUser),
+            request.Name,
+            request.Password,
+            MessageMapping.ToRole(request.Role),
+            context.CancellationToken) switch
+        {
+            UserError.None => CreateUserError.None,
+            UserError.InvalidName => CreateUserError.InvalidName,
+            UserError.NameTaken => CreateUserError.NameTaken,
+            UserError.WeakPassword => CreateUserError.WeakPassword,
+            _ => throw new UnreachableException(),
+        },
+    };
 
     public override async Task<ListUsersReply> ListUsers(ListUsersRequest request, ServerCallContext context) => new()
     {

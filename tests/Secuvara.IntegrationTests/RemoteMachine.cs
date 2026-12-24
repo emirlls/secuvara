@@ -4,6 +4,7 @@ using Grpc.Net.Client;
 using Secuvara.Application.Access;
 using Secuvara.Contracts.Ipc.V1;
 using Secuvara.Contracts.Remote;
+using Secuvara.Contracts.Startup;
 using Secuvara.Server.Sensors;
 
 namespace Secuvara.IntegrationTests;

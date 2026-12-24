@@ -9,10 +9,11 @@ internal static class UserCommand
 {
     private const int SchemaVersion = 1;
 
-    public static Command Create(IpcEndpoint endpoint) => new("user", Text.UserDescription)
+    public static Command Create(IpcEndpoint endpoint, LocalMachine machine) => new("user", Text.UserDescription)
     {
         CreateSetupCode(endpoint),
         CreateList(endpoint),
+        CreateCreate(endpoint, machine),
         CreateSwitch(endpoint, "enable", Text.UserEnableDescription, isEnabled: true),
         CreateSwitch(endpoint, "disable", Text.UserDisableDescription, isEnabled: false),
         CreateResetMfa(endpoint),
@@ -50,6 +51,55 @@ internal static class UserCommand
             cancellationToken));
 
         return command;
+    }
+
+    private static Command CreateCreate(IpcEndpoint endpoint, LocalMachine machine)
+    {
+        var name = new Argument<string>("name") { Description = Text.UserNameDescription };
+        var role = new Option<string>("--role") { Description = Text.UserRoleDescription, Required = true };
+        role.AcceptOnlyFromAmong("viewer", "analyst", "administrator");
+        var command = new Command("create", Text.UserCreateDescription) { name, role };
+
+        command.SetAction((result, cancellationToken) => LocalCall.RunAsync(result, async () =>
+        {
+            await CreateAsync(
+                endpoint,
+                result.GetRequiredValue(name),
+                machine.ReadNewSecret(Text.PasswordPrompt),
+                Enum.Parse<Role>(result.GetRequiredValue(role), ignoreCase: true),
+                cancellationToken);
+
+            await result.InvocationConfiguration.Output.WriteLineAsync(Text.Saved);
+            return ExitCode.Success;
+        }));
+
+        return command;
+    }
+
+    /// <exception cref="RefusedException">The user was not created.</exception>
+    public static async Task CreateAsync(
+        IpcEndpoint endpoint, string name, string password, Role role, CancellationToken cancellationToken)
+    {
+        var request = new CreateUserRequest
+        {
+            SystemUser = Caller.SystemUser,
+            Name = name,
+            Password = password,
+            Role = role,
+        };
+        var reply = await ServerCall.AskAsync(
+            endpoint, async (client, options) => await client.CreateUserAsync(request, options), cancellationToken);
+
+        if (reply.Error != CreateUserError.None)
+        {
+            throw new RefusedException(ExitCode.InvalidValue, reply.Error switch
+            {
+                CreateUserError.InvalidName => Text.InvalidUserName,
+                CreateUserError.NameTaken => Text.UserNameTaken(name),
+                CreateUserError.WeakPassword => Text.WeakPassword,
+                _ => Text.ServerError,
+            });
+        }
     }
 
     private static Command CreateSwitch(IpcEndpoint endpoint, string command, string description, bool isEnabled)

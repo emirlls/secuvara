@@ -1,6 +1,7 @@
 using System.Net;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
+using Secuvara.Contracts.Startup;
 using Secuvara.Server.Panel;
 
 namespace Secuvara.IntegrationTests.Panel;
@@ -76,7 +77,7 @@ public sealed class PanelListenerTests : IDisposable
     [Fact]
     public void A_sensor_address_that_is_none_is_refused() =>
         Assert.Throws<InvalidStartupFileException>(
-            () => new Server.Sensors.SensorListenerOptions { Address = "everywhere" }.GetAddress());
+            () => new SensorListenerOptions { Address = "everywhere" }.GetAddress());
 
     [Theory]
     [InlineData("""{ "sensors": { "adress": "10.0.0.5" } }""")]

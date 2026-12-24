@@ -9,6 +9,9 @@ namespace Secuvara.Infrastructure.Storage;
 internal sealed class DetectionStore(IDbContextFactory<SecuvaraDbContext> contextFactory)
     : IDetectionStore, IRetentionStore
 {
+    // Others can write between two steps, and the size is measured again.
+    private const int DeletedAtOnce = 5000;
+
     public async Task<string?> GetPositionAsync(EventSource source, CancellationToken cancellationToken)
     {
         await using var context = await contextFactory.CreateDbContextAsync(cancellationToken);
@@ -131,6 +134,30 @@ internal sealed class DetectionStore(IDbContextFactory<SecuvaraDbContext> contex
         return await context.Events
             .Where(e => e.OccurredAtUtc < before && !EF.Property<bool>(e, SecuvaraDbContext.IsEvidence))
             .ExecuteDeleteAsync(cancellationToken);
+    }
+
+    public async Task<int> DeleteOldestUnusedEventsAsync(DateTimeOffset before, CancellationToken cancellationToken)
+    {
+        await using var context = await contextFactory.CreateDbContextAsync(cancellationToken);
+
+        return await context.Events
+            .Where(e => e.OccurredAtUtc < before && !EF.Property<bool>(e, SecuvaraDbContext.IsEvidence))
+            .OrderBy(e => e.OccurredAtUtc)
+            .Take(DeletedAtOnce)
+            .ExecuteDeleteAsync(cancellationToken);
+    }
+
+    public async Task<long> GetUsedBytesAsync(CancellationToken cancellationToken)
+    {
+        await using var context = await contextFactory.CreateDbContextAsync(cancellationToken);
+
+        return await context.Database
+            .SqlQuery<long>(
+                $"""
+                SELECT (page_count - freelist_count) * page_size AS "Value"
+                FROM pragma_page_count(), pragma_freelist_count(), pragma_page_size()
+                """)
+            .SingleAsync(cancellationToken);
     }
 
     public async Task<int> DeleteIncidentsAsync(DateTimeOffset before, CancellationToken cancellationToken)

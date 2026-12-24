@@ -21,11 +21,14 @@ export function isTextKey(key: string): key is TextKey {
 
 export const LanguageContext = createContext<Language>('en');
 
+const gigabyte = 1024 ** 3;
+
 export function useTexts() {
   const language = useContext(LanguageContext);
   const date = new Intl.DateTimeFormat(language, { dateStyle: 'medium', timeStyle: 'medium' });
   // A day has no time zone, so it must not be moved into one.
   const day = new Intl.DateTimeFormat(language, { day: 'numeric', month: 'short', timeZone: 'UTC' });
+  const number = new Intl.NumberFormat(language, { maximumFractionDigits: 1 });
   const hour = new Intl.DateTimeFormat(language, { hour: '2-digit', minute: '2-digit' });
 
   return {
@@ -34,5 +37,9 @@ export function useTexts() {
     formatTime: (value: string) => date.format(new Date(value)),
     formatDay: (value: string) => day.format(new Date(value)),
     formatHour: (value: string) => hour.format(new Date(value)),
+    formatBytes: (value: number) =>
+      value < gigabyte
+        ? `${number.format(value / 1024 ** 2)} MB`
+        : `${number.format(value / gigabyte)} GB`,
   };
 }

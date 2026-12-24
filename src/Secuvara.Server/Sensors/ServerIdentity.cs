@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using Secuvara.Contracts.Remote;
+using Secuvara.Contracts.Startup;
 using Secuvara.Server.Panel;
 
 namespace Secuvara.Server.Sensors;

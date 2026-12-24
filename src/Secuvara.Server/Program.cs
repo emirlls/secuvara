@@ -3,6 +3,7 @@ using Microsoft.Extensions.Hosting.WindowsServices;
 using Secuvara.Contracts;
 using Secuvara.Contracts.Ipc;
 using Secuvara.Contracts.Remote;
+using Secuvara.Contracts.Startup;
 using Secuvara.Server;
 using Secuvara.Server.Panel;
 

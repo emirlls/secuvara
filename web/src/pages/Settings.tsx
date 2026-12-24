@@ -5,7 +5,7 @@ import { useTexts } from '../i18n';
 import { isMailSetting } from './Mail';
 
 export function SettingsPage() {
-  const { t } = useTexts();
+  const { t, formatBytes } = useTexts();
   const settings = useApi<Settings>('/settings');
 
   return (
@@ -13,7 +13,19 @@ export function SettingsPage() {
       <h1>{t('settings.title')}</h1>
       <section>
         <h2>{t('settings.general')}</h2>
-        <SettingsForm includes={(key) => !isMailSetting(key)} />
+        <SettingsForm includes={(key) => !isMailSetting(key)} onSaved={settings.reload} />
+      </section>
+      <section>
+        <h2 id="storage">{t('settings.storage')}</h2>
+        <Load from={settings}>
+          {({ storage: { usedBytes, limitBytes } }) => (
+            <>
+              <meter aria-labelledby="storage" value={usedBytes} max={limitBytes} high={limitBytes * 0.9} optimum={0} />
+              <p>{t('settings.storageUsed', { used: formatBytes(usedBytes), limit: formatBytes(limitBytes) })}</p>
+            </>
+          )}
+        </Load>
+        <p className="muted">{t('settings.storageHelp')}</p>
       </section>
       <section>
         <h2>{t('settings.startup')}</h2>

@@ -282,6 +282,7 @@ export interface Settings {
   version: number;
   settings: { key: string; value: string; allowed: string }[];
   startup: { address: string; port: number; usesHttps: boolean };
+  storage: { usedBytes: number; limitBytes: number };
 }
 
 export type DetailLevel = 'summary' | 'technical';

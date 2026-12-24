@@ -19,7 +19,10 @@ public static class TrustedAccounts
     /// </summary>
     public static bool IsOwnerOf(PipeStream pipe) =>
         pipe.GetAccessControl().GetOwner(typeof(SecurityIdentifier)) is SecurityIdentifier owner
-        && (Get().Contains(owner) || owner == ServerAccount);
+        && IsTrusted(owner);
+
+    /// <summary>Whether this is one of the accounts above, or the one that the installed server uses.</summary>
+    public static bool IsTrusted(SecurityIdentifier account) => Get().Contains(account) || account == ServerAccount;
 
     /// <summary>The account that Windows creates for the service of the server. Null if it is not installed.</summary>
     private static SecurityIdentifier? ServerAccount

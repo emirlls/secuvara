@@ -11,6 +11,7 @@ namespace Secuvara.Cli;
 internal static class ServerCall
 {
     private static readonly TimeSpan s_timeout = TimeSpan.FromSeconds(5);
+    private static readonly TimeSpan s_pollInterval = TimeSpan.FromMilliseconds(500);
 
     /// <param name="endpoint">Where the server listens.</param>
     /// <param name="call">Asks the server. Must pass the options on.</param>
@@ -37,53 +38,51 @@ internal static class ServerCall
             timeout);
 
     /// <summary>Does the same for a command that asks more than once.</summary>
-    public static Task<int> RunAsync<TReply>(
+    public static async Task<int> RunAsync<TReply>(
         IpcEndpoint endpoint,
         ParseResult result,
         Func<Management.ManagementClient, CallOptions, Task<TReply>> call,
         Func<TReply, string> format,
         CancellationToken cancellationToken,
         string? notFound = null,
-        TimeSpan? timeout = null) =>
-        RunAsync(
-            endpoint,
-            call,
-            format,
-            result.InvocationConfiguration.Output,
-            result.InvocationConfiguration.Error,
-            timeout ?? s_timeout,
-            notFound,
-            cancellationToken);
-
-    private static async Task<int> RunAsync<TReply>(
-        IpcEndpoint endpoint,
-        Func<Management.ManagementClient, CallOptions, Task<TReply>> call,
-        Func<TReply, string> format,
-        TextWriter output,
-        TextWriter error,
-        TimeSpan timeout,
-        string? notFound,
-        CancellationToken cancellationToken)
+        TimeSpan? timeout = null)
     {
         try
         {
-            using var channel = IpcChannel.Create(endpoint);
-            var options = new CallOptions(deadline: DateTime.UtcNow + timeout, cancellationToken: cancellationToken);
-            var reply = await call(new Management.ManagementClient(channel), options);
+            var reply = await AskAsync(endpoint, call, cancellationToken, notFound, timeout);
 
-            await output.WriteLineAsync(format(reply));
+            await result.InvocationConfiguration.Output.WriteLineAsync(format(reply));
             return ExitCode.Success;
         }
         catch (RefusedException exception)
         {
-            await error.WriteLineAsync(exception.Message);
+            await result.InvocationConfiguration.Error.WriteLineAsync(exception.Message);
             return exception.ExitCode;
+        }
+    }
+
+    /// <summary>Returns the reply, for a command that does more than showing it.</summary>
+    /// <exception cref="RefusedException">The server did not answer.</exception>
+    public static async Task<TReply> AskAsync<TReply>(
+        IpcEndpoint endpoint,
+        Func<Management.ManagementClient, CallOptions, Task<TReply>> call,
+        CancellationToken cancellationToken,
+        string? notFound = null,
+        TimeSpan? timeout = null)
+    {
+        try
+        {
+            using var channel = IpcChannel.Create(endpoint);
+            var options = new CallOptions(
+                deadline: DateTime.UtcNow + (timeout ?? s_timeout), cancellationToken: cancellationToken);
+
+            return await call(new Management.ManagementClient(channel), options);
         }
         catch (RpcException exception) when (!cancellationToken.IsCancellationRequested)
         {
             var exitCode = IpcFailure.ToExitCode(exception);
 
-            await error.WriteLineAsync(exitCode switch
+            throw new RefusedException(exitCode, exitCode switch
             {
                 ExitCode.NotFound when notFound is not null => notFound,
                 ExitCode.PermissionDenied => Text.PermissionDenied,
@@ -91,7 +90,34 @@ internal static class ServerCall
                 ExitCode.ServiceUnavailable => Text.ServerUnreachable,
                 _ => Text.ServerError,
             });
-            return exitCode;
+        }
+    }
+
+    /// <summary>Waits until a server that was just started answers.</summary>
+    /// <exception cref="RefusedException">It did not answer in time.</exception>
+    public static async Task WaitAsync(IpcEndpoint endpoint, TimeSpan patience, CancellationToken cancellationToken)
+    {
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        timeout.CancelAfter(patience);
+
+        while (true)
+        {
+            try
+            {
+                using var channel = IpcChannel.Create(endpoint);
+                await new Management.ManagementClient(channel).GetStatusAsync(
+                    new GetStatusRequest(), cancellationToken: timeout.Token);
+                return;
+            }
+            catch (RpcException) when (!timeout.IsCancellationRequested)
+            {
+                await Task.Delay(s_pollInterval, timeout.Token);
+            }
+            catch (Exception exception) when (
+                exception is RpcException or OperationCanceledException && !cancellationToken.IsCancellationRequested)
+            {
+                throw new RefusedException(ExitCode.ServiceUnavailable, Text.ServerUnreachable);
+            }
         }
     }
 }

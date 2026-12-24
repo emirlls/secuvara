@@ -11,7 +11,6 @@ internal static class BackupCommand
 {
     // Several gigabytes on a slow disk, which have to be checked and copied.
     private static readonly TimeSpan s_timeout = TimeSpan.FromMinutes(30);
-    private static readonly TimeSpan s_pollInterval = TimeSpan.FromMilliseconds(500);
 
     public static Command Create(IpcEndpoint endpoint, LocalMachine machine) => new("backup", Text.BackupDescription)
     {
@@ -176,38 +175,12 @@ internal static class BackupCommand
             machine.Services.Start(ServiceNames.Server);
         }
 
-        await WaitForServerAsync(endpoint, cancellationToken);
+        await ServerCall.WaitAsync(endpoint, s_timeout, cancellationToken);
 
         if (File.Exists(refused))
         {
             File.Delete(refused);
             throw new RefusedException(ExitCode.InvalidValue, Text.BackupRefused);
-        }
-    }
-
-    private static async Task WaitForServerAsync(IpcEndpoint endpoint, CancellationToken cancellationToken)
-    {
-        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-        timeout.CancelAfter(s_timeout);
-
-        while (true)
-        {
-            try
-            {
-                using var channel = IpcChannel.Create(endpoint);
-                await new Management.ManagementClient(channel).GetStatusAsync(
-                    new GetStatusRequest(), cancellationToken: timeout.Token);
-                return;
-            }
-            catch (RpcException) when (!timeout.IsCancellationRequested)
-            {
-                await Task.Delay(s_pollInterval, timeout.Token);
-            }
-            catch (Exception exception) when (
-                exception is RpcException or OperationCanceledException && !cancellationToken.IsCancellationRequested)
-            {
-                throw new RefusedException(ExitCode.ServiceUnavailable, Text.ServerUnreachable);
-            }
         }
     }
 }

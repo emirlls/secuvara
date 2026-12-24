@@ -7,6 +7,7 @@ using Microsoft.Extensions.Hosting.WindowsServices;
 using Microsoft.Extensions.Logging;
 using Secuvara.Contracts;
 using Secuvara.Contracts.Ipc.V1;
+using Secuvara.Contracts.Startup;
 using Secuvara.Sensor;
 using Secuvara.Sensor.Parsing;
 using Secuvara.Sensor.Sources;
@@ -19,10 +20,10 @@ Func<GrpcChannel> createChannel;
 
 try
 {
-    options = SensorOptions.Load();
+    options = StartupFile.LoadSensor();
     createChannel = ServerChannel.Find();
 }
-catch (InvalidSensorOptionsException exception)
+catch (InvalidStartupFileException exception)
 {
     await Console.Error.WriteLineAsync(exception.Message);
 

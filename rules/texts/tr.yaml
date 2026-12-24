@@ -96,6 +96,13 @@ SELF-002:
     - Logu kimin temizlediğini bulun. Kanıt, hesabın adını içerir.
     - Planlı değilse sunucuda hemen öncesinde olan her şeyi inceleyin.
     - Yeni kullanıcı, servis ve zamanlanmış görev olup olmadığına bakın.
+SELF-003:
+  title: Secuvara'nın depolama alanı dolmak üzere
+  description: Veritabanı, ayarların izin verdiği boyuta yaklaştı. Yer açmak için hiç olaya dönüşmemiş en eski kayıtlar süresinden önce siliniyor. Olaylar ve denetim kaydı bu nedenle silinmez; bu yüzden veritabanı sınırı aşabilir.
+  advice:
+    - Alışılmadık sayıda kayıt olup olmadığına bakın. Bir saldırı veya çok istek alan bir site alanı doldurabilir.
+    - Diskte yeterli yer varsa sınırı "secuvara config set storage.limit 10" ile yükseltin.
+    - Ya da kayıtları ve olayları daha kısa süre saklayın.
 WEB-001:
   title: Bilinen bir tarama aracı web sitesini ziyaret etti
   description: Ziyaretçi kendini web sitelerinde açık arayan bir araç olarak tanıttı. İnternetteki her site düzenli olarak taranır; bu yüzden tek başına nadiren endişe nedenidir. Saldırganlar bu adı değiştirebilir, görünmemesi bir şey kanıtlamaz.

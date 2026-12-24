@@ -20,9 +20,13 @@ service Management {
 
   rpc ListSettings (ListSettingsRequest) returns (ListSettingsReply);
   rpc ChangeSetting (ChangeSettingRequest) returns (ChangeSettingReply);
+  // Saves all of them or none.
+  rpc ChangeSettings (ChangeSettingsRequest) returns (ChangeSettingsReply);
   rpc ListRules (ListRulesRequest) returns (ListRulesReply);
   rpc SetRuleEnabled (SetRuleEnabledRequest) returns (RuleChangeReply);
   rpc SetRuleThreshold (SetRuleThresholdRequest) returns (RuleChangeReply);
+  // Says whether a rule file is correct. Nothing is saved.
+  rpc ValidateRule (ValidateRuleRequest) returns (ValidateRuleReply);
   rpc ListRuleExceptions (ListRuleExceptionsRequest) returns (ListRuleExceptionsReply);
   rpc AddRuleException (AddRuleExceptionRequest) returns (RuleChangeReply);
   rpc RemoveRuleException (RemoveRuleExceptionRequest) returns (RuleChangeReply);
@@ -54,6 +58,7 @@ service Management {
 
   // Lets somebody create an administrator in the web panel.
   rpc CreateSetupCode (CreateSetupCodeRequest) returns (CreateSetupCodeReply);
+  rpc CreateUser (CreateUserRequest) returns (CreateUserReply);
   rpc ListUsers (ListUsersRequest) returns (ListUsersReply);
   rpc SetUserEnabled (SetUserEnabledRequest) returns (SetUserEnabledReply);
   rpc ResetMfa (ResetMfaRequest) returns (ResetMfaReply);
@@ -67,6 +72,13 @@ message GetStatusReply {
   SensorStatus sensor = 2;
   // The ones on other machines.
   repeated JoinedSensor joined = 3;
+  StorageStatus storage = 4;
+}
+
+message StorageStatus {
+  int64 used_bytes = 1;
+  // From here on, events without an alert are deleted early.
+  int64 limit_bytes = 2;
 }
 
 message JoinedSensor {
@@ -231,6 +243,8 @@ message ListSettingsRequest {}
 
 message ListSettingsReply {
   repeated Setting settings = 1;
+  // Grows with every change.
+  int32 version = 2;
 }
 
 message Setting {
@@ -252,10 +266,37 @@ message ChangeSettingReply {
   string allowed = 2;
 }
 
+message ChangeSettingsRequest {
+  string system_user = 1;
+  map<string, string> values = 2;
+  // The version the caller has seen.
+  int32 version = 3;
+}
+
+message ChangeSettingsReply {
+  ChangeResult result = 1;
+  // The setting that was not accepted.
+  string key = 2;
+  string allowed = 3;
+}
+
+message ValidateRuleRequest {
+  string content = 1;
+}
+
+message ValidateRuleReply {
+  // Empty when the rule is correct.
+  string problem = 1;
+}
+
 enum ChangeResult {
   CHANGE_RESULT_UNSPECIFIED = 0;
   CHANGE_RESULT_SAVED = 1;
   CHANGE_RESULT_INVALID = 2;
+  // There is no setting with this key.
+  CHANGE_RESULT_UNKNOWN = 3;
+  // Somebody else made a change in the meantime.
+  CHANGE_RESULT_CONFLICT = 4;
 }
 
 message ListRulesRequest {
@@ -575,6 +616,24 @@ enum Role {
   ROLE_VIEWER = 1;
   ROLE_ANALYST = 2;
   ROLE_ADMINISTRATOR = 3;
+}
+
+message CreateUserRequest {
+  string system_user = 1;
+  string name = 2;
+  string password = 3;
+  Role role = 4;
+}
+
+message CreateUserReply {
+  CreateUserError error = 1;
+}
+
+enum CreateUserError {
+  CREATE_USER_ERROR_NONE = 0;
+  CREATE_USER_ERROR_INVALID_NAME = 1;
+  CREATE_USER_ERROR_NAME_TAKEN = 2;
+  CREATE_USER_ERROR_WEAK_PASSWORD = 3;
 }
 
 message SetUserEnabledRequest {

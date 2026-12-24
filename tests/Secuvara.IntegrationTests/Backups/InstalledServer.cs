@@ -12,7 +12,9 @@ internal sealed class InstalledServer(TestEndpoint test) : IServiceControl, IAsy
 
     public RunningServer Server => _server ?? throw new InvalidOperationException("The server is stopped.");
 
-    public bool IsRunning(string service) => service == ServiceNames.Server && _server is not null;
+    public bool IsSensorRunning { get; set; }
+
+    public bool IsRunning(string service) => service == ServiceNames.Server ? _server is not null : IsSensorRunning;
 
     public void Start(string service)
     {

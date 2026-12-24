@@ -44,6 +44,7 @@ public sealed class SettingDefinition
         Number("retention.incidents", 30, 3650, s => s.IncidentRetentionDays, (s, value) => s with { IncidentRetentionDays = value }),
         Number("retention.audit", 90, 3650, s => s.AuditRetentionDays, (s, value) => s with { AuditRetentionDays = value }),
         Number("retention.mail", 30, 3650, s => s.MailRetentionDays, (s, value) => s with { MailRetentionDays = value }),
+        Number("storage.limit", 1, 1000, s => s.StorageLimitGigabytes, (s, value) => s with { StorageLimitGigabytes = value }),
         new(
             "smtp.host",
             "mail.example.com",

@@ -52,7 +52,7 @@ internal static class RecipientCommand
                 result,
                 async (client, options) =>
                 {
-                    var recipient = await FindAsync(client, wanted, options) ?? CreateNew(wanted);
+                    var recipient = await FindAsync(client, wanted, options) ?? CreateNew(wanted, LanguageOption.Default);
                     recipient.Name = result.GetValue(name) ?? recipient.Name;
                     recipient.Language = result.GetValue(language) ?? recipient.Language;
                     recipient.ImmediateFrom = result.GetValue(immediate) switch
@@ -64,22 +64,42 @@ internal static class RecipientCommand
                     recipient.Digest = Parse(result.GetValue(digest), recipient.Digest);
                     recipient.Detail = Parse(result.GetValue(detail), recipient.Detail);
 
-                    return await client.SaveRecipientAsync(
-                        new SaveRecipientRequest { SystemUser = Caller.SystemUser, Recipient = recipient }, options);
+                    return await SaveAsync(client, recipient, options);
                 },
-                reply => reply.Result == SaveRecipientResult.Saved
-                    ? Text.Saved
-                    : throw new RefusedException(ExitCode.InvalidValue, reply.Result switch
-                    {
-                        SaveRecipientResult.InvalidAddress => Text.InvalidAddress(wanted),
-                        SaveRecipientResult.TooMany => Text.TooManyRecipients,
-                        _ => Text.InvalidRecipient,
-                    }),
+                reply => Describe(reply, wanted),
                 cancellationToken);
         });
 
         return command;
     }
+
+    /// <summary>Lets somebody receive mails in the usual way. Whoever does already keeps their choices.</summary>
+    /// <exception cref="RefusedException">The address was not saved.</exception>
+    public static async Task AddAsync(
+        IpcEndpoint endpoint, string address, string language, CancellationToken cancellationToken)
+    {
+        var reply = await ServerCall.AskAsync(
+            endpoint,
+            async (client, options) => await SaveAsync(
+                client, await FindAsync(client, address, options) ?? CreateNew(address, language), options),
+            cancellationToken);
+        Describe(reply, address);
+    }
+
+    private static async Task<SaveRecipientReply> SaveAsync(
+        Management.ManagementClient client, Recipient recipient, CallOptions options) =>
+        await client.SaveRecipientAsync(
+            new SaveRecipientRequest { SystemUser = Caller.SystemUser, Recipient = recipient }, options);
+
+    private static string Describe(SaveRecipientReply reply, string address) =>
+        reply.Result == SaveRecipientResult.Saved
+            ? Text.Saved
+            : throw new RefusedException(ExitCode.InvalidValue, reply.Result switch
+            {
+                SaveRecipientResult.InvalidAddress => Text.InvalidAddress(address),
+                SaveRecipientResult.TooMany => Text.TooManyRecipients,
+                _ => Text.InvalidRecipient,
+            });
 
     private static Command CreateRemove(IpcEndpoint endpoint)
     {
@@ -105,10 +125,10 @@ internal static class RecipientCommand
             .FirstOrDefault(recipient => string.Equals(recipient.Address, address.Trim(), StringComparison.OrdinalIgnoreCase));
 
     /// <summary>Only what cannot wait at once, and everything else once a day.</summary>
-    private static Recipient CreateNew(string address) => new()
+    private static Recipient CreateNew(string address, string language) => new()
     {
         Address = address,
-        Language = LanguageOption.Default,
+        Language = language,
         ImmediateFrom = Severity.Critical,
         Digest = DigestFrequency.Daily,
         Detail = DetailLevel.Technical,

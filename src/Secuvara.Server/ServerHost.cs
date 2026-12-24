@@ -11,6 +11,7 @@ using Secuvara.Application.Trends;
 using Secuvara.Application.Users;
 using Secuvara.Contracts;
 using Secuvara.Contracts.Ipc;
+using Secuvara.Contracts.Startup;
 using Secuvara.Infrastructure;
 using Secuvara.Server.Ipc;
 using Secuvara.Server.Panel;
@@ -51,8 +52,10 @@ internal static class ServerHost
         builder.Services.AddHostedService<DatabaseStartup>();
         builder.Services.AddHostedService<VisibilityWorker>();
         builder.Services.AddHostedService<RetentionWorker>();
+        builder.Services.AddHostedService<StorageWorker>();
         builder.Services.AddHostedService<MailWorker>();
         builder.Services.AddSingleton<Retention>();
+        builder.Services.AddSingleton<StorageLimit>();
         builder.Services.AddSingleton<BackupCreation>();
         builder.Services.AddSingleton<SecurityReports>();
         builder.Services.AddSingleton<TrendReports>();

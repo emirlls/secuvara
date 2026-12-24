@@ -164,6 +164,24 @@ public sealed class EventIngestionTests : IAsyncLifetime
         Assert.Equal(10, (await Incidents.FindAsync(1, Token))!.Evidence.Count);
     }
 
+    [Fact]
+    public async Task Deleting_the_oldest_events_frees_space_and_keeps_evidence()
+    {
+        var store = _services.GetRequiredService<IRetentionStore>();
+        await IngestAsync("p1", Failures(0, 10));
+        // Different addresses with one attempt each, which no rule minds.
+        await IngestAsync("p2", [.. Enumerable.Range(0, 6000).Select(i =>
+            Event(100 + i, EventTypes.AuthenticationFailure, $"10.1.{i / 250}.{i % 250}"))]);
+        var before = await store.GetUsedBytesAsync(Token);
+
+        Assert.Equal(5000, await store.DeleteOldestUnusedEventsAsync(s_start.AddDays(1), Token));
+
+        Assert.InRange(await store.GetUsedBytesAsync(Token), 1, before / 2);
+        Assert.Equal(10, (await Incidents.FindAsync(1, Token))!.Evidence.Count);
+        Assert.Equal(1000, await store.DeleteOldestUnusedEventsAsync(s_start.AddDays(1), Token));
+        Assert.Equal(0, await store.DeleteOldestUnusedEventsAsync(s_start.AddDays(1), Token));
+    }
+
     private Task IngestAsync(string position, SecurityEvent[] events) =>
         Ingestion.IngestAsync(s_source, position, events, Token);
 

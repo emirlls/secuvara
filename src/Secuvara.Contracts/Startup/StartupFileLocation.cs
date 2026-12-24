@@ -1,4 +1,4 @@
-namespace Secuvara.Contracts;
+namespace Secuvara.Contracts.Startup;
 
 /// <summary>Finds <c>secuvara.json</c>, in which every program has a section of its own.</summary>
 public static class StartupFileLocation

@@ -16,6 +16,7 @@ internal static class RulesCommand
         CreateSwitch(endpoint, "disable", Text.RuleDisableDescription, isEnabled: false),
         CreateThreshold(endpoint),
         RuleExceptionCommand.Create(endpoint),
+        CreateValidate(endpoint),
     };
 
     private static Command CreateList(IpcEndpoint endpoint)
@@ -95,6 +96,41 @@ internal static class RulesCommand
             notFound: Text.RuleNotFound(result.GetRequiredValue(id))));
 
         return command;
+    }
+
+    private static Command CreateValidate(IpcEndpoint endpoint)
+    {
+        var file = new Argument<string>("file") { Description = Text.RuleFileDescription };
+        var command = new Command("validate", Text.RuleValidateDescription) { file };
+
+        command.SetAction((result, cancellationToken) =>
+        {
+            var path = result.GetRequiredValue(file);
+
+            return ServerCall.RunAsync(
+                endpoint,
+                result,
+                async (client, options) => await client.ValidateRuleAsync(
+                    new ValidateRuleRequest { Content = Read(path) }, options),
+                reply => reply.Problem.Length == 0
+                    ? Text.RuleValid
+                    : throw new RefusedException(ExitCode.InvalidValue, reply.Problem),
+                cancellationToken);
+        });
+
+        return command;
+    }
+
+    private static string Read(string path)
+    {
+        try
+        {
+            return File.ReadAllText(path);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            throw new RefusedException(ExitCode.InvalidValue, Text.CannotReadFile(path));
+        }
     }
 
     /// <summary>Says that a change was saved, or refuses it.</summary>

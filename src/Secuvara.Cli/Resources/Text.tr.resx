@@ -33,6 +33,30 @@
   <data name="ApprovedGateway" xml:space="preserve">
     <value>Onaylı ağ geçidi</value>
   </data>
+  <data name="AskAdministrator" xml:space="preserve">
+    <value>Yöneticinin adı</value>
+  </data>
+  <data name="AskLanguage" xml:space="preserve">
+    <value>Web panelinin ve postaların dili (en, tr)</value>
+  </data>
+  <data name="AskMailPort" xml:space="preserve">
+    <value>Port</value>
+  </data>
+  <data name="AskMailSecurity" xml:space="preserve">
+    <value>Şifreleme (starttls, tls, none)</value>
+  </data>
+  <data name="AskMailSender" xml:space="preserve">
+    <value>Gönderenin e-posta adresi</value>
+  </data>
+  <data name="AskMailServer" xml:space="preserve">
+    <value>Posta sunucusu; atlamak için boş bırakın</value>
+  </data>
+  <data name="AskMailUser" xml:space="preserve">
+    <value>Posta sunucusundaki kullanıcı adı; yoksa boş bırakın</value>
+  </data>
+  <data name="AskRecipient" xml:space="preserve">
+    <value>Postaları alacak adres; atlamak için boş bırakın</value>
+  </data>
   <data name="AuthorizedTest" xml:space="preserve">
     <value>İzinli test</value>
   </data>
@@ -90,8 +114,20 @@
   <data name="ConfigDescription" xml:space="preserve">
     <value>Ayarları gösterir ve değiştirir.</value>
   </data>
+  <data name="ConfigExportDescription" xml:space="preserve">
+    <value>Tüm ayarları bir dosyaya yazar. Parolalar içinde yer almaz.</value>
+  </data>
+  <data name="ConfigFileDescription" xml:space="preserve">
+    <value>Ayarların bulunduğu JSON dosyası.</value>
+  </data>
+  <data name="ConfigFolder" xml:space="preserve">
+    <value>Yapılandırma klasörü</value>
+  </data>
   <data name="ConfigGetDescription" xml:space="preserve">
     <value>Bir ayarın değerini yazar.</value>
+  </data>
+  <data name="ConfigImportDescription" xml:space="preserve">
+    <value>Bir dosyanın neyi değiştireceğini gösterir, sorar ve değiştirir.</value>
   </data>
   <data name="ConfigSetDescription" xml:space="preserve">
     <value>Bir ayarı değiştirir. Değişiklik hemen geçerli olur.</value>
@@ -99,8 +135,17 @@
   <data name="ConfigShowDescription" xml:space="preserve">
     <value>Tüm ayarları, kabul ettikleri değerlerle listeler.</value>
   </data>
+  <data name="ConfigValidateDescription" xml:space="preserve">
+    <value>secuvara.json dosyasını hiçbir şeyi yeniden başlatmadan denetler.</value>
+  </data>
+  <data name="ConfigValidateFileDescription" xml:space="preserve">
+    <value>Yerine koymadan önce denetlenecek başka bir dosya.</value>
+  </data>
   <data name="ConfirmDeleteFormat" xml:space="preserve">
     <value>Bu işlem {0} içindeki tüm olayları, kullanıcıları, ayarları ve otomatik yedekleri siler. Geri alınamaz.</value>
+  </data>
+  <data name="ConfirmImportFormat" xml:space="preserve">
+    <value>Bu işlem {0} ayarı değiştirir.</value>
   </data>
   <data name="ConfirmJoinFormat" xml:space="preserve">
     <value>Bu makineyi {0} adresindeki sunucu izleyecek. Bu makinedeki Secuvara sunucusu çalışmayı bırakır: paneli açılmaz, e-posta göndermez. Verileri durur.</value>
@@ -132,6 +177,9 @@
   <data name="DataDescription" xml:space="preserve">
     <value>Saklanan veriyi yönetir.</value>
   </data>
+  <data name="DataFolder" xml:space="preserve">
+    <value>Veri klasörü</value>
+  </data>
   <data name="Detail" xml:space="preserve">
     <value>Ayrıntı</value>
   </data>
@@ -146,6 +194,18 @@
   </data>
   <data name="Disabled" xml:space="preserve">
     <value>kapalı</value>
+  </data>
+  <data name="DiskFreeFormat" xml:space="preserve">
+    <value>{0:0.0} GB boş</value>
+  </data>
+  <data name="DiskSpace" xml:space="preserve">
+    <value>Disk alanı</value>
+  </data>
+  <data name="DoctorDescription" xml:space="preserve">
+    <value>İzinleri, servisleri, kaynakları ve yapılandırmayı denetler. Hiçbir şeyi değiştirmez.</value>
+  </data>
+  <data name="DoctorSummaryFormat" xml:space="preserve">
+    <value>Sorun: {0}. Uyarı: {1}.</value>
   </data>
   <data name="Enabled" xml:space="preserve">
     <value>açık</value>
@@ -237,6 +297,21 @@
   <data name="FileExistsFormat" xml:space="preserve">
     <value>{0} dosyası zaten var.</value>
   </data>
+  <data name="FindingGood" xml:space="preserve">
+    <value>Tamam</value>
+  </data>
+  <data name="FindingProblem" xml:space="preserve">
+    <value>SORUN</value>
+  </data>
+  <data name="FindingWarning" xml:space="preserve">
+    <value>Uyarı</value>
+  </data>
+  <data name="FolderMissingFormat" xml:space="preserve">
+    <value>{0} yok.</value>
+  </data>
+  <data name="FolderOpenFormat" xml:space="preserve">
+    <value>{0} başkalarına açık: {1}</value>
+  </data>
   <data name="Gateway" xml:space="preserve">
     <value>Ağ geçidi</value>
   </data>
@@ -300,6 +375,9 @@
   <data name="InvalidExceptionTarget" xml:space="preserve">
     <value>Kullanıcı veya hedef geçerli değil. * yalnızca sonda olabilir, tek başına olamaz.</value>
   </data>
+  <data name="InvalidFileFormat" xml:space="preserve">
+    <value>{0} geçerli değil. {1}</value>
+  </data>
   <data name="InvalidJoinCode" xml:space="preserve">
     <value>Bu, eksiksiz bir kod değil. Sunucuda şununla kod oluşturun: secuvara sensors add &lt;ad&gt;</value>
   </data>
@@ -338,6 +416,9 @@
   </data>
   <data name="InvalidTimeFormat" xml:space="preserve">
     <value>"{0}" bir zaman değil. 2026-03-01T09:00 gibi yazın.</value>
+  </data>
+  <data name="InvalidUserName" xml:space="preserve">
+    <value>Adda yalnızca Türkçeye özgü olmayan harfler, rakamlar ve - . _ @ + kullanın.</value>
   </data>
   <data name="InvalidValueFormat" xml:space="preserve">
     <value>'{0}' bu değeri kabul etmiyor. İzin verilen: {1}</value>
@@ -435,6 +516,9 @@
   <data name="MailPasswordNone" xml:space="preserve">
     <value>yok</value>
   </data>
+  <data name="MailPasswordPrompt" xml:space="preserve">
+    <value>Posta sunucusunun parolası (gösterilmez): </value>
+  </data>
   <data name="MailPasswordStored" xml:space="preserve">
     <value>kayıtlı</value>
   </data>
@@ -477,6 +561,15 @@
   <data name="Never" xml:space="preserve">
     <value>hiçbir zaman</value>
   </data>
+  <data name="NoAdministrator" xml:space="preserve">
+    <value>Henüz yönetici yok. Çalıştırın: secuvara setup</value>
+  </data>
+  <data name="NobodyAnswers" xml:space="preserve">
+    <value>Soruları yanıtlayan yok. Bunun yerine --config ile bir dosya verin.</value>
+  </data>
+  <data name="NoDifferences" xml:space="preserve">
+    <value>Ayarlar zaten aynı.</value>
+  </data>
   <data name="NoExceptionReason" xml:space="preserve">
     <value>Bunun neden zararsız olduğunu en çok 500 karakterle yazın.</value>
   </data>
@@ -513,6 +606,9 @@
   <data name="NoUsers" xml:space="preserve">
     <value>Henüz kullanıcı yok. İlkini "secuvara user setup-code" ile oluşturun.</value>
   </data>
+  <data name="Now" xml:space="preserve">
+    <value>Şimdi</value>
+  </data>
   <data name="Outcome" xml:space="preserve">
     <value>Sonuç</value>
   </data>
@@ -525,6 +621,9 @@
   <data name="OutcomeLikelySucceeded" xml:space="preserve">
     <value>Büyük olasılıkla başarılı</value>
   </data>
+  <data name="PasswordAgainPrompt" xml:space="preserve">
+    <value>Aynı parola bir daha: </value>
+  </data>
   <data name="PasswordEmpty" xml:space="preserve">
     <value>Parola girilmedi. Hiçbir şey değişmedi.</value>
   </data>
@@ -533,6 +632,9 @@
   </data>
   <data name="PasswordRefused" xml:space="preserve">
     <value>Parola kaydedilmedi. Önce smtp.host ayarını yapın; parola yalnızca o sunucu için kullanılır.</value>
+  </data>
+  <data name="PasswordsDiffer" xml:space="preserve">
+    <value>İki parola farklı. Hiçbir şey değiştirilmedi.</value>
   </data>
   <data name="PentestCreateDescription" xml:space="preserve">
     <value>Bir pentest'e izin ver. Olayları gizlenmez, etiketlenir.</value>
@@ -658,7 +760,7 @@
     <value>Ne kadar geriye bakılacağı, örneğin 7d.</value>
   </data>
   <data name="ReportSavedFormat" xml:space="preserve">
-    <value>Rapor {0} dosyasına yazıldı.</value>
+    <value>{0} dosyasına yazıldı.</value>
   </data>
   <data name="ReportsToFormat" xml:space="preserve">
     <value>Bu makine {0} adresine rapor veriyor</value>
@@ -690,6 +792,9 @@
   <data name="RuleEnableDescription" xml:space="preserve">
     <value>Bir kuralı açar.</value>
   </data>
+  <data name="RuleFileDescription" xml:space="preserve">
+    <value>Kuralın bulunduğu YAML dosyası.</value>
+  </data>
   <data name="RuleHasNoThreshold" xml:space="preserve">
     <value>Bu kural saymaz, bu yüzden eşiği yok.</value>
   </data>
@@ -719,6 +824,12 @@
   </data>
   <data name="RuleThresholdUsage" xml:space="preserve">
     <value>Ya --count ile --minutes ya da --reset verin.</value>
+  </data>
+  <data name="RuleValid" xml:space="preserve">
+    <value>Kural doğru.</value>
+  </data>
+  <data name="RuleValidateDescription" xml:space="preserve">
+    <value>Yazdığınız bir kural dosyasını denetler. Hiçbir şey kaydedilmez veya etkinleşmez.</value>
   </data>
   <data name="Saved" xml:space="preserve">
     <value>Kaydedildi.</value>
@@ -795,6 +906,9 @@
   <data name="SensorsDescription" xml:space="preserve">
     <value>Bu sunucuyla diğer makineleri izler.</value>
   </data>
+  <data name="SensorService" xml:space="preserve">
+    <value>Sensör servisi</value>
+  </data>
   <data name="SensorsListDescription" xml:space="preserve">
     <value>Katılan makineleri gösterir.</value>
   </data>
@@ -812,6 +926,9 @@
   </data>
   <data name="ServerRunning" xml:space="preserve">
     <value>Çalışıyor</value>
+  </data>
+  <data name="ServerService" xml:space="preserve">
+    <value>Sunucu servisi</value>
   </data>
   <data name="ServerUnreachable" xml:space="preserve">
     <value>Secuvara sunucusuna ulaşılamıyor. Servisin çalıştığını kontrol edin.</value>
@@ -843,6 +960,9 @@
   <data name="SettingNotFoundFormat" xml:space="preserve">
     <value>'{0}' adlı ayar yok.</value>
   </data>
+  <data name="SettingsConflict" xml:space="preserve">
+    <value>Bu sırada başka biri ayarları değiştirdi. Hiçbir şey kaydedilmedi. Komutu yeniden çalıştırın.</value>
+  </data>
   <data name="SettingValueDescription" xml:space="preserve">
     <value>Yeni değer.</value>
   </data>
@@ -851,6 +971,22 @@
   </data>
   <data name="SetupCodeFormat" xml:space="preserve">
     <value>{0}/setup adresini açın ve bu kodu {1} dakika içinde girin. Kod bir kez kullanılabilir.</value>
+  </data>
+  <data name="SetupDescription" xml:space="preserve">
+    <value>İlk adımları yapar: dil, yönetici ve posta. Yinelenebilir.</value>
+  </data>
+  <data name="SetupDoneFormat" xml:space="preserve">
+    <value>Tamamlandı. Web paneli: {0}
+Sırada: ağ geçidini onaylamak için "secuvara network show", her şeyi denetlemek için "secuvara doctor".</value>
+  </data>
+  <data name="SetupFileDescription" xml:space="preserve">
+    <value>Yanıtları bu JSON dosyasından alır, soru sormaz. Parolalar standart girdiden, satır satır okunur: önce yönetici, sonra posta sunucusu.</value>
+  </data>
+  <data name="SetupMail" xml:space="preserve">
+    <value>Panele kimse bakmıyorken saldırıyı e-postayla öğrenirsiniz.</value>
+  </data>
+  <data name="SetupWelcome" xml:space="preserve">
+    <value>Köşeli ayraç içindekini kabul etmek için Enter'a basın.</value>
   </data>
   <data name="Severity" xml:space="preserve">
     <value>Önem</value>
@@ -930,14 +1066,32 @@
   <data name="StageReconnaissance" xml:space="preserve">
     <value>Keşif</value>
   </data>
+  <data name="StartupFile" xml:space="preserve">
+    <value>Başlangıç dosyası</value>
+  </data>
+  <data name="StartupFileMissingFormat" xml:space="preserve">
+    <value>{0} yok. Varsayılanlar geçerli.</value>
+  </data>
+  <data name="StartupFileValidFormat" xml:space="preserve">
+    <value>{0} doğru.</value>
+  </data>
   <data name="State" xml:space="preserve">
     <value>Durum</value>
   </data>
   <data name="StatusDescription" xml:space="preserve">
     <value>Sunucunun ve sensörün çalışıp çalışmadığını gösterir.</value>
   </data>
+  <data name="Storage" xml:space="preserve">
+    <value>Depolama</value>
+  </data>
+  <data name="StorageUsedFormat" xml:space="preserve">
+    <value>{1:0} GB alanın {0:0.00} GB'ı dolu</value>
+  </data>
   <data name="TestSentFormat" xml:space="preserve">
     <value>Posta sunucusu {0} adresine deneme postasını kabul etti.</value>
+  </data>
+  <data name="Then" xml:space="preserve">
+    <value>Sonra</value>
   </data>
   <data name="Threshold" xml:space="preserve">
     <value>Eşik</value>
@@ -954,11 +1108,17 @@
   <data name="Unknown" xml:space="preserve">
     <value>Bilinmiyor</value>
   </data>
+  <data name="UnknownSchemaVersionFormat" xml:space="preserve">
+    <value>{0} içinde "schemaVersion": {1} yok. "secuvara config export" ile alınmış bir dosya kullanın.</value>
+  </data>
   <data name="UsageHint" xml:space="preserve">
     <value>Kullanılabilir komutlar için --help kullanın.</value>
   </data>
   <data name="User" xml:space="preserve">
     <value>Kullanıcı</value>
+  </data>
+  <data name="UserCreateDescription" xml:space="preserve">
+    <value>Web paneli için kullanıcı oluşturur. Parolayı sorar veya standart girdiden okur.</value>
   </data>
   <data name="UserDescription" xml:space="preserve">
     <value>Web paneline erişimi yönetir.</value>
@@ -969,11 +1129,17 @@
   <data name="UserEnableDescription" xml:space="preserve">
     <value>Bir kullanıcının erişimini yeniden açar.</value>
   </data>
+  <data name="UserKeptFormat" xml:space="preserve">
+    <value>{0} kullanıcısı zaten var, olduğu gibi kalıyor.</value>
+  </data>
   <data name="UserListDescription" xml:space="preserve">
     <value>Web panelinin kullanıcılarını listeler.</value>
   </data>
   <data name="UserNameDescription" xml:space="preserve">
     <value>Kullanıcının adı.</value>
+  </data>
+  <data name="UserNameTakenFormat" xml:space="preserve">
+    <value>{0} adı zaten kullanılıyor.</value>
   </data>
   <data name="UserNotFoundFormat" xml:space="preserve">
     <value>'{0}' adlı kullanıcı yok.</value>
@@ -981,8 +1147,14 @@
   <data name="UserResetMfaDescription" xml:space="preserve">
     <value>Bir kullanıcının ek doğrulamasını kaldırır; örneğin telefon kaybolduğunda.</value>
   </data>
+  <data name="UserRoleDescription" xml:space="preserve">
+    <value>Kullanıcının yetkisi.</value>
+  </data>
   <data name="Value" xml:space="preserve">
     <value>Değer</value>
+  </data>
+  <data name="WeakPassword" xml:space="preserve">
+    <value>Parola en az 12 karakter olmalı ve en az 5 farklı karakter içermeli.</value>
   </data>
   <data name="Weekly" xml:space="preserve">
     <value>haftalık</value>

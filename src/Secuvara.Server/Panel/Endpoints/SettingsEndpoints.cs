@@ -1,5 +1,7 @@
 using Secuvara.Application.Access;
+using Secuvara.Application.Detection;
 using Secuvara.Application.Settings;
+using Secuvara.Contracts.Startup;
 
 namespace Secuvara.Server.Panel.Endpoints;
 
@@ -12,14 +14,17 @@ internal static class SettingsEndpoints
     }
 
     private static async Task<IResult> GetAsync(
-        SettingsAdministration settings, PanelOptions panel, CancellationToken cancellationToken)
+        SettingsAdministration settings, StorageLimit storage, PanelOptions panel, CancellationToken cancellationToken)
     {
         var (values, version) = await settings.GetAsync(cancellationToken);
+
+        var use = await storage.GetUseAsync(cancellationToken);
 
         return Results.Ok(new SettingsResponse(
             version,
             [.. SettingDefinition.All.Select(d => new SettingView(d.Key, d.Get(values), d.Allowed))],
-            new StartupView(panel.Address, panel.Port, panel.UsesHttps)));
+            new StartupView(panel.Address, panel.Port, panel.UsesHttps),
+            use));
     }
 
     private static async Task<IResult> ChangeAsync(
@@ -40,7 +45,8 @@ internal static class SettingsEndpoints
         };
     }
 
-    private sealed record SettingsResponse(int Version, IReadOnlyList<SettingView> Settings, StartupView Startup);
+    private sealed record SettingsResponse(
+        int Version, IReadOnlyList<SettingView> Settings, StartupView Startup, StorageUse Storage);
 
     private sealed record SettingView(string Key, string Value, string Allowed);
 

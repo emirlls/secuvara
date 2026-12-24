@@ -2,6 +2,7 @@ using System.Runtime.Versioning;
 using Grpc.Net.Client;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Secuvara.Contracts.Startup;
 using Secuvara.Sensor;
 using Secuvara.Sensor.Linux;
 using Secuvara.Sensor.Sources;
@@ -13,10 +14,10 @@ Func<GrpcChannel> createChannel;
 
 try
 {
-    options = SensorOptions.Load();
+    options = StartupFile.LoadSensor();
     createChannel = ServerChannel.Find();
 }
-catch (InvalidSensorOptionsException exception)
+catch (InvalidStartupFileException exception)
 {
     await Console.Error.WriteLineAsync(exception.Message);
     return 1;
