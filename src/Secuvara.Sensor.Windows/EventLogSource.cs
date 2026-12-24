@@ -36,6 +36,10 @@ internal sealed partial class EventLogSource(
 
     public static string ProcessQuery { get; } = $"*[System[EventID={WindowsProcessEventParser.ProcessCreated}]]";
 
+    public static string DefenderQuery { get; } =
+        $"*[System[EventID={WindowsDefenderEventParser.ThreatDetected}"
+        + $" or EventID={WindowsDefenderEventParser.RealtimeProtectionDisabled}]]";
+
     public string Name => name;
 
     public async IAsyncEnumerable<LogBatch> ReadAsync(

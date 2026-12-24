@@ -1,0 +1,11 @@
+id: AV-002
+version: 1
+type: match
+event: av.protection-disabled
+groupBy: host
+cooldown: 1h
+severity: high
+confidence: high
+stage: impact
+outcome: unknown
+mitre: [T1562.001]

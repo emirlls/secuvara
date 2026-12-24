@@ -1,0 +1,11 @@
+id: AV-001
+version: 1
+type: match
+event: av.threat-found
+groupBy: host
+cooldown: 1h
+severity: high
+confidence: high
+stage: impact
+outcome: attempted
+mitre: [T1204]

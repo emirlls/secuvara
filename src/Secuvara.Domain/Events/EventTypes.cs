@@ -55,4 +55,10 @@ public static class EventTypes
 
     /// <summary>Raised by the server itself when the database gets close to its limit.</summary>
     public const string StorageNearlyFull = "storage.nearly-full";
+
+    /// <summary>The antivirus reported malware on the machine.</summary>
+    public const string ThreatFound = "av.threat-found";
+
+    /// <summary>The antivirus, or its real-time protection, was turned off.</summary>
+    public const string ProtectionDisabled = "av.protection-disabled";
 }

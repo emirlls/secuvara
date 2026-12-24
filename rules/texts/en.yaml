@@ -152,3 +152,17 @@ WEB-006:
     - Check whether the file in the evidence exists and belongs to the website.
     - If it is unknown, block access to it at once and keep a copy.
     - Look at everything else that this source requested.
+AV-001:
+  title: The antivirus found malware on the machine
+  description: Microsoft Defender detected a threat. Secuvara reports it too, because other controls may have missed it. Defender usually blocks or quarantines the threat, but how it got there should still be investigated.
+  advice:
+    - Look at the threat name and path in the evidence, and confirm that Defender took action.
+    - Investigate how the file got there (a download, an email attachment, a USB drive).
+    - Check whether the same machine shows other threats or persistence.
+AV-002:
+  title: The antivirus protection was turned off
+  description: The real-time protection of Microsoft Defender was turned off. Attackers disable defenses this way to avoid being noticed. An administrator may have done it on purpose, but if it was not expected, this is serious.
+  advice:
+    - Check who turned the protection off and when.
+    - If it was not expected, turn the protection back on at once.
+    - Look at what else happened on the machine at that time, such as a new program or persistence.
