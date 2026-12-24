@@ -444,7 +444,7 @@ Two weeks on a server that you are responsible for show more than any test. Ask 
 1. Install Secuvara, approve the gateway and set up mail with a weekly report. Check with `secuvara status` that every log you expect says "Working".
 2. In the first days, mark what turned out to be harmless as "False alarm" in the panel, and adjust the settings, for example `web.trustedProxies`.
 3. After that, count the false alarms of a week. The goal is at most five. `secuvara report generate --period 7d --format csv --output week.csv` lists every incident with its status.
-4. Note the memory and processor use after a week, and whether `secuvara status` ever showed something else than "Working".
+4. Let the scripts in [packaging/pilot](packaging/pilot) run every hour as root or as an administrator. `record` notes the memory, the processor use and every log that could not be read; `summary` says what came out, including the false alarms of the last 7 days. Set this up before Secuvara, or it reports the new scheduled task, as it should.
 5. Report what was wrong or missing as an [issue](https://github.com/emirlls/secuvara/issues), without addresses, names or log lines.
 
 ## Architecture
