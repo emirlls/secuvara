@@ -19,6 +19,8 @@ internal static class Text
 
     public static string ApprovedGateway => Get();
 
+    public static string AuthorizedTest => Get();
+
     public static string BackupCreateDescription => Get();
 
     public static string BackupDescription => Get();
@@ -38,6 +40,8 @@ internal static class Text
     public static string Canceled => Get();
 
     public static string CannotReadFileFormat => Get();
+
+    public static string CannotReadTextFileFormat => Get();
 
     public static string CannotWriteFileFormat => Get();
 
@@ -141,17 +145,31 @@ internal static class Text
 
     public static string Interface => Get();
 
+    public static string InvalidActionLineFormat => Get();
+
     public static string InvalidAddressFormat => Get();
 
     public static string InvalidLimitFormat => Get();
 
     public static string InvalidMacFormat => Get();
 
+    public static string InvalidPentestActionFormat => Get();
+
+    public static string InvalidPentestName => Get();
+
+    public static string InvalidPentestPeriod => Get();
+
+    public static string InvalidPentestSources => Get();
+
     public static string InvalidPeriodFormat => Get();
 
     public static string InvalidRecipient => Get();
 
+    public static string InvalidTimeFormat => Get();
+
     public static string InvalidValueFormat => Get();
+
+    public static string InvalidWait => Get();
 
     public static string JsonOptionDescription => Get();
 
@@ -217,6 +235,10 @@ internal static class Text
 
     public static string NoIncidents => Get();
 
+    public static string NoPentestActions => Get();
+
+    public static string NoPentests => Get();
+
     public static string NoRecipients => Get();
 
     public static string NoUsers => Get();
@@ -234,6 +256,46 @@ internal static class Text
     public static string PasswordPrompt => Get();
 
     public static string PasswordRefused => Get();
+
+    public static string PentestCreateDescription => Get();
+
+    public static string PentestCreatedFormat => Get();
+
+    public static string PentestDescription => Get();
+
+    public static string PentestFileDescription => Get();
+
+    public static string PentestFrom => Get();
+
+    public static string PentestFromDescription => Get();
+
+    public static string PentestIdDescription => Get();
+
+    public static string PentestImportDescription => Get();
+
+    public static string PentestImportedFormat => Get();
+
+    public static string PentestListDescription => Get();
+
+    public static string PentestName => Get();
+
+    public static string PentestNameDescription => Get();
+
+    public static string PentestNotFoundFormat => Get();
+
+    public static string PentestOutputDescription => Get();
+
+    public static string PentestRemoved => Get();
+
+    public static string PentestRemoveDescription => Get();
+
+    public static string PentestShowDescription => Get();
+
+    public static string PentestSourceDescription => Get();
+
+    public static string PentestTo => Get();
+
+    public static string PentestToDescription => Get();
 
     public static string Period => Get();
 
@@ -304,6 +366,34 @@ internal static class Text
     public static string RulesListDescription => Get();
 
     public static string Saved => Get();
+
+    public static string SelfTestDescription => Get();
+
+    public static string SelfTestDetectedFormat => Get();
+
+    public static string SelfTestLimits => Get();
+
+    public static string SelfTestLogin => Get();
+
+    public static string SelfTestMissed => Get();
+
+    public static string SelfTestNoLogin => Get();
+
+    public static string SelfTestNoRuleFormat => Get();
+
+    public static string SelfTestNotLeft => Get();
+
+    public static string SelfTestNoWebsite => Get();
+
+    public static string SelfTestReplaced => Get();
+
+    public static string SelfTestRunning => Get();
+
+    public static string SelfTestSeenFormat => Get();
+
+    public static string SelfTestWaitDescription => Get();
+
+    public static string SelfTestWebsite => Get();
 
     public static string Sensor => Get();
 
@@ -402,6 +492,8 @@ internal static class Text
     public static string StatusDescription => Get();
 
     public static string TestSentFormat => Get();
+
+    public static string TooManyPentests => Get();
 
     public static string TooManyRecipients => Get();
 
@@ -511,6 +603,36 @@ internal static class Text
 
     public static string ServiceFailed(string name) =>
         string.Format(CultureInfo.CurrentCulture, ServiceFailedFormat, name);
+
+    public static string CannotReadTextFile(string path) =>
+        string.Format(CultureInfo.CurrentCulture, CannotReadTextFileFormat, path);
+
+    public static string InvalidActionLine(int line) =>
+        string.Format(CultureInfo.CurrentCulture, InvalidActionLineFormat, line);
+
+    public static string InvalidPentestAction(string description) =>
+        string.Format(CultureInfo.CurrentCulture, InvalidPentestActionFormat, description);
+
+    public static string InvalidTime(string text) =>
+        string.Format(CultureInfo.CurrentCulture, InvalidTimeFormat, text);
+
+    public static string PentestCreated(long id) =>
+        string.Format(CultureInfo.CurrentCulture, PentestCreatedFormat, id);
+
+    public static string PentestImported(int count) =>
+        string.Format(CultureInfo.CurrentCulture, PentestImportedFormat, count);
+
+    public static string PentestNotFound(long id) =>
+        string.Format(CultureInfo.CurrentCulture, PentestNotFoundFormat, id);
+
+    public static string SelfTestDetected(string source, string rules) =>
+        string.Format(CultureInfo.CurrentCulture, SelfTestDetectedFormat, source, rules);
+
+    public static string SelfTestNoRule(string source) =>
+        string.Format(CultureInfo.CurrentCulture, SelfTestNoRuleFormat, source);
+
+    public static string SelfTestSeen(string source) =>
+        string.Format(CultureInfo.CurrentCulture, SelfTestSeenFormat, source);
 
     private static string Get([CallerMemberName] string name = "") =>
         Resources.GetString(name, CultureInfo.CurrentUICulture)

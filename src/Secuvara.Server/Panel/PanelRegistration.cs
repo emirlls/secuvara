@@ -105,6 +105,8 @@ internal static class PanelRegistration
         api.MapOverview();
         api.MapNetwork();
         api.MapReports();
+        api.MapPentests();
+        api.MapSelfTests();
         api.MapMail();
         api.MapSettings();
         api.MapUsers();

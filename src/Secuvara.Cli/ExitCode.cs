@@ -12,4 +12,5 @@ internal static class ExitCode
     public const int NotFound = 6;
     public const int MailNotSent = 7;
     public const int Canceled = 8;
+    public const int SelfTestFailed = 9;
 }

@@ -30,6 +30,9 @@
   <data name="ApprovedGateway" xml:space="preserve">
     <value>Onaylı ağ geçidi</value>
   </data>
+  <data name="AuthorizedTest" xml:space="preserve">
+    <value>İzinli test</value>
+  </data>
   <data name="BackupCreateDescription" xml:space="preserve">
     <value>Sunucu çalışırken tüm veriyi bir dosyaya kopyalar.</value>
   </data>
@@ -59,6 +62,9 @@
   </data>
   <data name="CannotReadFileFormat" xml:space="preserve">
     <value>{0} dosyası okunamıyor.</value>
+  </data>
+  <data name="CannotReadTextFileFormat" xml:space="preserve">
+    <value>{0} dosyası okunamıyor ya da 1 MB'tan büyük.</value>
   </data>
   <data name="CannotWriteFileFormat" xml:space="preserve">
     <value>{0} dosyası yazılamıyor.</value>
@@ -213,6 +219,9 @@
   <data name="Interface" xml:space="preserve">
     <value>Arayüz</value>
   </data>
+  <data name="InvalidActionLineFormat" xml:space="preserve">
+    <value>{0}. satır okunamıyor. Hiçbir şey eklenmedi. Bir satırda başlangıç, bitiş, tür ve açıklama olur.</value>
+  </data>
   <data name="InvalidAddressFormat" xml:space="preserve">
     <value>"{0}" bir e-posta adresi değil.</value>
   </data>
@@ -222,14 +231,32 @@
   <data name="InvalidMacFormat" xml:space="preserve">
     <value>'{0}' tek bir cihazın donanım adresi değil.</value>
   </data>
+  <data name="InvalidPentestActionFormat" xml:space="preserve">
+    <value>Bu eylem testin döneminde değil ya da açıklaması geçersiz: "{0}". Hiçbir şey eklenmedi.</value>
+  </data>
+  <data name="InvalidPentestName" xml:space="preserve">
+    <value>Ad 1 ile 100 karakter arasında olmalı.</value>
+  </data>
+  <data name="InvalidPentestPeriod" xml:space="preserve">
+    <value>Bitiş başlangıçtan sonra olmalı ve test en çok 90 gün sürebilir.</value>
+  </data>
+  <data name="InvalidPentestSources" xml:space="preserve">
+    <value>1 ile 20 arasında adres veya ağ belirtin. Ağlar /16'dan (IPv6: /48) büyük olamaz.</value>
+  </data>
   <data name="InvalidPeriodFormat" xml:space="preserve">
     <value>Dönem 1d ile {0}d arasında bir gün sayısıdır, örneğin 7d.</value>
   </data>
   <data name="InvalidRecipient" xml:space="preserve">
     <value>Değerlerden birine izin verilmiyor. Ad en fazla 100 karakter olabilir.</value>
   </data>
+  <data name="InvalidTimeFormat" xml:space="preserve">
+    <value>"{0}" bir zaman değil. 2026-03-01T09:00 gibi yazın.</value>
+  </data>
   <data name="InvalidValueFormat" xml:space="preserve">
     <value>'{0}' bu değeri kabul etmiyor. İzin verilen: {1}</value>
+  </data>
+  <data name="InvalidWait" xml:space="preserve">
+    <value>Bekleme süresi 1 ile 240 saniye arasında olmalı.</value>
   </data>
   <data name="JsonOptionDescription" xml:space="preserve">
     <value>Sonucu JSON olarak yazar.</value>
@@ -327,6 +354,12 @@
   <data name="NoIncidents" xml:space="preserve">
     <value>Olay yok.</value>
   </data>
+  <data name="NoPentestActions" xml:space="preserve">
+    <value>Dosyada eylem yok.</value>
+  </data>
+  <data name="NoPentests" xml:space="preserve">
+    <value>İzinli test yok.</value>
+  </data>
   <data name="NoRecipients" xml:space="preserve">
     <value>Henüz kimse posta almıyor. "secuvara recipient set" ile birini ekleyin.</value>
   </data>
@@ -353,6 +386,66 @@
   </data>
   <data name="PasswordRefused" xml:space="preserve">
     <value>Parola kaydedilmedi. Önce smtp.host ayarını yapın; parola yalnızca o sunucu için kullanılır.</value>
+  </data>
+  <data name="PentestCreateDescription" xml:space="preserve">
+    <value>Bir pentest'e izin ver. Olayları gizlenmez, etiketlenir.</value>
+  </data>
+  <data name="PentestCreatedFormat" xml:space="preserve">
+    <value>Test {0} numarasıyla kaydedildi.</value>
+  </data>
+  <data name="PentestDescription" xml:space="preserve">
+    <value>İzinli pentestler ve ne kadarının fark edildiği.</value>
+  </data>
+  <data name="PentestFileDescription" xml:space="preserve">
+    <value>Her satırında başlangıç, bitiş, tür ve açıklama olan CSV dosyası.</value>
+  </data>
+  <data name="PentestFrom" xml:space="preserve">
+    <value>Başlangıç</value>
+  </data>
+  <data name="PentestFromDescription" xml:space="preserve">
+    <value>Testin başlangıcı, örneğin 2026-03-01T09:00.</value>
+  </data>
+  <data name="PentestIdDescription" xml:space="preserve">
+    <value>Testin numarası.</value>
+  </data>
+  <data name="PentestImportDescription" xml:space="preserve">
+    <value>Test ekibinin yaptıklarının listesini ekle.</value>
+  </data>
+  <data name="PentestImportedFormat" xml:space="preserve">
+    <value>Eklenen eylem: {0}.</value>
+  </data>
+  <data name="PentestListDescription" xml:space="preserve">
+    <value>İzinli testleri göster.</value>
+  </data>
+  <data name="PentestName" xml:space="preserve">
+    <value>Ad</value>
+  </data>
+  <data name="PentestNameDescription" xml:space="preserve">
+    <value>Testin adı.</value>
+  </data>
+  <data name="PentestNotFoundFormat" xml:space="preserve">
+    <value>{0} numaralı test yok.</value>
+  </data>
+  <data name="PentestOutputDescription" xml:space="preserve">
+    <value>Karneyi HTML olarak bu dosyaya yaz.</value>
+  </data>
+  <data name="PentestRemoved" xml:space="preserve">
+    <value>Test kaldırıldı.</value>
+  </data>
+  <data name="PentestRemoveDescription" xml:space="preserve">
+    <value>Bir testi kaldır. Olayları etiketsiz olarak kalır.</value>
+  </data>
+  <data name="PentestShowDescription" xml:space="preserve">
+    <value>Bir testin karnesini göster.</value>
+  </data>
+  <data name="PentestSourceDescription" xml:space="preserve">
+    <value>Test ekibinin bir adresi veya ağı. Birden çok kez verilebilir.</value>
+  </data>
+  <data name="PentestTo" xml:space="preserve">
+    <value>Bitiş</value>
+  </data>
+  <data name="PentestToDescription" xml:space="preserve">
+    <value>Testin bitişi.</value>
   </data>
   <data name="Period" xml:space="preserve">
     <value>Zaman</value>
@@ -458,6 +551,48 @@
   </data>
   <data name="Saved" xml:space="preserve">
     <value>Kaydedildi.</value>
+  </data>
+  <data name="SelfTestDescription" xml:space="preserve">
+    <value>Bu makinede zararsız izler bırak ve fark edilip edilmediklerine bak.</value>
+  </data>
+  <data name="SelfTestDetectedFormat" xml:space="preserve">
+    <value>{0} içinde {1} ile fark edildi.</value>
+  </data>
+  <data name="SelfTestLimits" xml:space="preserve">
+    <value>Bu yalnızca bu makineyi, yalnızca girişleri ve web sitesini sınar. Test izleri olay olarak kaydedilmez.</value>
+  </data>
+  <data name="SelfTestLogin" xml:space="preserve">
+    <value>Giriş</value>
+  </data>
+  <data name="SelfTestMissed" xml:space="preserve">
+    <value>Fark EDİLMEDİ. Logun okunup okunamadığına "secuvara status" ile bakın.</value>
+  </data>
+  <data name="SelfTestNoLogin" xml:space="preserve">
+    <value>Port 22'de parola kabul eden bir şey olmadığı için sınanacak bir şey yok.</value>
+  </data>
+  <data name="SelfTestNoRuleFormat" xml:space="preserve">
+    <value>{0} içinde görüldü ama hiçbir kural çalışmadı. Kural kapalı olabilir.</value>
+  </data>
+  <data name="SelfTestNotLeft" xml:space="preserve">
+    <value>İz bırakılamadı; bu yüzden Secuvara hakkında bir şey söylemiyor.</value>
+  </data>
+  <data name="SelfTestNoWebsite" xml:space="preserve">
+    <value>Port 80 veya 443'te yanıt veren web sunucusu olmadığı için sınanacak bir şey yok.</value>
+  </data>
+  <data name="SelfTestReplaced" xml:space="preserve">
+    <value>Bu arada başka bir öz sınama başlatıldı.</value>
+  </data>
+  <data name="SelfTestRunning" xml:space="preserve">
+    <value>İzler bırakılıyor ve bekleniyor. Bu bir iki dakika sürebilir.</value>
+  </data>
+  <data name="SelfTestSeenFormat" xml:space="preserve">
+    <value>{0} içinde görüldü. Tek bir giriş saldırı olmadığı için kural çalışmaz.</value>
+  </data>
+  <data name="SelfTestWaitDescription" xml:space="preserve">
+    <value>İzlerin kaç saniye bekleneceği.</value>
+  </data>
+  <data name="SelfTestWebsite" xml:space="preserve">
+    <value>Web sitesi</value>
   </data>
   <data name="Sensor" xml:space="preserve">
     <value>Sensör</value>
@@ -605,6 +740,9 @@
   </data>
   <data name="TestSentFormat" xml:space="preserve">
     <value>Posta sunucusu {0} adresine deneme postasını kabul etti.</value>
+  </data>
+  <data name="TooManyPentests" xml:space="preserve">
+    <value>Çok fazla test veya eylem var. En çok 100 test ve her birinde 500 eylem olabilir.</value>
   </data>
   <data name="TooManyRecipients" xml:space="preserve">
     <value>Zaten 50 alıcı var. Bunun yerine bir posta listesi kullanın.</value>

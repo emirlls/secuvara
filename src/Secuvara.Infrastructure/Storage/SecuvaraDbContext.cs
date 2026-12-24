@@ -9,6 +9,7 @@ using Secuvara.Domain.Events;
 using Secuvara.Domain.Incidents;
 using Secuvara.Domain.Network;
 using Secuvara.Domain.Notifications;
+using Secuvara.Domain.Testing;
 using Secuvara.Infrastructure.Users;
 
 namespace Secuvara.Infrastructure.Storage;
@@ -42,6 +43,12 @@ internal sealed class SecuvaraDbContext(DbContextOptions<SecuvaraDbContext> opti
     public DbSet<OutgoingMail> Mails => Set<OutgoingMail>();
 
     public DbSet<ProtectedSecret> Secrets => Set<ProtectedSecret>();
+
+    public DbSet<Pentest> Pentests => Set<Pentest>();
+
+    public DbSet<PentestAction> PentestActions => Set<PentestAction>();
+
+    public DbSet<SelfTest> SelfTests => Set<SelfTest>();
 
     public DbSet<SourcePosition> Positions => Set<SourcePosition>();
 
@@ -103,6 +110,16 @@ internal sealed class SecuvaraDbContext(DbContextOptions<SecuvaraDbContext> opti
             entity.Property(m => m.Id).ValueGeneratedNever();
             entity.HasIndex(m => new { m.State, m.NextAttemptAtUtc });
             entity.HasIndex(m => m.CreatedAtUtc);
+        });
+
+        modelBuilder.Entity<Pentest>().PrimitiveCollection(p => p.Sources);
+        modelBuilder.Entity<PentestAction>()
+            .HasOne<Pentest>().WithMany().HasForeignKey(a => a.PentestId).OnDelete(DeleteBehavior.Cascade);
+        modelBuilder.Entity<SelfTest>(test =>
+        {
+            test.Ignore(t => t.Checks);
+            test.OwnsOne(t => t.Login, check => check.ToJson());
+            test.OwnsOne(t => t.Website, check => check.ToJson());
         });
 
         modelBuilder.Entity<SourcePosition>().HasKey(p => p.Source);

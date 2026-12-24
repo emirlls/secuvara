@@ -8,7 +8,7 @@ export function ErrorText({ error }: { error: ApiError }) {
 
   return (
     <p className="error" role="alert">
-      {error.status === 403 ? t('app.noPermission') : t(isTextKey(key) ? key : 'error.unexpected')}
+      {error.status === 403 ? t('app.noPermission') : t(isTextKey(key) ? key : 'error.unexpected', { detail: error.detail ?? '' })}
     </p>
   );
 }

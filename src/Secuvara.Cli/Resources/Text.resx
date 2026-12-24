@@ -30,6 +30,9 @@
   <data name="ApprovedGateway" xml:space="preserve">
     <value>Approved gateway</value>
   </data>
+  <data name="AuthorizedTest" xml:space="preserve">
+    <value>Authorized test</value>
+  </data>
   <data name="BackupCreateDescription" xml:space="preserve">
     <value>Copy all data to a file, while the server keeps running.</value>
   </data>
@@ -59,6 +62,9 @@
   </data>
   <data name="CannotReadFileFormat" xml:space="preserve">
     <value>The file {0} cannot be read.</value>
+  </data>
+  <data name="CannotReadTextFileFormat" xml:space="preserve">
+    <value>The file {0} cannot be read, or it is larger than 1 MB.</value>
   </data>
   <data name="CannotWriteFileFormat" xml:space="preserve">
     <value>The file {0} cannot be written.</value>
@@ -213,6 +219,9 @@
   <data name="Interface" xml:space="preserve">
     <value>Interface</value>
   </data>
+  <data name="InvalidActionLineFormat" xml:space="preserve">
+    <value>Line {0} cannot be read. Nothing was added. A line has a start, an end, a kind and a description.</value>
+  </data>
   <data name="InvalidAddressFormat" xml:space="preserve">
     <value>"{0}" is not a mail address.</value>
   </data>
@@ -222,14 +231,32 @@
   <data name="InvalidMacFormat" xml:space="preserve">
     <value>'{0}' is not the hardware address of a single device.</value>
   </data>
+  <data name="InvalidPentestActionFormat" xml:space="preserve">
+    <value>This action is not within the period of the test, or its description is not valid: "{0}". Nothing was added.</value>
+  </data>
+  <data name="InvalidPentestName" xml:space="preserve">
+    <value>The name must have 1 to 100 characters.</value>
+  </data>
+  <data name="InvalidPentestPeriod" xml:space="preserve">
+    <value>The end must be after the start, and a test can last 90 days at most.</value>
+  </data>
+  <data name="InvalidPentestSources" xml:space="preserve">
+    <value>Name 1 to 20 addresses or networks. Networks cannot be larger than /16 (IPv6: /48).</value>
+  </data>
   <data name="InvalidPeriodFormat" xml:space="preserve">
     <value>The period is a number of days between 1d and {0}d, such as 7d.</value>
   </data>
   <data name="InvalidRecipient" xml:space="preserve">
     <value>One of the values is not allowed. A name can have up to 100 characters.</value>
   </data>
+  <data name="InvalidTimeFormat" xml:space="preserve">
+    <value>"{0}" is not a time. Write it like 2026-03-01T09:00.</value>
+  </data>
   <data name="InvalidValueFormat" xml:space="preserve">
     <value>'{0}' does not accept this value. Allowed: {1}</value>
+  </data>
+  <data name="InvalidWait" xml:space="preserve">
+    <value>The time to wait must be 1 to 240 seconds.</value>
   </data>
   <data name="JsonOptionDescription" xml:space="preserve">
     <value>Print the result as JSON.</value>
@@ -327,6 +354,12 @@
   <data name="NoIncidents" xml:space="preserve">
     <value>No incidents.</value>
   </data>
+  <data name="NoPentestActions" xml:space="preserve">
+    <value>The file contains no actions.</value>
+  </data>
+  <data name="NoPentests" xml:space="preserve">
+    <value>There are no authorized tests.</value>
+  </data>
   <data name="NoRecipients" xml:space="preserve">
     <value>Nobody receives mail yet. Add somebody with "secuvara recipient set".</value>
   </data>
@@ -353,6 +386,66 @@
   </data>
   <data name="PasswordRefused" xml:space="preserve">
     <value>The password was not saved. Set smtp.host first, because the password is only used for that server.</value>
+  </data>
+  <data name="PentestCreateDescription" xml:space="preserve">
+    <value>Allow a penetration test. Its incidents are labelled, not hidden.</value>
+  </data>
+  <data name="PentestCreatedFormat" xml:space="preserve">
+    <value>The test was saved with ID {0}.</value>
+  </data>
+  <data name="PentestDescription" xml:space="preserve">
+    <value>Authorized penetration tests and how much of them was noticed.</value>
+  </data>
+  <data name="PentestFileDescription" xml:space="preserve">
+    <value>A CSV file with start, end, kind and description in each line.</value>
+  </data>
+  <data name="PentestFrom" xml:space="preserve">
+    <value>From</value>
+  </data>
+  <data name="PentestFromDescription" xml:space="preserve">
+    <value>When the test starts, such as 2026-03-01T09:00.</value>
+  </data>
+  <data name="PentestIdDescription" xml:space="preserve">
+    <value>The ID of the test.</value>
+  </data>
+  <data name="PentestImportDescription" xml:space="preserve">
+    <value>Add the list of what the testers did.</value>
+  </data>
+  <data name="PentestImportedFormat" xml:space="preserve">
+    <value>Actions added: {0}.</value>
+  </data>
+  <data name="PentestListDescription" xml:space="preserve">
+    <value>Show the authorized tests.</value>
+  </data>
+  <data name="PentestName" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="PentestNameDescription" xml:space="preserve">
+    <value>A name for the test.</value>
+  </data>
+  <data name="PentestNotFoundFormat" xml:space="preserve">
+    <value>There is no test with ID {0}.</value>
+  </data>
+  <data name="PentestOutputDescription" xml:space="preserve">
+    <value>Write the score card to this file as HTML.</value>
+  </data>
+  <data name="PentestRemoved" xml:space="preserve">
+    <value>The test was removed.</value>
+  </data>
+  <data name="PentestRemoveDescription" xml:space="preserve">
+    <value>Remove a test. Its incidents stay, without the label.</value>
+  </data>
+  <data name="PentestShowDescription" xml:space="preserve">
+    <value>Show the score card of a test.</value>
+  </data>
+  <data name="PentestSourceDescription" xml:space="preserve">
+    <value>An address or network of the testers. Can be given more than once.</value>
+  </data>
+  <data name="PentestTo" xml:space="preserve">
+    <value>To</value>
+  </data>
+  <data name="PentestToDescription" xml:space="preserve">
+    <value>When the test ends.</value>
   </data>
   <data name="Period" xml:space="preserve">
     <value>Time</value>
@@ -458,6 +551,48 @@
   </data>
   <data name="Saved" xml:space="preserve">
     <value>Saved.</value>
+  </data>
+  <data name="SelfTestDescription" xml:space="preserve">
+    <value>Leave harmless traces on this machine and see whether they are noticed.</value>
+  </data>
+  <data name="SelfTestDetectedFormat" xml:space="preserve">
+    <value>Noticed in {0} by {1}.</value>
+  </data>
+  <data name="SelfTestLimits" xml:space="preserve">
+    <value>This tests this machine only, and only logins and the website. Test traces do not become incidents.</value>
+  </data>
+  <data name="SelfTestLogin" xml:space="preserve">
+    <value>Login</value>
+  </data>
+  <data name="SelfTestMissed" xml:space="preserve">
+    <value>NOT noticed. Check with "secuvara status" whether the log can be read.</value>
+  </data>
+  <data name="SelfTestNoLogin" xml:space="preserve">
+    <value>Nothing to test, because nothing on port 22 accepts a password.</value>
+  </data>
+  <data name="SelfTestNoRuleFormat" xml:space="preserve">
+    <value>Seen in {0}, but no rule fired. It may be turned off.</value>
+  </data>
+  <data name="SelfTestNotLeft" xml:space="preserve">
+    <value>The trace could not be left, so this says nothing about Secuvara.</value>
+  </data>
+  <data name="SelfTestNoWebsite" xml:space="preserve">
+    <value>Nothing to test, because no web server answers on port 80 or 443.</value>
+  </data>
+  <data name="SelfTestReplaced" xml:space="preserve">
+    <value>Another self-test was started in the meantime.</value>
+  </data>
+  <data name="SelfTestRunning" xml:space="preserve">
+    <value>Leaving traces and waiting for them. This can take a minute or two.</value>
+  </data>
+  <data name="SelfTestSeenFormat" xml:space="preserve">
+    <value>Seen in {0}. One login is not an attack, so no rule fires.</value>
+  </data>
+  <data name="SelfTestWaitDescription" xml:space="preserve">
+    <value>How many seconds to wait for the traces.</value>
+  </data>
+  <data name="SelfTestWebsite" xml:space="preserve">
+    <value>Website</value>
   </data>
   <data name="Sensor" xml:space="preserve">
     <value>Sensor</value>
@@ -605,6 +740,9 @@
   </data>
   <data name="TestSentFormat" xml:space="preserve">
     <value>The mail server accepted a test mail to {0}.</value>
+  </data>
+  <data name="TooManyPentests" xml:space="preserve">
+    <value>There are too many tests or actions. At most 100 tests with 500 actions each are possible.</value>
   </data>
   <data name="TooManyRecipients" xml:space="preserve">
     <value>There are already 50 recipients. Use a mailing list instead.</value>

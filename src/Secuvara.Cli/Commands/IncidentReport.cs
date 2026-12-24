@@ -22,7 +22,8 @@ internal static class IncidentReport
         incident.HasSourceIp ? incident.SourceIp : null,
         incident.Host,
         incident.FirstSeenAt.ToDateTimeOffset(),
-        incident.LastSeenAt.ToDateTimeOffset());
+        incident.LastSeenAt.ToDateTimeOffset(),
+        incident.HasPentest ? incident.Pentest : null);
 
     private static AlertPart ToPart(Alert alert) => new(
         alert.RuleId,
@@ -55,7 +56,8 @@ internal static class IncidentReport
         string? SourceIp,
         string Host,
         DateTimeOffset FirstSeenAtUtc,
-        DateTimeOffset LastSeenAtUtc);
+        DateTimeOffset LastSeenAtUtc,
+        string? Pentest);
 
     private sealed record AlertPart(
         string RuleId,

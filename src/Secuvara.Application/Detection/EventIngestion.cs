@@ -1,5 +1,6 @@
 using Secuvara.Application.Mail;
 using Secuvara.Application.Settings;
+using Secuvara.Application.Testing;
 using Secuvara.Domain.Detection;
 using Secuvara.Domain.Events;
 using Secuvara.Domain.Incidents;
@@ -15,10 +16,12 @@ public sealed class EventIngestion(
     RuleCatalog rules,
     ISettingsStore settings,
     IRecipientStore recipients,
+    SelfTests selfTests,
     TimeProvider timeProvider) : IDisposable
 {
     private readonly SemaphoreSlim _lock = new(initialCount: 1);
     private DetectionEngine? _engine;
+    private IReadOnlyList<DetectionRule> _enabledRules = [];
     private long _lastIncidentId;
 
     public Task<string?> GetPositionAsync(string source, CancellationToken cancellationToken) =>
@@ -32,7 +35,8 @@ public sealed class EventIngestion(
         try
         {
             var engine = _engine ??= await RestoreEngineAsync(cancellationToken);
-            var newEvents = await WithoutKnownAsync(source, events, cancellationToken);
+            var newEvents = await selfTests.TakeOutAsync(
+                await WithoutKnownAsync(source, events, cancellationToken), _enabledRules, cancellationToken);
             var changes = new Changes();
 
             foreach (var securityEvent in newEvents)
@@ -104,14 +108,14 @@ public sealed class EventIngestion(
     private async Task<DetectionEngine> RestoreEngineAsync(CancellationToken cancellationToken)
     {
         var disabled = (await settings.GetAsync(cancellationToken)).Values.DisabledRules;
-        var enabled = rules.Rules.Where(rule => !disabled.Contains(rule.Id)).ToList();
-        var memory = enabled
+        _enabledRules = [.. rules.Rules.Where(rule => !disabled.Contains(rule.Id))];
+        var memory = _enabledRules
             .Select(rule => rule.Condition.Within > rule.Cooldown ? rule.Condition.Within : rule.Cooldown)
             .DefaultIfEmpty(TimeSpan.Zero)
             .Max();
 
         var history = await store.LoadHistoryAsync(memory, timeProvider.GetUtcNow(), cancellationToken);
-        var engine = new DetectionEngine(enabled);
+        var engine = new DetectionEngine(_enabledRules);
 
         engine.Restore(history.Events, history.Alerts);
         _lastIncidentId = history.LastIncidentId;

@@ -9,6 +9,7 @@ using Secuvara.Application.Mail;
 using Secuvara.Application.Reports;
 using Secuvara.Application.Sensors;
 using Secuvara.Application.Settings;
+using Secuvara.Application.Testing;
 using Secuvara.Domain.Detection;
 using Secuvara.Domain.Events;
 using Secuvara.Domain.Notifications;
@@ -122,6 +123,8 @@ public abstract class MailTestBase : IAsyncLifetime
         var services = new ServiceCollection()
             .AddSingleton<TimeProvider>(Time)
             .AddSingleton<EventIngestion>()
+            .AddSingleton<SelfTests>()
+            .AddSingleton<Pentests>()
             .AddSingleton<SensorMonitor>()
             .AddSingleton<SettingsAdministration>()
             .AddSingleton<IncidentHandling>()

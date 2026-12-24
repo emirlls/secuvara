@@ -20,6 +20,11 @@ public sealed class MailWriter(RuleCatalog rules, PanelLink panel, SecurityRepor
         var found = summary.RuleIds.Select(rule => rules.Describe(rule, recipient.Language)).ToList();
         var subject = $"{texts.Severities[incident.Severity]}: {found[0].Title}";
 
+        if (summary.Pentest is not null)
+        {
+            subject = $"{texts.AuthorizedTest}, {subject}";
+        }
+
         return ToContent($"{subject} ({incident.Host})", new Document(subject, recipient.Language, [
             CreateFacts(texts, recipient.Detail, summary),
             new Heading(texts.WhatHappened),
@@ -79,6 +84,11 @@ public sealed class MailWriter(RuleCatalog rules, PanelLink panel, SecurityRepor
             [texts.FirstSeen, texts.FormatTime(incident.FirstSeenAtUtc, zone)],
             [texts.LastSeen, texts.FormatTime(incident.LastSeenAtUtc, zone)],
         ];
+
+        if (summary.Pentest is { } pentest)
+        {
+            facts.Insert(0, [texts.AuthorizedTest, pentest.Name]);
+        }
 
         if (detail == DetailLevel.Technical)
         {

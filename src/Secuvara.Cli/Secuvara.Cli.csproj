@@ -4,6 +4,7 @@
     <OutputType>Exe</OutputType>
     <AssemblyName>secuvara</AssemblyName>
     <NeutralLanguage>en</NeutralLanguage>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <SatelliteResourceLanguages>en;tr</SatelliteResourceLanguages>
   </PropertyGroup>
 

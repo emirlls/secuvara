@@ -9,6 +9,9 @@ public enum Permission
     HandleIncidents,
     ApproveGateways,
     ExportReports,
+
+    /// <summary>Whoever may do this decides which attacks count as allowed.</summary>
+    ManagePentests,
     ManageSettings,
     ManageUsers,
     ViewAudit,

@@ -24,6 +24,7 @@ export function IncidentPage({ id }: { id: string }) {
         {({ incident, alerts, activities, related }) => (
           <>
             <h1>{incident.title}</h1>
+            {incident.pentest !== null && <p>{t('incident.pentestHelp', { name: incident.pentest })}</p>}
             <dl className="facts">
               <Fact name={t('incidents.severity')}>
                 <Severity level={incident.severity} />

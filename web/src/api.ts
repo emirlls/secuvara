@@ -13,6 +13,7 @@ export type Permission =
   | 'handleIncidents'
   | 'approveGateways'
   | 'exportReports'
+  | 'managePentests'
   | 'manageSettings'
   | 'manageUsers'
   | 'viewAudit';
@@ -45,6 +46,8 @@ export interface IncidentRow {
   host: string;
   firstSeenAt: string;
   lastSeenAt: string;
+  /** The name of the authorized test it belongs to, or null for a real attack. */
+  pentest: string | null;
 }
 
 export interface IncidentList {
@@ -130,6 +133,64 @@ export interface GatewayApproval {
 export interface Network {
   devices: NetworkDevice[];
   approvals: GatewayApproval[];
+}
+
+export interface Pentest {
+  id: number;
+  name: string;
+  startsAt: string;
+  endsAt: string;
+  sources: string[];
+  authorizedBy: string;
+}
+
+export const attackKinds = [
+  'portScan',
+  'passwordGuessing',
+  'webScan',
+  'sqlInjection',
+  'pathTraversal',
+  'sensitiveFile',
+  'fileUpload',
+  'commandExecution',
+  'newAdministrator',
+  'autostart',
+  'gatewaySpoofing',
+  'logClearing',
+  'other',
+] as const;
+
+export type AttackKind = (typeof attackKinds)[number];
+
+export interface PentestAction {
+  id: number;
+  startedAt: string;
+  endedAt: string;
+  kind: AttackKind;
+  description: string;
+  outcome: 'detected' | 'onlyOthers' | 'missed' | 'waiting';
+  /** A likely reason why it was not detected, or null when none is known. */
+  reason: 'noRule' | 'ruleOff' | 'sourceOff' | 'dataDeleted' | null;
+  basis: { incidentId: number; ruleId: string }[];
+}
+
+export interface PentestDetails {
+  pentest: Pentest;
+  actions: PentestAction[];
+}
+
+export interface SelfTest {
+  /** Null when there has never been one. */
+  test: {
+    startedAt: string;
+    startedBy: string;
+    checks: {
+      kind: 'login' | 'website';
+      outcome: 'waiting' | 'noticed' | 'missed' | 'nothingToTest' | 'failed';
+      source: string | null;
+      ruleIds: string[];
+    }[];
+  } | null;
 }
 
 export interface Rule {
@@ -225,6 +286,8 @@ export class ApiError extends Error {
   constructor(
     readonly status: number,
     readonly code: string,
+    /** What the error is about, such as the number of a line. */
+    readonly detail?: string,
   ) {
     super(code);
   }
@@ -257,8 +320,8 @@ export async function send<T = void>(method: string, path: string, body?: unknow
     sessionEnded.dispatchEvent(new Event('ended'));
   }
 
-  const code = (content as { error?: string } | undefined)?.error;
-  throw new ApiError(response.status, response.status === 429 ? 'tooMany' : (code ?? 'unexpected'));
+  const { error: code, detail } = (content ?? {}) as { error?: string; detail?: string };
+  throw new ApiError(response.status, response.status === 429 ? 'tooMany' : (code ?? 'unexpected'), detail);
 }
 
 export interface Loaded<T> {

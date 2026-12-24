@@ -24,7 +24,8 @@ public static class TrustedNetwork
         return parts.Length <= MaxNetworks && parts.All(part => TryParse(part, out _)) ? parts : null;
     }
 
-    private static bool TryParse(string text, out IPNetwork network)
+    /// <summary>Refuses the network that contains every address.</summary>
+    internal static bool TryParse(string text, out IPNetwork network)
     {
         if (IPAddress.TryParse(text, out var address))
         {

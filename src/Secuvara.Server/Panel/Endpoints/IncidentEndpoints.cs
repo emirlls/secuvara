@@ -3,6 +3,7 @@ using Secuvara.Application.Detection;
 using Secuvara.Application.Incidents;
 using Secuvara.Domain.Detection;
 using Secuvara.Domain.Incidents;
+using Secuvara.Domain.Testing;
 
 namespace Secuvara.Server.Panel.Endpoints;
 
@@ -21,7 +22,7 @@ internal static class IncidentEndpoints
     }
 
     public static IncidentRow ToRow(IncidentSummary summary, RuleCatalog rules, string language) => ToRow(
-        summary.Incident, rules.Describe(summary.RuleIds[0], language).Title);
+        summary.Incident, rules.Describe(summary.RuleIds[0], language).Title, summary.Pentest);
 
     private static async Task<IResult> ListAsync(
         IIncidentReader incidents,
@@ -69,7 +70,7 @@ internal static class IncidentEndpoints
         var mostSerious = details.Alerts.MaxBy(alert => alert.Severity)!;
 
         return Results.Ok(new IncidentView(
-            ToRow(details.Incident, rules.Describe(mostSerious.RuleId, language).Title),
+            ToRow(details.Incident, rules.Describe(mostSerious.RuleId, language).Title, details.Pentest),
             [.. details.Alerts.Select(alert =>
             {
                 var text = rules.Describe(alert.RuleId, language);
@@ -114,7 +115,7 @@ internal static class IncidentEndpoints
             _ => Results.BadRequest(new ApiError("invalid")),
         };
 
-    private static IncidentRow ToRow(Incident incident, string title) => new(
+    private static IncidentRow ToRow(Incident incident, string title, Pentest? pentest) => new(
         incident.Id,
         title,
         incident.Status,
@@ -124,8 +125,10 @@ internal static class IncidentEndpoints
         incident.SourceIp,
         incident.Host,
         incident.FirstSeenAtUtc,
-        incident.LastSeenAtUtc);
+        incident.LastSeenAtUtc,
+        pentest?.Name);
 
+    /// <param name="Pentest">The name of the authorized test it belongs to, or null for a real attack.</param>
     internal sealed record IncidentRow(
         long Id,
         string Title,
@@ -136,7 +139,8 @@ internal static class IncidentEndpoints
         string? SourceIp,
         string Host,
         DateTimeOffset FirstSeenAt,
-        DateTimeOffset LastSeenAt);
+        DateTimeOffset LastSeenAt,
+        string? Pentest);
 
     private sealed record IncidentList(IReadOnlyList<IncidentRow> Incidents, int Total, int PageSize);
 

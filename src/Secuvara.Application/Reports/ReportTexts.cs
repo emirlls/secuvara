@@ -1,7 +1,9 @@
 using System.Globalization;
+using Secuvara.Application.Testing;
 using Secuvara.Domain.Detection;
 using Secuvara.Domain.Incidents;
 using Secuvara.Domain.Sensors;
+using Secuvara.Domain.Testing;
 
 namespace Secuvara.Application.Reports;
 
@@ -24,6 +26,12 @@ internal sealed partial record ReportTexts
     public required IReadOnlyDictionary<AttackOutcome, string> Outcomes { get; init; }
 
     public required IReadOnlyDictionary<SourceState, string> BlindSources { get; init; }
+
+    public required IReadOnlyDictionary<AttackKind, string> AttackKinds { get; init; }
+
+    public required IReadOnlyDictionary<ActionOutcome, string> ActionOutcomes { get; init; }
+
+    public required IReadOnlyDictionary<MissReason, string> MissReasons { get; init; }
 
     public required string Severity { get; init; }
 
@@ -110,6 +118,32 @@ internal sealed partial record ReportTexts
     public required string OnlyWatchedSources { get; init; }
 
     public required string DigestHint { get; init; }
+
+    public required string AuthorizedTest { get; init; }
+
+    public required string PentestTitle { get; init; }
+
+    public required string PentestName { get; init; }
+
+    public required string PentestPeriod { get; init; }
+
+    public required string PentestSources { get; init; }
+
+    public required string PentestAuthorizedBy { get; init; }
+
+    public required string PentestScore { get; init; }
+
+    public required string PentestNothingToJudge { get; init; }
+
+    public required string PentestTime { get; init; }
+
+    public required string PentestAction { get; init; }
+
+    public required string PentestResult { get; init; }
+
+    public required string PentestBasis { get; init; }
+
+    public required string PentestLimits { get; init; }
 
     public required string TestSubject { get; init; }
 

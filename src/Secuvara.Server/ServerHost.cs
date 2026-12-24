@@ -6,6 +6,7 @@ using Secuvara.Application.Network;
 using Secuvara.Application.Reports;
 using Secuvara.Application.Sensors;
 using Secuvara.Application.Settings;
+using Secuvara.Application.Testing;
 using Secuvara.Application.Users;
 using Secuvara.Contracts;
 using Secuvara.Contracts.Ipc;
@@ -58,6 +59,9 @@ internal static class ServerHost
         builder.Services.AddSingleton<RecipientAdministration>();
         builder.Services.AddSingleton<SettingsAdministration>();
         builder.Services.AddSingleton<IncidentHandling>();
+        builder.Services.AddSingleton<Pentests>();
+        builder.Services.AddSingleton<PentestReport>();
+        builder.Services.AddSingleton<SelfTests>();
         builder.Services.AddSingleton<SetupCodes>();
         builder.Services.AddScoped<SignIn>();
         builder.Services.AddScoped<OwnAccount>();

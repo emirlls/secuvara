@@ -45,6 +45,11 @@ public static class AuditActions
     public const string MailPasswordRemoved = "mailPassword.removed";
     public const string ReportExported = "report.exported";
     public const string IncidentSeparated = "incident.separated";
+    public const string PentestSaved = "pentest.saved";
+    public const string PentestRemoved = "pentest.removed";
+    public const string PentestActionsAdded = "pentest.actionsAdded";
+    public const string PentestActionRemoved = "pentest.actionRemoved";
+    public const string SelfTestStarted = "selfTest.started";
     public const string BackupCreated = "backup.created";
     public const string BackupRestored = "backup.restored";
 }

@@ -157,6 +157,29 @@ test('an administrator sets up the panel, handles an attack and changes settings
     await expect(page.getByText('The mail server does not answer.')).toBeVisible();
   });
 
+  await test.step('compare what testers did with what was detected', async () => {
+    const day = new Date(Date.now() - 24 * 3600_000).toISOString().slice(0, 10);
+    await page.getByRole('link', { name: 'Penetration tests' }).click();
+    await page.getByLabel('Name').fill('Yearly test');
+    await page.getByLabel('Start').fill(`${day}T00:00`);
+    await page.getByLabel('End').fill(`${new Date(Date.now() + 48 * 3600_000).toISOString().slice(0, 10)}T00:00`);
+    await page.getByLabel('Addresses of the testers').fill('0.0.0.0/0');
+    await page.getByRole('button', { name: 'Allow test' }).click();
+    await expect(page.getByText('Networks cannot be larger than /16')).toBeVisible();
+    await page.getByLabel('Addresses of the testers').fill('203.0.113.0/24');
+    await page.getByRole('button', { name: 'Allow test' }).click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Yearly test' })).toBeVisible();
+    await expect(page.getByText('There is nothing to judge yet.')).toBeVisible();
+
+    await page.getByLabel('Actions, one per line').fill('nonsense\n1');
+    await page.getByRole('button', { name: 'Import', exact: true }).click();
+    await expect(page.getByText('Line 2 cannot be read.')).toBeVisible();
+    await page.getByLabel('Actions, one per line').fill(`${day}T03:00,,portScan,<b>nmap</b>`);
+    await page.getByRole('button', { name: 'Import', exact: true }).click();
+    await expect(page.getByText('Detected: 0 of 1 actions')).toBeVisible();
+    await expect(page.getByText('<b>nmap</b>')).toBeVisible();
+  });
+
   await test.step('read and download a report', async () => {
     await page.getByRole('link', { name: 'Reports' }).click();
     await expect(page.getByRole('heading', { name: 'Security report' })).toBeVisible();
@@ -184,7 +207,7 @@ test('an administrator sets up the panel, handles an attack and changes settings
       await expect(page.locator('html')).toHaveAttribute('lang', language);
       await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
 
-      for (const path of ['/', '/incidents', '/incidents/1', '/network', '/reports', '/coverage', '/rules', '/mail', '/settings', '/users', '/audit', '/account']) {
+      for (const path of ['/', '/incidents', '/incidents/1', '/network', '/reports', '/coverage', '/pentests', '/pentests/1', '/rules', '/mail', '/settings', '/users', '/audit', '/account']) {
         await page.goto(path);
         await expect(page.locator('main h1')).toBeVisible();
         await expect(page.locator('main [role=alert]')).toHaveCount(0);
@@ -203,7 +226,7 @@ test('an administrator sets up the panel, handles an attack and changes settings
   await test.step('no page is wider than a phone', async () => {
     await page.setViewportSize({ width: 360, height: 740 });
 
-    for (const path of ['/', '/incidents', '/incidents/1', '/network', '/reports', '/coverage', '/rules', '/mail', '/settings', '/users', '/audit', '/account']) {
+    for (const path of ['/', '/incidents', '/incidents/1', '/network', '/reports', '/coverage', '/pentests', '/pentests/1', '/rules', '/mail', '/settings', '/users', '/audit', '/account']) {
       await page.goto(path);
       await expect(page.locator('main h1')).toBeVisible();
       await page.waitForLoadState('networkidle');

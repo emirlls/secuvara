@@ -24,7 +24,7 @@ internal static class IncidentText
                 Describe(incident.Severity),
                 LocalTime.Format(incident.LastSeenAt),
                 Source(incident),
-                incident.Title,
+                incident.HasPentest ? $"{incident.Title} ({Text.AuthorizedTest})" : incident.Title,
             }),
         ]);
     }
@@ -38,6 +38,7 @@ internal static class IncidentText
             [Text.Source, Source(incident)],
             [Text.Host, incident.Host],
             [Text.Period, Period(incident.FirstSeenAt, incident.LastSeenAt)],
+            .. incident.HasPentest ? new[] { new[] { Text.AuthorizedTest, incident.Pentest } } : [],
         ]);
 
         return Layout.Lines([$"#{incident.Id}  {incident.Title}", "", facts, .. details.Alerts.SelectMany(Describe), .. Related(details)]);

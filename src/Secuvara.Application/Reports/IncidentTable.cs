@@ -29,7 +29,8 @@ internal static class IncidentTable
                 .. incidents.Select(IReadOnlyList<string> (summary) =>
                 [
                     texts.Severities[summary.Incident.Severity],
-                    $"{rules.Describe(summary.RuleIds[0], language).Title} (#{summary.Incident.Id})",
+                    $"{rules.Describe(summary.RuleIds[0], language).Title} (#{summary.Incident.Id})"
+                        + (summary.Pentest is null ? string.Empty : $", {texts.AuthorizedTest}"),
                     .. isTechnical
                         ? [summary.Incident.SourceIp ?? texts.UnknownSource, summary.Incident.Host]
                         : Array.Empty<string>(),

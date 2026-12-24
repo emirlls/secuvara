@@ -25,6 +25,7 @@ export function IncidentTable({ incidents }: { incidents: IncidentRow[] }) {
             </td>
             <td>
               <Link href={`/incidents/${incident.id}`}>{incident.title}</Link>
+              {incident.pentest !== null && <div className="muted">{t('incident.pentest')}: {incident.pentest}</div>}
             </td>
             <td className="value">{incident.sourceIp ?? incident.host}</td>
             <td>{t(`status.${incident.status}`)}</td>

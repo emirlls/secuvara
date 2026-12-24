@@ -473,6 +473,86 @@ namespace Secuvara.Infrastructure.Storage.Migrations
                     b.ToTable("Recipients");
                 });
 
+            modelBuilder.Entity("Secuvara.Domain.Testing.Pentest", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("AuthorizedBy")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("EndsAtUtc")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.PrimitiveCollection<string>("Sources")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("StartsAtUtc")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Pentests");
+                });
+
+            modelBuilder.Entity("Secuvara.Domain.Testing.PentestAction", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("EndedAtUtc")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Kind")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("PentestId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("StartedAtUtc")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PentestId");
+
+                    b.ToTable("PentestActions");
+                });
+
+            modelBuilder.Entity("Secuvara.Domain.Testing.SelfTest", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Mark")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("StartedAtUtc")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("StartedBy")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("SelfTests");
+                });
+
             modelBuilder.Entity("Secuvara.Infrastructure.Storage.ProtectedSecret", b =>
                 {
                     b.Property<string>("Name")
@@ -656,6 +736,78 @@ namespace Secuvara.Infrastructure.Storage.Migrations
                         .WithMany()
                         .HasForeignKey("IncidentId")
                         .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Secuvara.Domain.Testing.PentestAction", b =>
+                {
+                    b.HasOne("Secuvara.Domain.Testing.Pentest", null)
+                        .WithMany()
+                        .HasForeignKey("PentestId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Secuvara.Domain.Testing.SelfTest", b =>
+                {
+                    b.OwnsOne("Secuvara.Domain.Testing.SelfTestCheck", "Login", b1 =>
+                        {
+                            b1.Property<long>("SelfTestId");
+
+                            b1.Property<int>("Kind");
+
+                            b1.Property<long?>("NoticedAtUtc");
+
+                            b1.PrimitiveCollection<string>("RuleIds")
+                                .IsRequired();
+
+                            b1.Property<string>("Source");
+
+                            b1.Property<int>("Trace");
+
+                            b1.HasKey("SelfTestId");
+
+                            b1.ToTable("SelfTests");
+
+                            b1
+                                .ToJson("Login")
+                                .HasColumnType("TEXT");
+
+                            b1.WithOwner()
+                                .HasForeignKey("SelfTestId");
+                        });
+
+                    b.OwnsOne("Secuvara.Domain.Testing.SelfTestCheck", "Website", b1 =>
+                        {
+                            b1.Property<long>("SelfTestId");
+
+                            b1.Property<int>("Kind");
+
+                            b1.Property<long?>("NoticedAtUtc");
+
+                            b1.PrimitiveCollection<string>("RuleIds")
+                                .IsRequired();
+
+                            b1.Property<string>("Source");
+
+                            b1.Property<int>("Trace");
+
+                            b1.HasKey("SelfTestId");
+
+                            b1.ToTable("SelfTests");
+
+                            b1
+                                .ToJson("Website")
+                                .HasColumnType("TEXT");
+
+                            b1.WithOwner()
+                                .HasForeignKey("SelfTestId");
+                        });
+
+                    b.Navigation("Login")
+                        .IsRequired();
+
+                    b.Navigation("Website")
                         .IsRequired();
                 });
 #pragma warning restore 612, 618

@@ -4,6 +4,7 @@ using Secuvara.Domain.Detection;
 using Secuvara.Domain.Events;
 using Secuvara.Domain.Incidents;
 using Secuvara.Domain.Notifications;
+using Secuvara.Domain.Testing;
 
 namespace Secuvara.Infrastructure.Storage;
 
@@ -68,7 +69,7 @@ internal sealed class IncidentReader(IDbContextFactory<SecuvaraDbContext> contex
             MaxRelated,
             cancellationToken);
 
-        return new IncidentDetails(incident, alerts, evidence, activities, related);
+        return new IncidentDetails(incident, alerts, evidence, activities, related, FindPentest(await ListPentestsAsync(context, cancellationToken), incident));
     }
 
     public async Task<IReadOnlyList<IncidentSummary>> GetAsync(
@@ -166,8 +167,19 @@ internal sealed class IncidentReader(IDbContextFactory<SecuvaraDbContext> contex
             .ToListAsync(cancellationToken);
         var ruleIds = alerts.ToLookup(a => a.IncidentId, a => a.RuleId);
 
-        return [.. incidents.Select(i => new IncidentSummary(i, [.. ruleIds[i.Id].Distinct()]))];
+        var pentests = await ListPentestsAsync(context, cancellationToken);
+
+        return
+        [
+            .. incidents.Select(i => new IncidentSummary(i, [.. ruleIds[i.Id].Distinct()], FindPentest(pentests, i))),
+        ];
     }
+
+    private static Task<List<Pentest>> ListPentestsAsync(SecuvaraDbContext context, CancellationToken cancellationToken) =>
+        context.Pentests.AsNoTracking().OrderBy(p => p.Id).ToListAsync(cancellationToken);
+
+    private static Pentest? FindPentest(List<Pentest> pentests, Incident incident) =>
+        pentests.FirstOrDefault(pentest => pentest.Covers(incident));
 
     private sealed record Hit(long IncidentId, string Source, string Host);
 

@@ -30,6 +30,17 @@ service Management {
   rpc RemoveRecipient (RemoveRecipientRequest) returns (RemoveRecipientReply);
   rpc GenerateReport (GenerateReportRequest) returns (GenerateReportReply);
 
+  rpc ListPentests (ListPentestsRequest) returns (ListPentestsReply);
+  rpc CreatePentest (CreatePentestRequest) returns (CreatePentestReply);
+  rpc RemovePentest (RemovePentestRequest) returns (RemovePentestReply);
+  rpc ImportPentestActions (ImportPentestActionsRequest) returns (ImportPentestActionsReply);
+  rpc GetPentest (GetPentestRequest) returns (PentestDetails);
+
+  // The caller leaves the traces itself, because the server connects to nothing on request.
+  rpc StartSelfTest (StartSelfTestRequest) returns (SelfTest);
+  rpc RecordSelfTest (RecordSelfTestRequest) returns (SelfTest);
+  rpc GetSelfTest (GetSelfTestRequest) returns (SelfTest);
+
   // A consistent copy of the database, in pieces, while the server keeps running.
   rpc CreateBackup (CreateBackupRequest) returns (stream BackupPart);
 
@@ -94,6 +105,8 @@ message Incident {
   string host = 6;
   google.protobuf.Timestamp first_seen_at = 7;
   google.protobuf.Timestamp last_seen_at = 8;
+  // The name of the authorized test it belongs to. Not set for a real attack.
+  optional string pentest = 9;
 }
 
 message IncidentDetails {
@@ -458,3 +471,147 @@ message ResetMfaRequest {
 }
 
 message ResetMfaReply {}
+
+message Pentest {
+  int64 id = 1;
+  string name = 2;
+  google.protobuf.Timestamp starts_at = 3;
+  google.protobuf.Timestamp ends_at = 4;
+  // Addresses or networks.
+  repeated string sources = 5;
+  string authorized_by = 6;
+}
+
+message ListPentestsRequest {}
+
+message ListPentestsReply {
+  // The latest first.
+  repeated Pentest pentests = 1;
+}
+
+message CreatePentestRequest {
+  string system_user = 1;
+  // Without the ID and who authorized it.
+  Pentest pentest = 2;
+}
+
+message CreatePentestReply {
+  PentestError error = 1;
+  int64 id = 2;
+}
+
+enum PentestError {
+  PENTEST_ERROR_UNSPECIFIED = 0;
+  PENTEST_ERROR_NONE = 1;
+  PENTEST_ERROR_INVALID_NAME = 2;
+  PENTEST_ERROR_INVALID_PERIOD = 3;
+  PENTEST_ERROR_INVALID_SOURCES = 4;
+  PENTEST_ERROR_INVALID_ACTION = 5;
+  PENTEST_ERROR_TOO_MANY = 6;
+}
+
+message RemovePentestRequest {
+  string system_user = 1;
+  int64 id = 2;
+}
+
+message RemovePentestReply {}
+
+message ImportPentestActionsRequest {
+  string system_user = 1;
+  int64 id = 2;
+  // Lines with start, end, kind and description.
+  string text = 3;
+}
+
+message ImportPentestActionsReply {
+  PentestError error = 1;
+  int32 added = 2;
+  // The first line that cannot be read.
+  optional int32 invalid_line = 3;
+  // The first action that is not part of the test.
+  optional string invalid_action = 4;
+}
+
+message GetPentestRequest {
+  int64 id = 1;
+  string language = 2;
+}
+
+message PentestDetails {
+  Pentest pentest = 1;
+  // In the order in which they were done.
+  repeated PentestAction actions = 2;
+  // The same for people, in the wanted language.
+  string text = 3;
+  string html = 4;
+}
+
+message PentestAction {
+  google.protobuf.Timestamp started_at = 1;
+  google.protobuf.Timestamp ended_at = 2;
+  // A name such as "portScan", as in the list of actions.
+  string kind = 3;
+  string description = 4;
+  // A name such as "detected".
+  string outcome = 5;
+  // A likely reason such as "ruleOff". Not set when none is known.
+  optional string reason = 6;
+  repeated int64 incident_ids = 7;
+  repeated string rule_ids = 8;
+}
+
+message StartSelfTestRequest {
+  string system_user = 1;
+}
+
+message RecordSelfTestRequest {
+  int64 id = 1;
+  repeated SelfTestTrace traces = 2;
+}
+
+message SelfTestTrace {
+  SelfTestKind kind = 1;
+  TraceState state = 2;
+}
+
+message GetSelfTestRequest {}
+
+message SelfTest {
+  int64 id = 1;
+  // Every trace must contain this.
+  string mark = 2;
+  google.protobuf.Timestamp started_at = 3;
+  repeated SelfTestCheck checks = 4;
+}
+
+message SelfTestCheck {
+  SelfTestKind kind = 1;
+  SelfTestOutcome outcome = 2;
+  // Not set until it was noticed.
+  optional string source = 3;
+  repeated string rule_ids = 4;
+  google.protobuf.Timestamp noticed_at = 5;
+}
+
+enum SelfTestKind {
+  SELF_TEST_KIND_UNSPECIFIED = 0;
+  SELF_TEST_KIND_LOGIN = 1;
+  SELF_TEST_KIND_WEBSITE = 2;
+}
+
+enum TraceState {
+  TRACE_STATE_UNSPECIFIED = 0;
+  TRACE_STATE_LEFT = 1;
+  TRACE_STATE_NOTHING_TO_TEST = 2;
+  TRACE_STATE_FAILED = 3;
+}
+
+enum SelfTestOutcome {
+  SELF_TEST_OUTCOME_UNSPECIFIED = 0;
+  SELF_TEST_OUTCOME_WAITING = 1;
+  SELF_TEST_OUTCOME_NOTICED = 2;
+  SELF_TEST_OUTCOME_MISSED = 3;
+  SELF_TEST_OUTCOME_NOTHING_TO_TEST = 4;
+  SELF_TEST_OUTCOME_FAILED = 5;
+}
