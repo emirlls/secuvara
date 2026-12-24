@@ -8,16 +8,44 @@ internal sealed class RuleEvaluator(DetectionRule rule, int maxTrackedSources)
 {
     private readonly Dictionary<string, RecentEvents> _recent = [];
 
+    // The networks each account has been seen from, for a novelty rule.
+    private readonly Dictionary<string, HashSet<string>> _sources = [];
+
     /// <summary>Returns the events that satisfy the rule, or nothing.</summary>
     public Evidence? Observe(string key, SecurityEvent securityEvent) => rule.Condition switch
     {
         MatchCondition match => match.EventType == securityEvent.Type
             ? new Evidence([securityEvent.Id], securityEvent.OccurredAtUtc)
             : null,
+        NoveltyCondition novelty => ObserveNovelty(novelty, key, securityEvent),
         ThresholdCondition threshold => ObserveThreshold(threshold, key, securityEvent),
         SequenceCondition sequence => ObserveSequence(sequence, key, securityEvent),
         _ => throw new UnreachableException(),
     };
+
+    private Evidence? ObserveNovelty(NoveltyCondition condition, string key, SecurityEvent securityEvent)
+    {
+        if (securityEvent.Type != condition.EventType || SourceNetwork.Of(securityEvent.SourceIp) is not { } network)
+        {
+            return null;
+        }
+
+        if (!_sources.TryGetValue(key, out var known))
+        {
+            if (_sources.Count >= maxTrackedSources)
+            {
+                _sources.Remove(_sources.Keys.First());
+            }
+
+            _sources[key] = [network];
+            return null;
+        }
+
+        // A source already seen, or the account's very first one, is only learned.
+        return known.Add(network) && known.Count > 1
+            ? new Evidence([securityEvent.Id], securityEvent.OccurredAtUtc)
+            : null;
+    }
 
     private Evidence? ObserveThreshold(ThresholdCondition condition, string key, SecurityEvent securityEvent)
     {

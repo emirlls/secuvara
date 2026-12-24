@@ -55,6 +55,7 @@ internal sealed partial record ReportTexts
             [AttackKind.Autostart] = "New service or scheduled task",
             [AttackKind.GatewaySpoofing] = "Gateway spoofing (ARP)",
             [AttackKind.LogClearing] = "Clearing of logs",
+            [AttackKind.NewSourceLogin] = "Sign-in from a new source",
             [AttackKind.Other] = "Other",
         },
         ActionOutcomes = new Dictionary<ActionOutcome, string>

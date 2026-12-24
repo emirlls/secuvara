@@ -93,6 +93,9 @@ internal static partial class RuleParser
     private static RuleCondition ParseCondition(RuleFile file) => Required(file.Type, "type") switch
     {
         "match" => new MatchCondition(ParseEventType(file.Event, "event")),
+        // How far back an account's familiar sources are remembered. It is longer than any duration
+        // the rule grammar allows, so it is fixed here rather than read from the rule.
+        "novelty" => new NoveltyCondition(ParseEventType(file.Event, "event"), TimeSpan.FromDays(90)),
         "threshold" => new ThresholdCondition(
             ParseEventType(file.Event, "event"),
             InRange(file.Count, 2, MaxCount, "count"),

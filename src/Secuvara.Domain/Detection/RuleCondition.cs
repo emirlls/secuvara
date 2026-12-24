@@ -12,6 +12,13 @@ public abstract record RuleCondition(TimeSpan Within)
 /// <summary>Every event of a type is worth an alert.</summary>
 public sealed record MatchCondition(string EventType) : RuleCondition(TimeSpan.Zero);
 
+/// <summary>
+/// An event whose source is one that the account it belongs to has not been seen from before. The
+/// first source of an account is only learned; a later, different one is worth an alert. The learning
+/// window bounds how far back the account's earlier sources are remembered.
+/// </summary>
+public sealed record NoveltyCondition(string EventType, TimeSpan Learning) : RuleCondition(TimeSpan.Zero);
+
 /// <summary>Many events of a type, or events that differ in one field, in a short time.</summary>
 public sealed record ThresholdCondition(string EventType, int Count, TimeSpan Within, EventField? DistinctBy)
     : RuleCondition(Within)

@@ -1,0 +1,11 @@
+id: AUTH-004
+version: 1
+type: novelty
+event: auth.success
+groupBy: account
+cooldown: 1h
+severity: medium
+confidence: medium
+stage: access
+outcome: likelySucceeded
+mitre: [T1078]

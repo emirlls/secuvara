@@ -43,6 +43,24 @@ public sealed class DetectionEngine
         }
     }
 
+    /// <summary>
+    /// Teaches the novelty rules the sources that an account is already known to use, without raising
+    /// alerts, so that only a later, unfamiliar source is reported.
+    /// </summary>
+    public void LearnSources(IEnumerable<SecurityEvent> logins)
+    {
+        foreach (var securityEvent in logins)
+        {
+            foreach (var (rule, evaluator) in _rules)
+            {
+                if (rule.Condition is NoveltyCondition && GroupKey(rule, securityEvent) is { } key)
+                {
+                    evaluator.Observe(key, securityEvent);
+                }
+            }
+        }
+    }
+
     public IReadOnlyList<DetectionResult> Process(SecurityEvent securityEvent)
     {
         List<DetectionResult> detections = [];

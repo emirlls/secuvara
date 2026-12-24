@@ -55,6 +55,7 @@ internal sealed partial record ReportTexts
             [AttackKind.Autostart] = "Yeni servis veya zamanlanmış görev",
             [AttackKind.GatewaySpoofing] = "Ağ geçidi taklidi (ARP)",
             [AttackKind.LogClearing] = "Log temizleme",
+            [AttackKind.NewSourceLogin] = "Yeni bir kaynaktan giriş",
             [AttackKind.Other] = "Diğer",
         },
         ActionOutcomes = new Dictionary<ActionOutcome, string>

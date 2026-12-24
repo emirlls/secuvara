@@ -152,6 +152,13 @@ WEB-006:
     - Kanıttaki dosyanın var olup olmadığını ve siteye ait olup olmadığını kontrol edin.
     - Tanımıyorsanız erişimi hemen kapatın ve bir kopyasını saklayın.
     - Bu kaynağın başka neler istediğine bakın.
+AUTH-004:
+  title: Hesap daha önce görülmeyen bir yerden giriş yaptı
+  description: Bu hesap, şimdiye kadar giriş yaptığı yerlerden farklı bir ağdan başarıyla oturum açtı. Kişi seyahatte ya da yeni bir yerden çalışıyor olabilir, ama çalınmış bir kimlikle başka bir yerden içeri girmek de böyle görünür. İlk giriş yeri öğrenilir, sonraki farklı bir yer bildirilir.
+  advice:
+    - Kanıttaki adrese bakın; hesabın sahibi gerçekten oradan mı giriyor?
+    - Sahibine sorun; tanımadığı bir yerse parolayı sıfırlayın.
+    - Bu yeni kaynağın o hesapla başka neler yaptığına bakın.
 AV-001:
   title: Antivirüs makinede zararlı yazılım buldu
   description: Microsoft Defender bir tehdit tespit etti. Secuvara bunu, diğer kontroller kaçırmış olabileceğinden size de bildirir. Çoğu zaman Defender tehdidi engeller ya da karantinaya alır, ama kaynağının nasıl geldiği araştırılmalıdır.

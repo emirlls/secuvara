@@ -152,6 +152,13 @@ WEB-006:
     - Check whether the file in the evidence exists and belongs to the website.
     - If it is unknown, block access to it at once and keep a copy.
     - Look at everything else that this source requested.
+AUTH-004:
+  title: An account signed in from a place not seen before
+  description: This account signed in successfully from a different network than the ones it has used until now. The person may be travelling or working from somewhere new, but breaking in from elsewhere with a stolen account looks the same. The first place is learned, and a later, different one is reported.
+  advice:
+    - Look at the address in the evidence; does the owner of the account really sign in from there?
+    - Ask the owner, and if the place is unfamiliar, reset the password.
+    - Look at what else this new source did with the account.
 AV-001:
   title: The antivirus found malware on the machine
   description: Microsoft Defender detected a threat. Secuvara reports it too, because other controls may have missed it. Defender usually blocks or quarantines the threat, but how it got there should still be investigated.

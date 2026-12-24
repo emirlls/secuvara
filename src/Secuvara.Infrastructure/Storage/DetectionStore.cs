@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Secuvara.Application.Detection;
 using Secuvara.Application.Mail;
 using Secuvara.Domain.Detection;
+using Secuvara.Domain.Events;
 using Secuvara.Domain.Incidents;
 
 namespace Secuvara.Infrastructure.Storage;
@@ -42,6 +43,38 @@ internal sealed class DetectionStore(IDbContextFactory<SecuvaraDbContext> contex
     {
         await using var context = await contextFactory.CreateDbContextAsync(cancellationToken);
         return await context.Incidents.MaxAsync(i => (long?)i.Id, cancellationToken) ?? 0;
+    }
+
+    public async Task<IReadOnlyList<SecurityEvent>> LoadKnownLoginSourcesAsync(
+        long sensorId, IReadOnlyCollection<string> eventTypes, DateTimeOffset since, CancellationToken cancellationToken)
+    {
+        await using var context = await contextFactory.CreateDbContextAsync(cancellationToken);
+
+        var sources = await context.Events.AsNoTracking()
+            .Where(e => e.SensorId == sensorId
+                && eventTypes.Contains(e.Type)
+                && e.SourceIp != null
+                && e.User != null
+                && e.OccurredAtUtc >= since)
+            .Select(e => new { e.Type, e.Host, e.User, e.SourceIp })
+            .Distinct()
+            .ToListAsync(cancellationToken);
+
+        return
+        [
+            .. sources.Select(s => new SecurityEvent
+            {
+                Id = Guid.NewGuid(),
+                Type = s.Type,
+                OccurredAtUtc = since,
+                ObservedAtUtc = since,
+                Source = string.Empty,
+                SourceRef = string.Empty,
+                Host = s.Host,
+                User = s.User,
+                SourceIp = s.SourceIp,
+            }),
+        ];
     }
 
     public async Task<IReadOnlySet<string>> FindKnownReferencesAsync(
