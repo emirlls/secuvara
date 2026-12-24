@@ -4,6 +4,8 @@
   <PropertyGroup>
     <OutputName>secuvara-$(Version)-x64</OutputName>
     <InstallerPlatform>x64</InstallerPlatform>
+    <!-- Otherwise WiX takes a second version for the one it built before, and does not write it. -->
+    <IntermediateOutputPath>obj\$(Configuration)\$(Version)\</IntermediateOutputPath>
     <DefineConstants>Version=$(Version);Programs=$(Programs)</DefineConstants>
     <ManagePackageVersionsCentrally>false</ManagePackageVersionsCentrally>
     <DebugType>none</DebugType>

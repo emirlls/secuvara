@@ -23,6 +23,8 @@ export default defineConfig({
   outputDir: 'node_modules/.playwright',
   timeout: 300_000,
   forbidOnly: !!process.env.CI,
+  // The first one shows failures without the log.
+  reporter: process.env.CI ? [['github'], ['list']] : 'list',
   use: {
     baseURL: `http://127.0.0.1:${port}`,
     channel: process.env.BROWSER_CHANNEL,

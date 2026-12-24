@@ -38,7 +38,15 @@ jobs:
         shell: bash
         run: npm ci && npm run build && npm test
       - run: dotnet build Secuvara.slnx -c Release
-      - run: dotnet test --solution Secuvara.slnx -c Release --no-build
+      - name: Test
+        shell: bash
+        run: |
+          set -o pipefail
+          dotnet test --solution Secuvara.slnx -c Release --no-build | tee "$RUNNER_TEMP/tests.txt"
+      - name: Show the failed tests
+        if: failure()
+        shell: bash
+        run: if [ -e "$RUNNER_TEMP/tests.txt" ]; then bash .github/scripts/show-failed-tests.sh "$RUNNER_TEMP/tests.txt"; fi
       - name: Test the web panel in a browser
         working-directory: web
         env:
