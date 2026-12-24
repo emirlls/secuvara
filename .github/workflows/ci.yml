@@ -38,7 +38,15 @@ jobs:
         shell: bash
         run: npm ci && npm run build && npm test
       - run: dotnet build Secuvara.slnx -c Release
-      - run: dotnet test --solution Secuvara.slnx -c Release --no-build
+      - name: Test
+        shell: bash
+        run: |
+          set -o pipefail
+          dotnet test --solution Secuvara.slnx -c Release --no-build | tee "$RUNNER_TEMP/output.txt"
+      - name: Show the failed tests
+        if: failure()
+        shell: bash
+        run: bash .github/scripts/show-failure.sh "$RUNNER_TEMP/output.txt"
       - name: Test the web panel in a browser
         working-directory: web
         env:
@@ -132,17 +140,32 @@ jobs:
         with:
           name: packages-${{ matrix.packages }}
           path: packages
+      - name: Let IIS write a log
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          Install-WindowsFeature Web-Http-Logging | Format-List Success, RestartNeeded
+          Restart-Service W3SVC
       - name: Test on Windows
         if: runner.os == 'Windows'
-        run: packaging/windows/test-package.ps1 (Get-Item packages/release/*.msi) (Get-Item packages/upgrade/*.msi)
+        run: |
+          $output = "$env:RUNNER_TEMP/output.txt"
+          try {
+            packaging/windows/test-package.ps1 (Get-Item packages/release/*.msi) (Get-Item packages/upgrade/*.msi) *>&1 | Tee-Object $output
+          } catch {
+            "FAILED: $_`n$($_.ScriptStackTrace)" | Add-Content $output
+            throw
+          }
       - name: Test on Ubuntu
         if: runner.os == 'Linux' && !matrix.container
         run: |
           sudo apt-get update && sudo apt-get install --yes auditd
-          sudo bash packaging/linux/test-package.sh packages/release/*.deb packages/upgrade/*.deb
+          set -o pipefail
+          sudo bash packaging/linux/test-package.sh packages/release/*.deb packages/upgrade/*.deb 2>&1 | tee "$RUNNER_TEMP/output.txt"
       - name: Test in a container with systemd
         if: matrix.container
         run: |
+          set -o pipefail
           docker build --tag systemd - <<'DOCKERFILE'
           FROM ${{ matrix.container }}
           RUN apt-get update && apt-get install --yes curl iproute2 procps systemd systemd-sysv
@@ -152,7 +175,11 @@ jobs:
             --volume "$PWD:/source:ro" systemd
           docker exec test bash -c 'until systemctl is-system-running --quiet || systemctl is-system-running | grep degraded; do sleep 1; done'
           docker exec --workdir /source test \
-            bash -c 'bash packaging/linux/test-package.sh packages/release/*.deb packages/upgrade/*.deb'
+            bash -c 'bash packaging/linux/test-package.sh packages/release/*.deb packages/upgrade/*.deb' 2>&1 | tee "$RUNNER_TEMP/output.txt"
+      - name: Show what failed
+        if: failure()
+        shell: bash
+        run: bash .github/scripts/show-failure.sh "$RUNNER_TEMP/output.txt"
 
   # A tag such as v0.1.0 prepares a release. Somebody has to look at it and publish it.
   release:

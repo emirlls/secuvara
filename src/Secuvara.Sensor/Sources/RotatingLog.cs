@@ -59,6 +59,9 @@ internal sealed class RotatingLog : IDisposable
     public IReadOnlyList<LogFile> ActiveFiles =>
         [.. _files.Keys.Where(file => file.Content is not null).OrderByDescending(file => file.LastWriteTimeUtc)];
 
+    /// <summary>Returns the position from which everything is read that is written after this time.</summary>
+    public static string StartAt(DateTimeOffset time) => ToPosition(time, files: []);
+
     /// <summary>Looks for new, renamed and deleted files. Returns whether there are any files.</summary>
     public bool Refresh()
     {
@@ -116,7 +119,8 @@ internal sealed class RotatingLog : IDisposable
     /// <summary>Reads everything that is new. <see cref="Position"/> includes what was returned last.</summary>
     public IEnumerable<(LogFile File, IReadOnlyList<LogLine> Lines)> ReadNew()
     {
-        foreach (var file in ActiveFiles.Reverse())
+        // Files that were written at the same time stay in the order in which they were found, oldest first.
+        foreach (var file in _files.Keys.Where(file => file.Content is not null).OrderBy(file => file.LastWriteTimeUtc).ToList())
         {
             while (file.ReadLines() is { Count: > 0 } lines)
             {
@@ -341,14 +345,15 @@ internal sealed class RotatingLog : IDisposable
     {
         var files = _files.Keys
             .Where(file => file.Offset > 0)
-            .OrderByDescending(file => file.LastWriteTimeUtc)
-            .Take(MaxSavedFiles)
+            .OrderBy(file => file.LastWriteTimeUtc)
+            .TakeLast(MaxSavedFiles)
             .Select(file => file.Position);
 
-        Position = string.Create(
-            CultureInfo.InvariantCulture,
-            $"1|{_timeProvider.GetUtcNow().ToUnixTimeSeconds()}|{string.Join(';', files)}");
+        Position = ToPosition(_timeProvider.GetUtcNow(), files);
     }
+
+    private static string ToPosition(DateTimeOffset time, IEnumerable<string> files) =>
+        string.Create(CultureInfo.InvariantCulture, $"1|{time.ToUnixTimeSeconds()}|{string.Join(';', files)}");
 
     private sealed record Entry(LogFile File, long Length, DateTime LastWriteTimeUtc)
     {

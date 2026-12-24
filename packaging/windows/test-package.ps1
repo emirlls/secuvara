@@ -13,8 +13,18 @@ $backup = "$logs\backup.db"
 function Step($name) { Write-Host "== $name" }
 
 function Fail($message) {
-    Get-WinEvent -FilterHashtable @{ LogName = 'Application'; StartTime = $started } -MaxEvents 30 -ErrorAction SilentlyContinue |
-        Format-List TimeCreated, ProviderName, Message | Out-String | Write-Host
+    Get-WinEvent -FilterHashtable @{ LogName = 'Application'; StartTime = $started } -ErrorAction SilentlyContinue |
+        Where-Object ProviderName -like 'secuvara*' | Select-Object -First 8 |
+        ForEach-Object { "$($_.ProviderName): $($_.Message -replace '\s+', ' ')" } | Write-Host
+    Write-Host '-- web server'
+    Get-NetTCPConnection -State Listen -LocalPort 80, 443 -ErrorAction SilentlyContinue |
+        ForEach-Object { "$($_.LocalAddress):$($_.LocalPort) $((Get-Process -Id $_.OwningProcess).Name)" } | Write-Host
+    Get-Service W3SVC, WAS -ErrorAction SilentlyContinue | ForEach-Object { "$($_.Name) $($_.Status)" } | Write-Host
+    $sites = "$env:windir\System32\inetsrv\config\applicationHost.config"
+    if (Test-Path $sites) { Select-String -Path $sites -Pattern '<logFile|HttpLoggingModule|<site ' | ForEach-Object Line | Write-Host }
+    Get-ChildItem "$env:SystemDrive\inetpub\logs", "$env:windir\System32\LogFiles\HTTPERR" -Recurse -File -ErrorAction SilentlyContinue |
+        ForEach-Object { "$($_.FullName) $($_.Length)"; Get-Content $_.FullName -Tail 2 } | Write-Host
+    cmd.exe /c "`"$cli`" status 2>nul" | Write-Host
     throw $message
 }
 
@@ -28,7 +38,7 @@ function Invoke-Secuvara([int] $ExitCode, [string[]] $Arguments, [string] $Secre
     $output = if ($Secret) { $Secret | & $cli @Arguments } else { & $cli @Arguments }
     $actual = $LASTEXITCODE
     $ErrorActionPreference = 'Stop'
-    Expect "secuvara $Arguments" $actual $ExitCode
+    if ($actual -ne $ExitCode) { Fail "secuvara ${Arguments}: expected '$ExitCode', got '$actual'`n$($output | Out-String)" }
     $output
 }
 

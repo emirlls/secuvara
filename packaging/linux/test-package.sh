@@ -14,7 +14,16 @@ backup=$(mktemp -d)/backup.db
 export DEBIAN_FRONTEND=noninteractive LC_ALL=C.UTF-8
 
 step() { echo "== $1 (after ${SECONDS}s)"; }
-fail() { echo "FAILED: $1" >&2; journalctl --no-pager -n 40 -u secuvara-server -u secuvara-sensor >&2; exit 1; }
+fail() {
+  {
+    journalctl --no-pager -n 15 -o cat -u secuvara-server -u secuvara-sensor
+    echo "-- what sshd wrote"
+    journalctl --no-pager -n 4 -o json --output-fields=MESSAGE,_COMM,_UID,_SYSTEMD_UNIT -t sshd -t sshd-session | cut -c1-400
+    secuvara status || true
+    echo "FAILED: $1"
+  } >&2
+  exit 1
+}
 expect() { [ "$2" = "$3" ] || fail "$1: expected '$3', got '$2'"; }
 setting() { secuvara config get retention.incidents; }
 

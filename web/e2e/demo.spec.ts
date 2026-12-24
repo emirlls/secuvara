@@ -25,7 +25,8 @@ function start(): Promise<string> {
     demo.stderr!.on('data', (text: Buffer) => (output += text));
     demo.stdout!.on('data', (text: Buffer) => {
       output += text;
-      const password = /Password\s+(\S+)/.exec(output)?.[1];
+      // The output arrives in pieces, so the password is only complete at the end of its line.
+      const password = /Password\s+(\S+)\r?\n/.exec(output)?.[1];
 
       if (password) {
         resolve(password);

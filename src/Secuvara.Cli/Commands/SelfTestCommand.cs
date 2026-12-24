@@ -18,7 +18,7 @@ internal static class SelfTestCommand
         var wait = new Option<int>("--wait")
         {
             Description = Text.SelfTestWaitDescription,
-            DefaultValueFactory = _ => 90,
+            DefaultValueFactory = _ => 120, // IIS writes its log once a minute, and a new log is found within half a minute.
         };
         wait.Validators.Add(result =>
         {

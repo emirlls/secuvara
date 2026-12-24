@@ -156,6 +156,26 @@ public sealed class LogFileSourceTests : IDisposable
         Assert.Equal(Enumerable.Range(1, 3001), read);
     }
 
+    // The clock of Windows Server only moves on every few milliseconds.
+    [Fact]
+    public async Task Files_with_the_same_time_are_read_in_the_order_in_which_they_were_written()
+    {
+        Write(Log, 1);
+        string position;
+        await using (var reader = await OpenAsync())
+        {
+            position = reader.Position;
+        }
+
+        Write(Log, 3);
+        Compress(Log, Log + ".1.gz");
+        Write(Log, 1);
+        File.SetLastWriteTimeUtc(Log, File.GetLastWriteTimeUtc(Log + ".1.gz"));
+        await using var next = await OpenAsync(position);
+
+        Assert.Equal([1, 2, 3, 4], await next.ReadAsync(4));
+    }
+
     [Fact]
     public async Task Old_compressed_files_are_not_read_when_the_log_is_new()
     {
@@ -295,6 +315,19 @@ public sealed class LogFileSourceTests : IDisposable
         Assert.Equal(SourceState.NotFound, (await Assert.ThrowsAsync<LogSourceException>(() => OpenAsync(position))).State);
     }
 
+    // Web servers such as IIS only create their log with the first requests.
+    [Fact]
+    public async Task A_log_that_appears_later_is_read_from_its_start()
+    {
+        var source = Create("*access*.log", () => new CombinedLogParser());
+        await Assert.ThrowsAsync<LogSourceException>(() => Reader.OpenAsync(source, position: null));
+
+        Write(Log, 2);
+        await using var reader = await Reader.OpenAsync(source, position: null);
+
+        Assert.Equal([0, 1], await reader.ReadAsync(2));
+    }
+
     [Fact]
     public async Task An_unknown_format_is_a_problem()
     {
@@ -382,11 +415,13 @@ public sealed class LogFileSourceTests : IDisposable
         OpenAsync(position, "*access*.log", () => new CombinedLogParser());
 
     private Task<Reader> OpenAsync(string? position, string pattern, Func<ILogLineParser> createParser) =>
-        Reader.OpenAsync(
-            new LogFileSource(
-                "web/test", [Path.Combine(_directory, pattern)], createParser, TimeProvider.System, NullLogger<LogFileSource>.Instance)
-            { PollInterval = TimeSpan.FromMilliseconds(20) },
-            position);
+        Reader.OpenAsync(Create(pattern, createParser), position);
+
+    private LogFileSource Create(string pattern, Func<ILogLineParser> createParser) => new(
+        "web/test", [Path.Combine(_directory, pattern)], createParser, TimeProvider.System, NullLogger<LogFileSource>.Instance)
+    {
+        PollInterval = TimeSpan.FromMilliseconds(20),
+    };
 
     private sealed class Reader(IAsyncEnumerator<LogBatch> batches, CancellationTokenSource stop) : IAsyncDisposable
     {

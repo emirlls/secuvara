@@ -108,8 +108,8 @@ internal static partial class SelfTestTraces
                 },
                 Environment =
                 {
-                    // Answers the question for the password with nothing, without a terminal.
-                    ["SSH_ASKPASS"] = "/bin/true",
+                    // Answers the question for the password with the question, without a terminal.
+                    ["SSH_ASKPASS"] = "/bin/echo",
                     ["SSH_ASKPASS_REQUIRE"] = "force",
                     ["LC_ALL"] = "C",
                 },

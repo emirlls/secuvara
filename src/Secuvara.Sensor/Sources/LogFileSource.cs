@@ -23,6 +23,8 @@ internal sealed partial class LogFileSource(
     /// <summary>The server refuses more at once.</summary>
     private const int MaxBatchSize = 1000;
 
+    private string? _positionWithoutFiles;
+
     public string Name => name;
 
     public TimeSpan PollInterval { get; init; } = TimeSpan.FromSeconds(1);
@@ -30,15 +32,20 @@ internal sealed partial class LogFileSource(
     public async IAsyncEnumerable<LogBatch> ReadAsync(
         string? position, [EnumeratorCancellation] CancellationToken cancellationToken)
     {
-        using var log = new RotatingLog(patterns, position, timeProvider);
+        using var log = new RotatingLog(patterns, position ?? _positionWithoutFiles, timeProvider);
         var parsers = new ConditionalWeakTable<LogFile, ILogLineParser>();
         var hasFiles = log.Refresh();
 
+        if (!hasFiles && position is null)
+        {
+            // Whatever appears from now on is new, also its first lines.
+            _positionWithoutFiles = RotatingLog.StartAt(timeProvider.GetUtcNow());
+            throw new LogSourceException(SourceState.NotConfigured, "There is no log.");
+        }
+
         if (!hasFiles)
         {
-            throw position is null
-                ? new LogSourceException(SourceState.NotConfigured, "There is no log.")
-                : Disappeared();
+            throw Disappeared();
         }
 
         CheckFormat(log);
