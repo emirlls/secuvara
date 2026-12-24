@@ -21,6 +21,10 @@ internal sealed class AuditLogParser(Func<string, string?> findUser) : ILogLineP
     private static readonly HashSet<string> s_shells =
         ["sh", "dash", "bash", "zsh", "ksh", "ash", "busybox", "nc", "ncat", "nc.openbsd", "nc.traditional", "socat"];
 
+    // Programs attackers run to fetch or decode a payload. They are watched for how they are used.
+    private static readonly HashSet<string> s_tools =
+        ["curl", "wget", "base64", "python", "python3", "perl", "ruby", "mkfifo", "chmod"];
+
     private readonly Dictionary<string, Start> _pending = [];
 
     public bool NeedsHeader => false;
@@ -41,7 +45,7 @@ internal sealed class AuditLogParser(Func<string, string?> findUser) : ILogLineP
 
         switch (fields.GetValueOrDefault("type"))
         {
-            case "SYSCALL" when IsShell(fields):
+            case "SYSCALL" when IsAudited(fields):
                 if (_pending.Count >= MaxPending)
                 {
                     _pending.Clear();
@@ -56,22 +60,39 @@ internal sealed class AuditLogParser(Func<string, string?> findUser) : ILogLineP
         }
     }
 
-    private static bool IsShell(Dictionary<string, string> fields) =>
+    private static bool IsAudited(Dictionary<string, string> fields) =>
         fields.GetValueOrDefault("key") == $"\"{Key}\""
         && fields.GetValueOrDefault("success") == "yes"
         && fields.GetValueOrDefault("auid") is NoLogin or "-1" or "unset"
         && fields.ContainsKey("uid")
         && fields.TryGetValue("exe", out var program)
-        && s_shells.Contains(program.Trim('"').Split('/')[^1]);
+        && IsWatched(program.Trim('"'));
+
+    private static bool IsWatched(string program) =>
+        s_shells.Contains(Name(program)) || s_tools.Contains(Name(program));
+
+    private static string Name(string program) => program.Split('/')[^1];
 
     private CollectedEvent? ToEvent(Start start, string id, IReadOnlyList<string> arguments, string sourceRef)
     {
-        // Websites send mail this way all day.
-        if (arguments is [_, "-c", var command]
-            && command.Split(' ')[0].EndsWith("/sendmail", StringComparison.Ordinal)
-            && command.IndexOfAny([';', '|', '&', '`', '$', '\n', '<', '>', '(']) < 0)
+        var command = string.Join(' ', arguments);
+        var indicator = ExecutionIndicators.InShellCommand(command);
+
+        if (indicator is null)
         {
-            return null;
+            // Websites send mail this way all day.
+            if (arguments is [_, "-c", var only]
+                && only.Split(' ')[0].EndsWith("/sendmail", StringComparison.Ordinal)
+                && only.IndexOfAny([';', '|', '&', '`', '$', '\n', '<', '>', '(']) < 0)
+            {
+                return null;
+            }
+
+            // A tool the web server ran without doing anything unusual is left alone.
+            if (!s_shells.Contains(Name(start.Program)))
+            {
+                return null;
+            }
         }
 
         // audit(1767268800.123:456):
@@ -81,12 +102,14 @@ internal sealed class AuditLogParser(Func<string, string?> findUser) : ILogLineP
         var user = findUser(start.UserId) ?? start.UserId;
 
         return new CollectedEvent(
-            CollectedEventTypes.WebServerShell,
+            indicator is null ? CollectedEventTypes.WebServerShell : CollectedEventTypes.SuspiciousCommand,
             DateTimeOffset.FromUnixTimeMilliseconds(milliseconds),
             sourceRef,
             SourceIp: null,
             user,
-            $"{start.Program} started by {user}: {CommandText.Mask(string.Join(' ', arguments))}")
+            indicator is null
+                ? $"{start.Program} started by {user}: {CommandText.Mask(command)}"
+                : $"Pattern={indicator} {start.Program} by {user}: {CommandText.Mask(command)}")
         {
             Target = start.Program,
         };

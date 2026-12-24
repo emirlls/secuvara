@@ -35,8 +35,34 @@ internal static class ExecutionIndicators
         ["-nop", "-w hidden"],
     ];
 
+    // Ways attackers run code on Linux, mostly through a shell that a service started.
+    private static readonly string[][] s_shellCommands =
+    [
+        ["/dev/tcp/"],
+        ["nc -e"],
+        ["ncat -e"],
+        ["mkfifo", "nc"],
+        ["curl", "|sh"],
+        ["curl", "| sh"],
+        ["curl", "|bash"],
+        ["curl", "| bash"],
+        ["wget", "|sh"],
+        ["wget", "| sh"],
+        ["wget", "|bash"],
+        ["wget", "| bash"],
+        ["base64", "-d", "|"],
+        ["base64", "--decode", "|"],
+        ["python", "-c", "socket"],
+        ["python", "-c", "pty.spawn"],
+        ["perl", "-e", "socket"],
+        ["chmod", "+x", "/tmp/"],
+    ];
+
     /// <summary>Returns the name of the matched pattern for a command line, or null for none.</summary>
     public static string? InCommand(string commandLine) => FirstMatch(commandLine, s_commands);
+
+    /// <summary>Returns the name of the matched pattern for a Unix shell command, or null for none.</summary>
+    public static string? InShellCommand(string command) => FirstMatch(command, s_shellCommands);
 
     /// <summary>Returns the name of the matched pattern for a script, or null for none.</summary>
     public static string? InScript(string script) => FirstMatch(script, s_scripts);
