@@ -121,7 +121,9 @@ internal static partial class SensorEventReader
             or EventTypes.AutorunAdded
             or EventTypes.WebServerShell
             or EventTypes.ThreatFound
-            or EventTypes.ProtectionDisabled))
+            or EventTypes.ProtectionDisabled
+            or EventTypes.SuspiciousCommand
+            or EventTypes.SuspiciousPowerShell))
         {
             throw Invalid("The event type is not known.");
         }

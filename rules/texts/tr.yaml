@@ -173,3 +173,17 @@ AV-002:
     - Korumayı kimin ve ne zaman kapattığını kontrol edin.
     - Beklenmiyorsa korumayı hemen yeniden açın.
     - O sırada makinede başka ne olduğuna, yeni program ya da kalıcılığa bakın.
+HOST-007:
+  title: Yerleşik bir program alışılmadık bir şekilde kullanıldı
+  description: Windows'un güvendiği bir program (certutil, mshta, regsvr32, bitsadmin gibi), saldırganların dosya indirmek ya da kod çalıştırmak için kullandığı bir biçimde çağrıldı. Bu araçlar imzalı olduğundan bu yöntem denetimden kaçmak için seçilir. Nadiren de olsa meşru bir yönetim işi olabilir.
+  advice:
+    - Kanıttaki komut satırına ve indirilen adrese bakın.
+    - Bu komutu kimin, hangi hesapla çalıştırdığını araştırın.
+    - Tanımadığınız bir şeyse makineyi inceleyin; indirilen dosyayı arayın.
+HOST-008:
+  title: Şüpheli içerikli bir PowerShell betiği çalıştı
+  description: Bir PowerShell betiği, saldırganların tipik olarak kullandığı içerikler barındırıyordu (uzaktan kod indirip çalıştırma, kodlanmış komut, AMSI atlatma gibi). Komut satırını kaydetmek açıksa bu güçlü bir işarettir, ama bazı yönetim araçları da benzer kalıplar üretebilir.
+  advice:
+    - Kanıttaki betik parçasına bakın; ne yapmaya çalışıyor?
+    - Betiğin nereden geldiğini ve kimin çalıştırdığını araştırın.
+    - Tanımadığınız bir şeyse makineyi izole edip inceleyin.

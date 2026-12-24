@@ -40,6 +40,9 @@ internal sealed partial class EventLogSource(
         $"*[System[EventID={WindowsDefenderEventParser.ThreatDetected}"
         + $" or EventID={WindowsDefenderEventParser.RealtimeProtectionDisabled}]]";
 
+    public static string PowerShellQuery { get; } =
+        $"*[System[EventID={WindowsPowerShellEventParser.ScriptBlockLogged}]]";
+
     public string Name => name;
 
     public async IAsyncEnumerable<LogBatch> ReadAsync(

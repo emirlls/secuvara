@@ -39,6 +39,8 @@ internal static partial class RuleParser
         EventTypes.StorageNearlyFull,
         EventTypes.ThreatFound,
         EventTypes.ProtectionDisabled,
+        EventTypes.SuspiciousCommand,
+        EventTypes.SuspiciousPowerShell,
     ];
 
     private static readonly IDeserializer s_deserializer = new DeserializerBuilder()

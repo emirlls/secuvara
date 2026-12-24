@@ -1,0 +1,11 @@
+id: HOST-007
+version: 1
+type: match
+event: process.suspicious-command
+groupBy: host
+cooldown: 1h
+severity: high
+confidence: medium
+stage: access
+outcome: unknown
+mitre: [T1218]

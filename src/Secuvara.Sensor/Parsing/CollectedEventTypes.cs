@@ -12,6 +12,8 @@ internal static class CollectedEventTypes
     public const string TaskAdded = "host.task-added";
     public const string AutorunAdded = "host.autorun-added";
     public const string WebServerShell = "process.web-server-shell";
+    public const string SuspiciousCommand = "process.suspicious-command";
+    public const string SuspiciousPowerShell = "powershell.suspicious";
 
     /// <summary>A script appeared in the folder of a website. The server decides whether it belongs there.</summary>
     public const string ScriptAdded = "file.script";

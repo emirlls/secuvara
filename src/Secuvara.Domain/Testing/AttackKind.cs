@@ -36,7 +36,9 @@ public static class AttackKinds
         [AttackKind.PathTraversal] = new(["WEB-004"], ["web/"]),
         [AttackKind.SensitiveFile] = new(["WEB-005"], ["web/"]),
         [AttackKind.FileUpload] = new(["HOST-005", "WEB-006"], ["files/web", "web/"]),
-        [AttackKind.CommandExecution] = new(["HOST-004"], ["processes/webserver"]),
+        [AttackKind.CommandExecution] = new(
+            ["HOST-004", "HOST-007", "HOST-008"],
+            ["processes/webserver", "processes/commands", "eventlog/powershell"]),
         [AttackKind.NewAdministrator] = new(["HOST-001"], ["journal/accounts", "syslog/auth", "eventlog/Security"]),
         [AttackKind.Autostart] = new(["HOST-002", "HOST-003", "HOST-006"], ["files/autostart", "files/startup", "autorun/registry", "eventlog/System"]),
         [AttackKind.GatewaySpoofing] = new(["ARP-001", "ARP-002", "ARP-003"], ["net/"]),
