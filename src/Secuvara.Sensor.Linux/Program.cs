@@ -40,6 +40,7 @@ builder.Services.AddSwitched(
     services => JournalSources.CreateFirewall(services.GetRequiredService<TimeProvider>()), LinuxSwitches.Firewall);
 builder.Services.AddAuditLog(LinuxAccounts.FindName, () => LinuxSwitches.Audit(webFolders));
 builder.Services.AddFiles<LinuxFileFacts>("files/autostart", LinuxAutostart.Watches);
+builder.Services.AddFiles<LinuxFileFacts>("files/startup", LinuxAutorun.Watches());
 builder.Services.AddFiles<LinuxFileFacts>("files/web", FileWatch.Scripts(webFolders));
 builder.Services.AddNetwork<ProcNeighborTable>();
 builder.Services.AddCombinedLogs("web/nginx", options.WebLogs.Nginx ?? WebLogOptions.DefaultNginx);

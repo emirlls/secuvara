@@ -7,9 +7,14 @@ namespace Secuvara.Sensor.Parsing;
 internal static class AutostartText
 {
     private const string UnitCommand = "ExecStart=";
+    private const string DesktopCommand = "Exec=";
 
     public static string? OfUnit(string text) =>
         Lines(text).FirstOrDefault(line => line.StartsWith(UnitCommand, StringComparison.Ordinal))?[UnitCommand.Length..];
+
+    /// <summary>Returns the command of a .desktop autostart entry.</summary>
+    public static string? OfDesktop(string text) =>
+        Lines(text).FirstOrDefault(line => line.StartsWith(DesktopCommand, StringComparison.Ordinal))?[DesktopCommand.Length..];
 
     /// <summary>Returns the first job, or the first command of a script.</summary>
     public static string? OfCron(string text) => Lines(text).FirstOrDefault(line => !IsSetting(line));
