@@ -21,6 +21,9 @@
   <data name="Allowed" xml:space="preserve">
     <value>Allowed</value>
   </data>
+  <data name="AlreadyJoined" xml:space="preserve">
+    <value>This machine already reports to a server. End that first with: secuvara leave</value>
+  </data>
   <data name="ApprovalNotFoundFormat" xml:space="preserve">
     <value>This hardware address is not approved for {0}.</value>
   </data>
@@ -69,6 +72,9 @@
   <data name="CannotWriteFileFormat" xml:space="preserve">
     <value>The file {0} cannot be written.</value>
   </data>
+  <data name="ClockWrongFormat" xml:space="preserve">
+    <value>its clock is wrong by {0} seconds</value>
+  </data>
   <data name="Confidence" xml:space="preserve">
     <value>confidence</value>
   </data>
@@ -96,11 +102,20 @@
   <data name="ConfirmDeleteFormat" xml:space="preserve">
     <value>This deletes all incidents, users, settings and automatic backups in {0}. It cannot be undone.</value>
   </data>
+  <data name="ConfirmJoinFormat" xml:space="preserve">
+    <value>This machine will be watched by the server at {0}. The Secuvara server on this machine stops working: its panel cannot be opened and it sends no mail. Its data stays.</value>
+  </data>
+  <data name="ConfirmLeave" xml:space="preserve">
+    <value>This machine will be watched by its own server again. The other server reports it as lost until somebody revokes it there.</value>
+  </data>
   <data name="ConfirmPromptFormat" xml:space="preserve">
     <value>Type "{0}" to continue: </value>
   </data>
   <data name="ConfirmRestoreFormat" xml:space="preserve">
     <value>This replaces all incidents, users and settings with those from {0}.</value>
+  </data>
+  <data name="ConfirmRevokeFormat" xml:space="preserve">
+    <value>Nothing from {0} is accepted anymore, and nobody watches that machine until it joins again. Its incidents stay.</value>
   </data>
   <data name="ConfirmWord" xml:space="preserve">
     <value>yes</value>
@@ -225,6 +240,9 @@
   <data name="InvalidAddressFormat" xml:space="preserve">
     <value>"{0}" is not a mail address.</value>
   </data>
+  <data name="InvalidJoinCode" xml:space="preserve">
+    <value>This is not a complete code. Create one on the server with: secuvara sensors add &lt;name&gt;</value>
+  </data>
   <data name="InvalidLimitFormat" xml:space="preserve">
     <value>The limit must be between 1 and {0}.</value>
   </data>
@@ -249,6 +267,12 @@
   <data name="InvalidRecipient" xml:space="preserve">
     <value>One of the values is not allowed. A name can have up to 100 characters.</value>
   </data>
+  <data name="InvalidSensorNameFormat" xml:space="preserve">
+    <value>{0} is not a valid name. Use up to 63 letters without accents, digits, dots, hyphens and underscores.</value>
+  </data>
+  <data name="InvalidServerAddressFormat" xml:space="preserve">
+    <value>{0} is not an address. Examples: 10.0.0.5, secuvara.example:8471</value>
+  </data>
   <data name="InvalidTimeFormat" xml:space="preserve">
     <value>"{0}" is not a time. Write it like 2026-03-01T09:00.</value>
   </data>
@@ -257,6 +281,33 @@
   </data>
   <data name="InvalidWait" xml:space="preserve">
     <value>The time to wait must be 1 to 240 seconds.</value>
+  </data>
+  <data name="JoinCodeLabel" xml:space="preserve">
+    <value>and enter this code when it asks for one:</value>
+  </data>
+  <data name="JoinCodePrompt" xml:space="preserve">
+    <value>Code from the server: </value>
+  </data>
+  <data name="JoinCodeRefused" xml:space="preserve">
+    <value>The server does not accept this code. It works once and for a short time. Create a new one there.</value>
+  </data>
+  <data name="JoinDescription" xml:space="preserve">
+    <value>Let a Secuvara server on another machine watch this one.</value>
+  </data>
+  <data name="JoinInstructionsFormat" xml:space="preserve">
+    <value>Within {0} minutes, run this as an administrator on the other machine, with the address of this server</value>
+  </data>
+  <data name="JoinServerDescription" xml:space="preserve">
+    <value>The address of the server, with its port unless that is 8471.</value>
+  </data>
+  <data name="JoinServerUnreachableFormat" xml:space="preserve">
+    <value>The server at {0} cannot be reached, does not listen for sensors, or is not the one that created the code.</value>
+  </data>
+  <data name="JoinedElsewhere" xml:space="preserve">
+    <value>This machine is watched by a server elsewhere. Use this command there. See: secuvara status</value>
+  </data>
+  <data name="JoinedFormat" xml:space="preserve">
+    <value>This machine now reports to {0}, where it is called {1}.</value>
   </data>
   <data name="JsonOptionDescription" xml:space="preserve">
     <value>Print the result as JSON.</value>
@@ -282,11 +333,20 @@
   <data name="LastSeenTitle" xml:space="preserve">
     <value>Last seen</value>
   </data>
+  <data name="LeaveDescription" xml:space="preserve">
+    <value>Let this machine be watched by its own server again.</value>
+  </data>
+  <data name="Left" xml:space="preserve">
+    <value>This machine is watched by its own server again. Remove it on the other one with: secuvara sensors revoke &lt;name&gt;</value>
+  </data>
   <data name="LimitOptionDescription" xml:space="preserve">
     <value>How many incidents to show at most.</value>
   </data>
   <data name="Mac" xml:space="preserve">
     <value>Hardware address (MAC)</value>
+  </data>
+  <data name="Machine" xml:space="preserve">
+    <value>Machine</value>
   </data>
   <data name="MailConfigured" xml:space="preserve">
     <value>set up</value>
@@ -342,6 +402,9 @@
   <data name="NetworkEmpty" xml:space="preserve">
     <value>No device has been seen in the network yet.</value>
   </data>
+  <data name="NetworkMachineDescription" xml:space="preserve">
+    <value>The machine that sees the gateway. Without it, the one on which the server runs.</value>
+  </data>
   <data name="NetworkRevokeDescription" xml:space="preserve">
     <value>Withdraws the approval of a hardware address.</value>
   </data>
@@ -363,8 +426,20 @@
   <data name="NoRecipients" xml:space="preserve">
     <value>Nobody receives mail yet. Add somebody with "secuvara recipient set".</value>
   </data>
+  <data name="NoSensors" xml:space="preserve">
+    <value>No other machine reports to this server. Add one with: secuvara sensors add &lt;name&gt;</value>
+  </data>
   <data name="NoUsers" xml:space="preserve">
     <value>No users yet. Create the first one with "secuvara user setup-code".</value>
+  </data>
+  <data name="NotAcceptedFormat" xml:space="preserve">
+    <value>{0} cannot be reached or does not accept this machine anymore</value>
+  </data>
+  <data name="NotJoined" xml:space="preserve">
+    <value>This machine does not report to a server elsewhere.</value>
+  </data>
+  <data name="NotListening" xml:space="preserve">
+    <value>This server does not listen for other machines. Set the address in the section "sensors" of secuvara.json and restart the server. The README explains how.</value>
   </data>
   <data name="Outcome" xml:space="preserve">
     <value>Outcome</value>
@@ -429,11 +504,11 @@
   <data name="PentestOutputDescription" xml:space="preserve">
     <value>Write the score card to this file as HTML.</value>
   </data>
-  <data name="PentestRemoved" xml:space="preserve">
-    <value>The test was removed.</value>
-  </data>
   <data name="PentestRemoveDescription" xml:space="preserve">
     <value>Remove a test. Its incidents stay, without the label.</value>
+  </data>
+  <data name="PentestRemoved" xml:space="preserve">
+    <value>The test was removed.</value>
   </data>
   <data name="PentestShowDescription" xml:space="preserve">
     <value>Show the score card of a test.</value>
@@ -513,6 +588,9 @@
   <data name="ReportSavedFormat" xml:space="preserve">
     <value>The report was written to {0}.</value>
   </data>
+  <data name="ReportsToFormat" xml:space="preserve">
+    <value>This machine reports to {0}</value>
+  </data>
   <data name="Role" xml:space="preserve">
     <value>Role</value>
   </data>
@@ -573,11 +651,11 @@
   <data name="SelfTestNoRuleFormat" xml:space="preserve">
     <value>Seen in {0}, but no rule fired. It may be turned off.</value>
   </data>
-  <data name="SelfTestNotLeft" xml:space="preserve">
-    <value>The trace could not be left, so this says nothing about Secuvara.</value>
-  </data>
   <data name="SelfTestNoWebsite" xml:space="preserve">
     <value>Nothing to test, because no web server answers on port 80 or 443.</value>
+  </data>
+  <data name="SelfTestNotLeft" xml:space="preserve">
+    <value>The trace could not be left, so this says nothing about Secuvara.</value>
   </data>
   <data name="SelfTestReplaced" xml:space="preserve">
     <value>Another self-test was started in the meantime.</value>
@@ -603,14 +681,41 @@
   <data name="SensorLost" xml:space="preserve">
     <value>Connection lost</value>
   </data>
+  <data name="SensorNameDescription" xml:space="preserve">
+    <value>What the machine is called in Secuvara.</value>
+  </data>
+  <data name="SensorNameTakenFormat" xml:space="preserve">
+    <value>There already is a machine called {0}. Revoke it first if it was replaced.</value>
+  </data>
   <data name="SensorNeverConnected" xml:space="preserve">
     <value>Never connected</value>
+  </data>
+  <data name="SensorNotFoundFormat" xml:space="preserve">
+    <value>No joined machine is called {0}.</value>
+  </data>
+  <data name="SensorRevokedFormat" xml:space="preserve">
+    <value>{0} can no longer report to this server.</value>
+  </data>
+  <data name="SensorsAddDescription" xml:space="preserve">
+    <value>Create a code with which another machine can join.</value>
+  </data>
+  <data name="SensorsDescription" xml:space="preserve">
+    <value>Watch other machines with this server.</value>
+  </data>
+  <data name="SensorsListDescription" xml:space="preserve">
+    <value>Show the machines that joined.</value>
+  </data>
+  <data name="SensorsRevokeDescription" xml:space="preserve">
+    <value>Accept nothing from a machine anymore.</value>
   </data>
   <data name="Server" xml:space="preserve">
     <value>Server</value>
   </data>
   <data name="ServerError" xml:space="preserve">
     <value>The server reported an error. Its log has the details.</value>
+  </data>
+  <data name="ServerPlaceholder" xml:space="preserve">
+    <value>&lt;server&gt;</value>
   </data>
   <data name="ServerRunning" xml:space="preserve">
     <value>Running</value>

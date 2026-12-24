@@ -1,11 +1,11 @@
 using System.Diagnostics;
 using System.Runtime.Versioning;
+using Grpc.Net.Client;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Hosting.WindowsServices;
 using Microsoft.Extensions.Logging;
 using Secuvara.Contracts;
-using Secuvara.Contracts.Ipc;
 using Secuvara.Contracts.Ipc.V1;
 using Secuvara.Sensor;
 using Secuvara.Sensor.Parsing;
@@ -15,10 +15,12 @@ using Secuvara.Sensor.Windows;
 [assembly: SupportedOSPlatform("windows")]
 
 SensorOptions options;
+Func<GrpcChannel> createChannel;
 
 try
 {
     options = SensorOptions.Load();
+    createChannel = ServerChannel.Find();
 }
 catch (InvalidSensorOptionsException exception)
 {
@@ -47,7 +49,7 @@ var tasks = Path.Combine(Environment.SystemDirectory, "Tasks");
 var ownTasks = Path.Combine(tasks, "Microsoft") + Path.DirectorySeparatorChar;
 
 builder.Services.AddWindowsService(options => options.ServiceName = ServiceNames.WindowsSensor);
-builder.Services.AddSensor(IpcEndpoint.FromEnvironment());
+builder.Services.AddSensor(createChannel);
 builder.Services.AddSingleton<ILogSource>(services => new EventLogSource(
     "eventlog/Security",
     "Security",

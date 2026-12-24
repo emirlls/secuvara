@@ -2,7 +2,10 @@ using Secuvara.Domain.Events;
 
 namespace Secuvara.Domain.Detection;
 
-/// <summary>Applies the rules to events, one at a time. Not safe for concurrent use.</summary>
+/// <summary>
+/// Applies the rules to the events of one sensor, one at a time. Every sensor has an engine of its
+/// own, so that one in the wrong hands cannot hide what the others see. Not safe for concurrent use.
+/// </summary>
 public sealed class DetectionEngine
 {
     private const int DefaultMaxTrackedSources = 20_000;

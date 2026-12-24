@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Diagnostics;
+using System.Net;
 
 namespace Secuvara.Cli.Services;
 
@@ -24,6 +25,39 @@ internal sealed class SystemdServiceControl : IServiceControl
 
     public void Stop(string service) => Change("stop", service);
 
+    public void AllowConnection(string service, string host)
+    {
+        var path = FindDropIn(service);
+
+        // Whoever writes a name has to look it up somewhere, which can be anywhere.
+        var allowed = IPAddress.TryParse(host, out var address) ? address.ToString() : "any";
+
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        File.WriteAllText(path, $"[Service]\nIPAddressAllow={allowed}\nRestrictAddressFamilies=AF_INET AF_INET6\n");
+        Reload(service);
+    }
+
+    public void DenyConnections(string service)
+    {
+        var path = FindDropIn(service);
+
+        if (File.Exists(path))
+        {
+            File.Delete(path);
+            Reload(service);
+        }
+    }
+
+    private static string FindDropIn(string service) => $"/etc/systemd/system/{service}.service.d/secuvara-join.conf";
+
+    private static void Reload(string service)
+    {
+        if (!Run("daemon-reload"))
+        {
+            throw new ServiceControlException(service);
+        }
+    }
+
     private static void Change(string action, string service)
     {
         if (!Environment.IsPrivilegedProcess)
@@ -37,11 +71,11 @@ internal sealed class SystemdServiceControl : IServiceControl
         }
     }
 
-    private static bool Run(string action, string service)
+    private static bool Run(string action, params string[] services)
     {
         try
         {
-            using var process = Process.Start(new ProcessStartInfo(Systemctl, ["--quiet", action, service])
+            using var process = Process.Start(new ProcessStartInfo(Systemctl, ["--quiet", action, .. services])
             {
                 RedirectStandardError = true,
             })!;
@@ -52,7 +86,7 @@ internal sealed class SystemdServiceControl : IServiceControl
         }
         catch (Win32Exception exception)
         {
-            throw new ServiceControlException(service, exception);
+            throw new ServiceControlException(services.FirstOrDefault() ?? action, exception);
         }
     }
 }

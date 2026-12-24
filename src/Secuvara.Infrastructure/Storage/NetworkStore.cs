@@ -13,6 +13,14 @@ internal sealed class NetworkStore(IDbContextFactory<SecuvaraDbContext> contextF
         return await context.NetworkDevices.AsNoTracking().ToListAsync(cancellationToken);
     }
 
+    public async Task<IReadOnlyList<NetworkDevice>> GetDevicesAsync(long sensorId, CancellationToken cancellationToken)
+    {
+        await using var context = await contextFactory.CreateDbContextAsync(cancellationToken);
+        return await context.NetworkDevices.AsNoTracking()
+            .Where(d => d.SensorId == sensorId)
+            .ToListAsync(cancellationToken);
+    }
+
     public async Task<IReadOnlyList<GatewayApproval>> GetApprovalsAsync(CancellationToken cancellationToken)
     {
         await using var context = await contextFactory.CreateDbContextAsync(cancellationToken);
@@ -20,12 +28,12 @@ internal sealed class NetworkStore(IDbContextFactory<SecuvaraDbContext> contextF
     }
 
     public async Task SaveDevicesAsync(
-        IReadOnlyCollection<NetworkDevice> devices, CancellationToken cancellationToken)
+        long sensorId, IReadOnlyCollection<NetworkDevice> devices, CancellationToken cancellationToken)
     {
         await using var context = await contextFactory.CreateDbContextAsync(cancellationToken);
         await using var transaction = await context.Database.BeginTransactionAsync(cancellationToken);
 
-        await context.NetworkDevices.ExecuteDeleteAsync(cancellationToken);
+        await context.NetworkDevices.Where(d => d.SensorId == sensorId).ExecuteDeleteAsync(cancellationToken);
         context.NetworkDevices.AddRange(devices);
         await context.SaveChangesAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);

@@ -238,6 +238,9 @@ namespace Secuvara.Infrastructure.Storage.Migrations
                     b.Property<int>("RuleVersion")
                         .HasColumnType("INTEGER");
 
+                    b.Property<long>("SensorId")
+                        .HasColumnType("INTEGER");
+
                     b.Property<int>("Severity")
                         .HasColumnType("INTEGER");
 
@@ -280,6 +283,9 @@ namespace Secuvara.Infrastructure.Storage.Migrations
                     b.Property<long>("OccurredAtUtc")
                         .HasColumnType("INTEGER");
 
+                    b.Property<long>("SensorId")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("Source")
                         .IsRequired()
                         .HasColumnType("TEXT");
@@ -305,7 +311,9 @@ namespace Secuvara.Infrastructure.Storage.Migrations
 
                     b.HasIndex("OccurredAtUtc");
 
-                    b.HasIndex("Source", "SourceRef")
+                    b.HasIndex("SensorId", "OccurredAtUtc");
+
+                    b.HasIndex("SensorId", "Source", "SourceRef")
                         .IsUnique();
 
                     b.ToTable("Events");
@@ -319,7 +327,7 @@ namespace Secuvara.Infrastructure.Storage.Migrations
                     b.Property<long>("FirstSeenAtUtc")
                         .HasColumnType("INTEGER");
 
-                    b.Property<string>("Host")
+                    b.PrimitiveCollection<string>("Hosts")
                         .IsRequired()
                         .HasColumnType("TEXT");
 
@@ -332,6 +340,10 @@ namespace Secuvara.Infrastructure.Storage.Migrations
 
                     b.Property<int>("Outcome")
                         .HasColumnType("INTEGER");
+
+                    b.PrimitiveCollection<string>("ReachedHosts")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
 
                     b.Property<int>("Severity")
                         .HasColumnType("INTEGER");
@@ -383,6 +395,9 @@ namespace Secuvara.Infrastructure.Storage.Migrations
 
             modelBuilder.Entity("Secuvara.Domain.Network.GatewayApproval", b =>
                 {
+                    b.Property<long>("SensorId")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("Address")
                         .HasColumnType("TEXT");
 
@@ -396,13 +411,16 @@ namespace Secuvara.Infrastructure.Storage.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
-                    b.HasKey("Address", "Mac");
+                    b.HasKey("SensorId", "Address", "Mac");
 
                     b.ToTable("GatewayApprovals");
                 });
 
             modelBuilder.Entity("Secuvara.Domain.Network.NetworkDevice", b =>
                 {
+                    b.Property<long>("SensorId")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("Interface")
                         .HasColumnType("TEXT");
 
@@ -438,7 +456,7 @@ namespace Secuvara.Infrastructure.Storage.Migrations
                     b.Property<bool>("SharesGatewayMac")
                         .HasColumnType("INTEGER");
 
-                    b.HasKey("Interface", "Address");
+                    b.HasKey("SensorId", "Interface", "Address");
 
                     b.ToTable("NetworkDevices");
                 });
@@ -471,6 +489,35 @@ namespace Secuvara.Infrastructure.Storage.Migrations
                     b.HasKey("Address");
 
                     b.ToTable("Recipients");
+                });
+
+            modelBuilder.Entity("Secuvara.Domain.Sensors.JoinedSensor", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Fingerprint")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("JoinedAtUtc")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("TEXT")
+                        .UseCollation("NOCASE");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Fingerprint")
+                        .IsUnique();
+
+                    b.HasIndex("Name")
+                        .IsUnique();
+
+                    b.ToTable("Sensors");
                 });
 
             modelBuilder.Entity("Secuvara.Domain.Testing.Pentest", b =>
@@ -586,6 +633,9 @@ namespace Secuvara.Infrastructure.Storage.Migrations
 
             modelBuilder.Entity("Secuvara.Infrastructure.Storage.SourcePosition", b =>
                 {
+                    b.Property<long>("SensorId")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("Source")
                         .HasColumnType("TEXT");
 
@@ -593,7 +643,7 @@ namespace Secuvara.Infrastructure.Storage.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
-                    b.HasKey("Source");
+                    b.HasKey("SensorId", "Source");
 
                     b.ToTable("Positions");
                 });

@@ -9,6 +9,7 @@ using Secuvara.Domain.Events;
 using Secuvara.Domain.Incidents;
 using Secuvara.Domain.Network;
 using Secuvara.Domain.Notifications;
+using Secuvara.Domain.Sensors;
 using Secuvara.Domain.Testing;
 using Secuvara.Infrastructure.Users;
 
@@ -50,6 +51,8 @@ internal sealed class SecuvaraDbContext(DbContextOptions<SecuvaraDbContext> opti
 
     public DbSet<SelfTest> SelfTests => Set<SelfTest>();
 
+    public DbSet<JoinedSensor> Sensors => Set<JoinedSensor>();
+
     public DbSet<SourcePosition> Positions => Set<SourcePosition>();
 
     // SQLite cannot compare or sort DateTimeOffset, so times are stored as UTC ticks.
@@ -68,7 +71,8 @@ internal sealed class SecuvaraDbContext(DbContextOptions<SecuvaraDbContext> opti
         {
             entity.Property(e => e.Id).ValueGeneratedNever();
             entity.Property<bool>(IsEvidence);
-            entity.HasIndex(e => new { e.Source, e.SourceRef }).IsUnique();
+            entity.HasIndex(e => new { e.SensorId, e.Source, e.SourceRef }).IsUnique();
+            entity.HasIndex(e => new { e.SensorId, e.OccurredAtUtc });
             entity.HasIndex(e => e.OccurredAtUtc);
         });
 
@@ -85,8 +89,12 @@ internal sealed class SecuvaraDbContext(DbContextOptions<SecuvaraDbContext> opti
         {
             entity.Property(i => i.Id).ValueGeneratedNever();
             entity.PrimitiveCollection(i => i.Links);
+            entity.PrimitiveCollection(i => i.Hosts);
+            entity.PrimitiveCollection(i => i.ReachedHosts);
             entity.HasIndex(i => i.LastSeenAtUtc);
             entity.Ignore(i => i.IsReopened);
+            entity.Ignore(i => i.HasSpread);
+            entity.Ignore(i => i.HostText);
         });
 
         modelBuilder.Entity<IncidentActivity>()
@@ -94,8 +102,8 @@ internal sealed class SecuvaraDbContext(DbContextOptions<SecuvaraDbContext> opti
         modelBuilder.Entity<AuditEntry>().HasIndex(e => e.AtUtc);
         modelBuilder.Entity<SettingsRow>().Property(s => s.Id).ValueGeneratedNever();
 
-        modelBuilder.Entity<NetworkDevice>().HasKey(d => new { d.Interface, d.Address });
-        modelBuilder.Entity<GatewayApproval>().HasKey(a => new { a.Address, a.Mac });
+        modelBuilder.Entity<NetworkDevice>().HasKey(d => new { d.SensorId, d.Interface, d.Address });
+        modelBuilder.Entity<GatewayApproval>().HasKey(a => new { a.SensorId, a.Address, a.Mac });
         modelBuilder.Entity<Recipient>().HasKey(r => r.Address);
         modelBuilder.Entity<ProtectedSecret>().HasKey(s => s.Name);
 
@@ -122,7 +130,15 @@ internal sealed class SecuvaraDbContext(DbContextOptions<SecuvaraDbContext> opti
             test.OwnsOne(t => t.Website, check => check.ToJson());
         });
 
-        modelBuilder.Entity<SourcePosition>().HasKey(p => p.Source);
+        modelBuilder.Entity<JoinedSensor>(entity =>
+        {
+            // The name is compared without case, so that two machines cannot be confused.
+            entity.Property(s => s.Name).UseCollation("NOCASE");
+            entity.HasIndex(s => s.Name).IsUnique();
+            entity.HasIndex(s => s.Fingerprint).IsUnique();
+        });
+
+        modelBuilder.Entity<SourcePosition>().HasKey(p => new { p.SensorId, p.Source });
     }
 
     private sealed class UtcTicksConverter()
@@ -139,6 +155,8 @@ internal sealed class ProtectedSecret
 
 internal sealed class SourcePosition
 {
+    public required long SensorId { get; init; }
+
     public required string Source { get; init; }
 
     public required string Position { get; set; }

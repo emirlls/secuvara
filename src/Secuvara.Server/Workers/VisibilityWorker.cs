@@ -10,7 +10,7 @@ internal sealed partial class VisibilityWorker(
     : BackgroundService
 {
     // Has no slash, unlike the sources of the sensor, which therefore cannot use it.
-    private const string Source = "secuvara";
+    private static readonly EventSource s_source = EventSource.Local("secuvara");
 
     private static readonly TimeSpan s_interval = TimeSpan.FromSeconds(5);
 
@@ -40,11 +40,11 @@ internal sealed partial class VisibilityWorker(
             return;
         }
 
-        await ingestion.IngestAsync(Source, position: null, [.. problems.Select(ToEvent)], cancellationToken);
+        await ingestion.IngestAsync(s_source, position: null, [.. problems.Select(ToEvent)], cancellationToken);
         check.MarkReported(problems);
     }
 
-    private SecurityEvent ToEvent(string problem)
+    private SecurityEvent ToEvent(VisibilityProblem problem)
     {
         var id = Guid.CreateVersion7();
         var now = timeProvider.GetUtcNow();
@@ -55,10 +55,10 @@ internal sealed partial class VisibilityWorker(
             Type = EventTypes.VisibilityLost,
             OccurredAtUtc = now,
             ObservedAtUtc = now,
-            Source = Source,
+            Source = s_source.Name,
             SourceRef = id.ToString(),
-            Host = Environment.MachineName,
-            Excerpt = problem,
+            Host = problem.Host,
+            Excerpt = problem.Text,
         };
     }
 

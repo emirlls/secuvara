@@ -23,7 +23,7 @@ public sealed class PanelNetworkTests : PanelTestBase
         Assert.Equal("approved", await StateAsync(analyst));
 
         await analyst.ExpectAsync(
-            HttpStatusCode.NoContent, HttpMethod.Delete, $"/api/network/approvals/{Gateway}/{Router}");
+            HttpStatusCode.NoContent, HttpMethod.Delete, $"/api/network/approvals/0/{Gateway}/{Router}");
         Assert.Equal("awaitingApproval", await StateAsync(analyst));
     }
 
@@ -50,12 +50,12 @@ public sealed class PanelNetworkTests : PanelTestBase
             HttpStatusCode.NotFound,
             HttpMethod.Put,
             "/api/network/approvals",
-            new { address = "192.168.1.77", mac = Router });
+            new { sensorId = 0, address = "192.168.1.77", mac = Router });
         await administrator.ExpectAsync(
-            HttpStatusCode.NotFound, HttpMethod.Delete, $"/api/network/approvals/{Gateway}/{Router}");
+            HttpStatusCode.NotFound, HttpMethod.Delete, $"/api/network/approvals/0/{Gateway}/{Router}");
     }
 
-    private static object Approval(string mac) => new { address = Gateway, mac };
+    private static object Approval(string mac) => new { sensorId = 0, address = Gateway, mac };
 
     private static async Task<string?> StateAsync(PanelClient client) =>
         (await client.GetAsync("/api/network")).GetProperty("devices").EnumerateArray()

@@ -7,7 +7,7 @@ namespace Secuvara.Cli.Commands;
 
 internal static class StatusCommand
 {
-    public static Command Create(IpcEndpoint endpoint)
+    public static Command Create(IpcEndpoint endpoint, LocalMachine machine)
     {
         var json = new Option<bool>("--json") { Description = Text.JsonOptionDescription };
         var command = new Command("status", Text.StatusDescription) { json };
@@ -16,6 +16,13 @@ internal static class StatusCommand
         {
             var asJson = result.GetValue(json);
             var output = result.InvocationConfiguration.Output;
+
+            if (File.Exists(machine.ConnectionFile))
+            {
+                return await LocalCall.RunAsync(
+                    result, () => JoinedStatus.WriteAsync(machine, output, asJson, cancellationToken));
+            }
+
             var exitCode = await ServerCall.RunAsync(
                 endpoint,
                 result,
@@ -38,15 +45,6 @@ internal static class StatusCommand
     {
         var width = Math.Max(Text.Server.Length, Text.Sensor.Length) + 2;
         var started = Text.Since(LocalTime.Format(status.Server.StartedAt));
-        var sensor = status.Sensor.Connection switch
-        {
-            SensorConnection.Connected => $"{Text.SensorConnected} (v{status.Sensor.Version})",
-            SensorConnection.Lost =>
-                $"{Text.SensorLost} (v{status.Sensor.Version}, {Text.LastSeen(LocalTime.Format(status.Sensor.LastSeenAt))})",
-            SensorConnection.NeverConnected => Text.SensorNeverConnected,
-            _ => Text.Unknown,
-        };
-
         // What a lost sensor said about its sources no longer means anything.
         var sources = status.Sensor.Connection == SensorConnection.Connected
             ? status.Sensor.Sources.Select(source => $"{new string(' ', width)}{source.Name}: {Describe(source.State)}")
@@ -54,9 +52,26 @@ internal static class StatusCommand
 
         return string.Join(Environment.NewLine, [
             $"{Text.Server.PadRight(width)}{Text.ServerRunning} (v{status.Server.Version}, {started})",
-            $"{Text.Sensor.PadRight(width)}{sensor}",
+            $"{Text.Sensor.PadRight(width)}{Describe(status.Sensor)}",
             .. sources,
+            .. status.Joined.Select(joined => $"{joined.Name}: {Describe(joined.Status)}"),
         ]);
+    }
+
+    public static string Describe(SensorStatus sensor)
+    {
+        var state = sensor.Connection switch
+        {
+            SensorConnection.Connected => $"{Text.SensorConnected} (v{sensor.Version})",
+            SensorConnection.Lost =>
+                $"{Text.SensorLost} (v{sensor.Version}, {Text.LastSeen(LocalTime.Format(sensor.LastSeenAt))})",
+            SensorConnection.NeverConnected => Text.SensorNeverConnected,
+            _ => Text.Unknown,
+        };
+
+        return sensor.ClockDifference is { } difference
+            ? $"{state}, {Text.ClockWrong((int)difference.ToTimeSpan().TotalSeconds)}"
+            : state;
     }
 
     private static string Describe(SourceState state) => state switch

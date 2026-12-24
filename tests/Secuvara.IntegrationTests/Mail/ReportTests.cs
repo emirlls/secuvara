@@ -49,10 +49,10 @@ public sealed class ReportTests : MailTestBase
         Assert.Contains("nothing is being watched", await WriteAsync(days: 1), StringComparison.Ordinal);
 
         Assert.True(SoftwareVersion.TryParse("1.0.0", out var version));
-        Get<SensorMonitor>().RecordHeartbeat(version, [new("journal/sshd", SourceState.PermissionDenied)]);
+        Get<SensorMonitor>().RecordHeartbeat(JoinedSensor.LocalId, version, [new("journal/sshd", SourceState.PermissionDenied)]);
         Assert.Contains("SSH: the sensor is not allowed to read it.", await WriteAsync(days: 1), StringComparison.Ordinal);
 
-        Get<SensorMonitor>().RecordHeartbeat(version, [new("journal/sshd", SourceState.Working)]);
+        Get<SensorMonitor>().RecordHeartbeat(JoinedSensor.LocalId, version, [new("journal/sshd", SourceState.Working)]);
         Assert.Contains("Every source that is set up could be read", await WriteAsync(days: 1), StringComparison.Ordinal);
     }
 

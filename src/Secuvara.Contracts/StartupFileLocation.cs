@@ -14,11 +14,11 @@ public static class StartupFileLocation
         : DefaultPath();
 
     /// <summary>
-    /// Whether nobody but an administrator can have written the file. By default, every Windows
+    /// Whether nobody but an administrator can have created the file or directory. By default, every Windows
     /// user may create directories where it is expected.
     /// </summary>
     public static bool IsTrusted(string path) =>
-        !OperatingSystem.IsWindows() || !File.Exists(path) || TrustedAccounts.IsOwnerOf(path);
+        !OperatingSystem.IsWindows() || !Path.Exists(path) || TrustedAccounts.IsOwnerOf(path);
 
     private static string DefaultPath() => OperatingSystem.IsWindows()
         ? Path.Combine(

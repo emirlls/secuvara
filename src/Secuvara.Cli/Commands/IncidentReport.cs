@@ -21,12 +21,14 @@ internal static class IncidentReport
         Json.Name(incident.Outcome),
         incident.HasSourceIp ? incident.SourceIp : null,
         incident.Host,
+        incident.Hosts,
         incident.FirstSeenAt.ToDateTimeOffset(),
         incident.LastSeenAt.ToDateTimeOffset(),
         incident.HasPentest ? incident.Pentest : null);
 
     private static AlertPart ToPart(Alert alert) => new(
         alert.RuleId,
+        alert.Host,
         alert.Title,
         alert.Description,
         alert.Advice,
@@ -55,12 +57,14 @@ internal static class IncidentReport
         string Outcome,
         string? SourceIp,
         string Host,
+        IEnumerable<string> Hosts,
         DateTimeOffset FirstSeenAtUtc,
         DateTimeOffset LastSeenAtUtc,
         string? Pentest);
 
     private sealed record AlertPart(
         string RuleId,
+        string Host,
         string Title,
         string Description,
         IEnumerable<string> Advice,

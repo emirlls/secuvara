@@ -16,6 +16,7 @@ export type Permission =
   | 'managePentests'
   | 'manageSettings'
   | 'manageUsers'
+  | 'manageSensors'
   | 'viewAudit';
 
 export interface Session {
@@ -67,6 +68,7 @@ export interface Evidence {
 export interface Alert {
   id: string;
   ruleId: string;
+  host: string;
   title: string;
   description: string;
   advice: string[];
@@ -96,10 +98,28 @@ export interface IncidentDetails {
 }
 
 export interface Coverage {
+  /** The machine of the server first. */
+  machines: Machine[];
+  /** Whether other machines can join. */
+  isListening: boolean;
+}
+
+export interface Machine {
+  id: number;
+  name: string;
+  isLocal: boolean;
   sensor: 'neverConnected' | 'connected' | 'lost';
   version: string | null;
   lastSeenAt: string | null;
+  /** By how many seconds its clock is wrong, or null when it is right. */
+  clockDifference: number | null;
   sources: { name: string; state: 'starting' | 'working' | 'permissionDenied' | 'notFound' | 'failed' | 'notConfigured' | 'turnedOff' }[];
+}
+
+export interface JoinCode {
+  code: string;
+  port: number;
+  validMinutes: number;
 }
 
 export interface Overview {
@@ -112,6 +132,9 @@ export interface Overview {
 }
 
 export interface NetworkDevice {
+  sensorId: number;
+  /** The machine that sees it, or null when its sensor was revoked. */
+  host: string | null;
   interface: string;
   address: string;
   mac: string;
@@ -124,6 +147,8 @@ export interface NetworkDevice {
 }
 
 export interface GatewayApproval {
+  sensorId: number;
+  host: string | null;
   address: string;
   mac: string;
   approvedBy: string;

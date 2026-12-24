@@ -19,6 +19,7 @@ export function NetworkPage() {
         {({ devices, approvals }) => {
           const sorted = devices.toSorted(byAddress);
           const gateways = sorted.filter((device) => device.state !== null);
+          const hasSeveral = new Set([...devices, ...approvals].map((entry) => entry.sensorId)).size > 1;
 
           return (
             <>
@@ -27,25 +28,30 @@ export function NetworkPage() {
                 {gateways.length === 0 ? (
                   <p>{t('network.noGateways')}</p>
                 ) : (
-                  <Gateways gateways={gateways} mayApprove={mayApprove} onChanged={network.reload} />
+                  <Gateways gateways={gateways} hasSeveral={hasSeveral} mayApprove={mayApprove} onChanged={network.reload} />
                 )}
               </section>
               {approvals.length > 0 && (
                 <section>
                   <h2>{t('network.approvals')}</h2>
-                  <Approvals approvals={approvals} mayApprove={mayApprove} onChanged={network.reload} />
+                  <Approvals
+                    approvals={approvals}
+                    hasSeveral={hasSeveral}
+                    mayApprove={mayApprove}
+                    onChanged={network.reload}
+                  />
                 </section>
               )}
               {mayApprove && gateways.length > 0 && (
                 <section>
                   <h2>{t('network.backup')}</h2>
                   <p>{t('network.backupHelp')}</p>
-                  <BackupForm addresses={[...new Set(gateways.map((g) => g.address))]} onChanged={network.reload} />
+                  <BackupForm gateways={gateways} hasSeveral={hasSeveral} onChanged={network.reload} />
                 </section>
               )}
               <section>
                 <h2>{t('network.devices')}</h2>
-                <Devices devices={sorted.filter((device) => device.state === null)} />
+                <Devices devices={sorted.filter((device) => device.state === null)} hasSeveral={hasSeveral} />
               </section>
             </>
           );
@@ -56,18 +62,20 @@ export function NetworkPage() {
 }
 
 interface ChangeProps {
+  /** Whether it has to be said which machine sees something. */
+  hasSeveral: boolean;
   mayApprove: boolean;
   onChanged: () => Promise<void>;
 }
 
-function Gateways({ gateways, mayApprove, onChanged }: ChangeProps & { gateways: NetworkDevice[] }) {
+function Gateways({ gateways, hasSeveral, mayApprove, onChanged }: ChangeProps & { gateways: NetworkDevice[] }) {
   const { t, formatTime } = useTexts();
   const action = useAction();
 
-  function approve({ address, mac, state }: NetworkDevice) {
+  function approve({ sensorId, address, mac, state }: NetworkDevice) {
     if (state !== 'unexpected' || window.confirm(t('network.confirmUnexpected', { address, mac }))) {
       void action.run(async () => {
-        await send('PUT', '/network/approvals', { address, mac });
+        await send('PUT', '/network/approvals', { sensorId, address, mac });
         await onChanged();
       });
     }
@@ -78,13 +86,14 @@ function Gateways({ gateways, mayApprove, onChanged }: ChangeProps & { gateways:
       {action.error && <ErrorText error={action.error} />}
       <ul className="rows">
         {gateways.map((gateway) => (
-          <li key={`${gateway.interface} ${gateway.address}`}>
+          <li key={`${gateway.sensorId} ${gateway.interface} ${gateway.address}`}>
             <div>
               <h3 className="value">{gateway.address}</h3>
               <p className={gateway.state === 'approved' ? 'good' : 'warning'}>{t(`gateway.${gateway.state!}`)}</p>
               <p className="value">
                 {gateway.mac} ({gateway.interface})
               </p>
+              {hasSeveral && <p className="value">{t('network.seenBy', { name: gateway.host ?? '-' })}</p>}
               {gateway.changedAt && gateway.previousMac && (
                 <p className="muted value">
                   {t('network.changed', { mac: gateway.previousMac, time: formatTime(gateway.changedAt) })}
@@ -94,7 +103,7 @@ function Gateways({ gateways, mayApprove, onChanged }: ChangeProps & { gateways:
             {mayApprove && gateway.state !== 'approved' && (
               <button
                 type="button"
-                aria-label={`${t('network.approve')}: ${gateway.address}, ${gateway.mac}`}
+                aria-label={`${t('network.approve')}: ${gateway.address}, ${gateway.mac}${hasSeveral ? `, ${gateway.host}` : ''}`}
                 disabled={action.isBusy}
                 onClick={() => approve(gateway)}
               >
@@ -108,14 +117,14 @@ function Gateways({ gateways, mayApprove, onChanged }: ChangeProps & { gateways:
   );
 }
 
-function Approvals({ approvals, mayApprove, onChanged }: ChangeProps & { approvals: GatewayApproval[] }) {
+function Approvals({ approvals, hasSeveral, mayApprove, onChanged }: ChangeProps & { approvals: GatewayApproval[] }) {
   const { t, formatTime } = useTexts();
   const action = useAction();
 
-  function withdraw({ address, mac }: GatewayApproval) {
+  function withdraw({ sensorId, address, mac }: GatewayApproval) {
     if (window.confirm(t('network.confirmWithdraw', { address, mac }))) {
       void action.run(async () => {
-        await send('DELETE', `/network/approvals/${address}/${mac}`);
+        await send('DELETE', `/network/approvals/${sensorId}/${address}/${mac}`);
         await onChanged();
       });
     }
@@ -130,22 +139,28 @@ function Approvals({ approvals, mayApprove, onChanged }: ChangeProps & { approva
             <th>{t('network.address')}</th>
             <th>{t('network.mac')}</th>
             <th>{t('network.approvedBy')}</th>
+            {hasSeveral && <th>{t('network.machine')}</th>}
             {mayApprove && <th>{t('network.action')}</th>}
           </tr>
         </thead>
         <tbody>
           {approvals.map((approval) => (
-            <tr key={`${approval.address} ${approval.mac}`}>
+            <tr key={`${approval.sensorId} ${approval.address} ${approval.mac}`}>
               <td className="value">{approval.address}</td>
               <td className="value">{approval.mac}</td>
               <td className="value" data-label={t('network.approvedBy')}>
                 {approval.approvedBy}, {formatTime(approval.approvedAt)}
               </td>
+              {hasSeveral && (
+                <td className="value" data-label={t('network.machine')}>
+                  {approval.host ?? t('network.revokedMachine')}
+                </td>
+              )}
               {mayApprove && (
                 <td>
                   <button
                     type="button"
-                    aria-label={`${t('network.withdraw')}: ${approval.address}, ${approval.mac}`}
+                    aria-label={`${t('network.withdraw')}: ${approval.address}, ${approval.mac}${hasSeveral ? `, ${approval.host ?? '-'}` : ''}`}
                     disabled={action.isBusy}
                     onClick={() => withdraw(approval)}
                   >
@@ -161,10 +176,20 @@ function Approvals({ approvals, mayApprove, onChanged }: ChangeProps & { approva
   );
 }
 
-function BackupForm({ addresses, onChanged }: { addresses: string[]; onChanged: () => Promise<void> }) {
+interface BackupProps {
+  gateways: NetworkDevice[];
+  hasSeveral: boolean;
+  onChanged: () => Promise<void>;
+}
+
+function BackupForm({ gateways, hasSeveral, onChanged }: BackupProps) {
   const { t } = useTexts();
   const action = useAction();
-  const [address, setAddress] = useState(addresses[0]);
+  const options = new Map(gateways.map((gateway) => [`${gateway.sensorId} ${gateway.address}`, gateway]));
+  const [selected, setSelected] = useState('');
+
+  // The chosen one may be gone after the list was loaded again.
+  const key = options.has(selected) ? selected : [...options.keys()][0]!;
   const [mac, setMac] = useState('');
 
   return (
@@ -174,15 +199,18 @@ function BackupForm({ addresses, onChanged }: { addresses: string[]; onChanged: 
       done={t('app.saved')}
       onSubmit={() =>
         void action.run(async () => {
-          await send('PUT', '/network/approvals', { address, mac: mac.trim() });
+          const { sensorId, address } = options.get(key)!;
+          await send('PUT', '/network/approvals', { sensorId, address, mac: mac.trim() });
           setMac('');
           await onChanged();
         })
       }
     >
-      <Select label={t('network.gateway')} value={address} onChange={(event) => setAddress(event.target.value)}>
-        {addresses.map((option) => (
-          <option key={option}>{option}</option>
+      <Select label={t('network.gateway')} value={key} onChange={(event) => setSelected(event.target.value)}>
+        {[...options].map(([value, { address, host }]) => (
+          <option key={value} value={value}>
+            {hasSeveral ? `${address} (${host})` : address}
+          </option>
         ))}
       </Select>
       <Field
@@ -198,7 +226,7 @@ function BackupForm({ addresses, onChanged }: { addresses: string[]; onChanged: 
   );
 }
 
-function Devices({ devices }: { devices: NetworkDevice[] }) {
+function Devices({ devices, hasSeveral }: { devices: NetworkDevice[]; hasSeveral: boolean }) {
   const { t, formatTime } = useTexts();
 
   if (devices.length === 0) {
@@ -214,11 +242,12 @@ function Devices({ devices }: { devices: NetworkDevice[] }) {
           <th>{t('network.interface')}</th>
           <th>{t('network.lastChange')}</th>
           <th>{t('network.lastSeen')}</th>
+          {hasSeveral && <th>{t('network.machine')}</th>}
         </tr>
       </thead>
       <tbody>
         {devices.map((device) => (
-          <tr key={`${device.interface} ${device.address}`}>
+          <tr key={`${device.sensorId} ${device.interface} ${device.address}`}>
             <td className="value">{device.address}</td>
             <td className="value">{device.mac}</td>
             <td className="value" data-label={t('network.interface')}>
@@ -230,6 +259,11 @@ function Devices({ devices }: { devices: NetworkDevice[] }) {
                 : t('network.never')}
             </td>
             <td data-label={t('network.lastSeen')}>{formatTime(device.lastSeenAt)}</td>
+            {hasSeveral && (
+              <td className="value" data-label={t('network.machine')}>
+                {device.host}
+              </td>
+            )}
           </tr>
         ))}
       </tbody>
@@ -239,6 +273,8 @@ function Devices({ devices }: { devices: NetworkDevice[] }) {
 
 function byAddress(left: NetworkDevice, right: NetworkDevice): number {
   return (
-    left.interface.localeCompare(right.interface) || left.address.localeCompare(right.address, 'en', { numeric: true })
+    left.sensorId - right.sensorId ||
+    left.interface.localeCompare(right.interface) ||
+    left.address.localeCompare(right.address, 'en', { numeric: true })
   );
 }

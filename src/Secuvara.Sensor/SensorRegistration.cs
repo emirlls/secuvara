@@ -1,7 +1,7 @@
+using Grpc.Net.Client;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
-using Secuvara.Contracts.Ipc;
 using Secuvara.Contracts.Ipc.V1;
 using Secuvara.Sensor.Network;
 using Secuvara.Sensor.Parsing;
@@ -12,12 +12,14 @@ namespace Secuvara.Sensor;
 public static class SensorRegistration
 {
     /// <summary>Adds everything the sensor does the same way on every operating system. The host adds its log sources.</summary>
-    public static IServiceCollection AddSensor(this IServiceCollection services, IpcEndpoint endpoint)
+    /// <param name="services">Where to add it.</param>
+    /// <param name="createChannel">Connects to the server, see <see cref="ServerChannel"/>.</param>
+    public static IServiceCollection AddSensor(this IServiceCollection services, Func<GrpcChannel> createChannel)
     {
         services.TryAddSingleton(TimeProvider.System);
-        services.AddSingleton(_ => IpcChannel.Create(endpoint));
+        services.AddSingleton(_ => createChannel());
         services.AddSingleton(provider =>
-            new SensorGateway.SensorGatewayClient(provider.GetRequiredService<Grpc.Net.Client.GrpcChannel>()));
+            new SensorGateway.SensorGatewayClient(provider.GetRequiredService<GrpcChannel>()));
         services.AddSingleton<SourceStatusBoard>();
         services.AddHostedService<HeartbeatWorker>();
         services.AddHostedService<LogForwarder>();

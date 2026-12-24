@@ -4,6 +4,7 @@ using Secuvara.Application.Access;
 using Secuvara.Application.Detection;
 using Secuvara.Domain.Events;
 using Secuvara.Domain.Sensors;
+using Secuvara.Server.Sensors;
 using App = Secuvara.Application;
 using Domain = Secuvara.Domain;
 using V1 = Secuvara.Contracts.Ipc.V1;
@@ -39,6 +40,11 @@ internal static class MessageMapping
             Sources = { status.Sources.Select(ToMessage) },
         };
 
+        if (status.IsClockWrong)
+        {
+            message.ClockDifference = status.ClockDifference.ToDuration();
+        }
+
         if (status.Version is not null)
         {
             message.Version = status.Version.ToString();
@@ -47,7 +53,22 @@ internal static class MessageMapping
         return message;
     }
 
-    public static V1.NetworkDevice ToMessage(App.Network.DeviceStatus status)
+    public static V1.CreateJoinCodeReply ToMessage(JoinCodeResult result, int port) => new()
+    {
+        Error = result.Error switch
+        {
+            JoinCodeError.None => V1.JoinCodeError.None,
+            JoinCodeError.NotListening => V1.JoinCodeError.NotListening,
+            JoinCodeError.InvalidName => V1.JoinCodeError.InvalidName,
+            JoinCodeError.NameTaken => V1.JoinCodeError.NameTaken,
+            _ => throw new UnreachableException(),
+        },
+        Code = result.Code ?? string.Empty,
+        ValidFor = App.Sensors.SensorInvitations.Lifetime.ToDuration(),
+        Port = port,
+    };
+
+    public static V1.NetworkDevice ToMessage(App.Network.DeviceStatus status, App.Sensors.SensorDirectory sensors)
     {
         var message = new V1.NetworkDevice
         {
@@ -55,6 +76,7 @@ internal static class MessageMapping
             Address = status.Device.Address,
             Mac = status.Device.Mac,
             LastSeenAt = status.Device.LastSeenAtUtc.ToTimestamp(),
+            Host = sensors.FindName(status.Device.SensorId) ?? string.Empty,
         };
 
         if (status.State is { } state)
@@ -87,7 +109,8 @@ internal static class MessageMapping
                 Domain.Detection.AttackOutcome.Confirmed => V1.Outcome.Confirmed,
                 _ => throw new UnreachableException(),
             },
-            Host = incident.Host,
+            Host = incident.HostText,
+            Hosts = { incident.Hosts },
             FirstSeenAt = incident.FirstSeenAtUtc.ToTimestamp(),
             LastSeenAt = incident.LastSeenAtUtc.ToTimestamp(),
         };
@@ -153,6 +176,7 @@ internal static class MessageMapping
                 Domain.Detection.AttackStage.Impact => V1.Stage.Impact,
                 _ => throw new UnreachableException(),
             },
+            Host = alert.Host,
             EventCount = alert.EventCount,
             FirstEventAt = alert.FirstEventAtUtc.ToTimestamp(),
             LastEventAt = alert.LastEventAtUtc.ToTimestamp(),

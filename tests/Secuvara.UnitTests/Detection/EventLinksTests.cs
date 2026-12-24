@@ -32,6 +32,21 @@ public sealed class EventLinksTests
         Assert.Equal(EventLinks.Of(file), EventLinks.Of(request));
     }
 
+    // Many networks have a gateway at the same private address.
+    [Theory]
+    [InlineData(EventTypes.GatewayChanged)]
+    [InlineData(EventTypes.AddressChanged)]
+    public void An_address_that_moved_is_linked_together_with_its_new_hardware(string type) =>
+        Assert.Equal(
+            ["arp:192.168.1.1|66:66:66:66:66:66"],
+            EventLinks.Of(Create(type, 0, "192.168.1.1", target: "66:66:66:66:66:66")));
+
+    [Fact]
+    public void Whoever_shares_the_hardware_of_the_gateway_is_linked_by_address() =>
+        Assert.Equal(
+            [$"ip:{Attacker}"],
+            EventLinks.Of(Create(EventTypes.GatewayShared, 0, Attacker, target: "66:66:66:66:66:66")));
+
     [Fact]
     public void Windows_paths_are_understood() =>
         Assert.Equal(

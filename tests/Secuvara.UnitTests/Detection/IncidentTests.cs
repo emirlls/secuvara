@@ -58,11 +58,57 @@ public sealed class IncidentTests
     }
 
     [Fact]
+    public void Names_every_machine_once()
+    {
+        var incident = Incident.Open(1, Alert(host: "web-1"));
+
+        incident.Include(Alert(host: "db-1"));
+        incident.Include(Alert(host: "web-1"));
+
+        Assert.Equal(["web-1", "db-1"], incident.Hosts);
+        Assert.Equal("web-1, db-1", incident.HostText);
+
+        incident.Include(Alert(host: "mail-1"));
+        incident.Include(Alert(host: "mail-2"));
+
+        Assert.Equal("web-1, db-1 +2", incident.HostText);
+    }
+
+    // Otherwise a mail about the first machine would be the last one, no matter where the attacker gets.
+    [Fact]
+    public void A_successful_step_on_another_machine_is_a_spread()
+    {
+        var incident = Incident.Open(1, Alert(Severity.Critical, AttackStage.Access, AttackOutcome.LikelySucceeded));
+        Assert.False(incident.HasSpread);
+
+        incident.Include(Alert(Severity.Critical, AttackStage.Access, AttackOutcome.LikelySucceeded));
+        Assert.False(incident.HasSpread);
+
+        incident.Include(Alert(host: "db-1"));
+        Assert.False(incident.HasSpread);
+
+        incident.Include(Alert(Severity.High, AttackStage.Persistence, AttackOutcome.Unknown, host: "mail-1"));
+        Assert.True(incident.HasSpread);
+    }
+
+    // The machine had only been tried before.
+    [Fact]
+    public void A_machine_that_falls_later_is_a_spread_too()
+    {
+        var incident = Incident.Open(1, Alert(Severity.Critical, AttackStage.Access, AttackOutcome.LikelySucceeded));
+        incident.Include(Alert(host: "db-1"));
+
+        incident.Include(Alert(Severity.Critical, AttackStage.Access, AttackOutcome.LikelySucceeded, host: "db-1"));
+
+        Assert.True(incident.HasSpread);
+    }
+
+    [Fact]
     public void Only_keeps_what_belongs_to_the_alerts_that_are_left()
     {
         var first = Alert(Severity.Low, AttackStage.Reconnaissance, AttackOutcome.Unknown, second: 10);
         var incident = Incident.Open(1, first);
-        incident.Include(Alert(Severity.Critical, AttackStage.Access, AttackOutcome.LikelySucceeded, second: 90));
+        incident.Include(Alert(Severity.Critical, AttackStage.Access, AttackOutcome.LikelySucceeded, second: 90, host: "db-1"));
 
         incident.Recalculate([first]);
 
@@ -70,6 +116,8 @@ public sealed class IncidentTests
             (Severity.Low, AttackStage.Reconnaissance, AttackOutcome.Unknown),
             (incident.Severity, incident.Stage, incident.Outcome));
         Assert.Equal((Start.AddSeconds(10), Start.AddSeconds(10)), (incident.FirstSeenAtUtc, incident.LastSeenAtUtc));
+        Assert.Equal(["server-1"], incident.Hosts);
+        Assert.False(incident.HasSpread);
     }
 
     private static Alert Alert(DetectionEngine engine, SecurityEvent trigger) =>
@@ -79,7 +127,8 @@ public sealed class IncidentTests
         Severity severity = Severity.Medium,
         AttackStage stage = AttackStage.AccessAttempt,
         AttackOutcome outcome = AttackOutcome.Attempted,
-        double second = 0)
+        double second = 0,
+        string host = "server-1")
     {
         var rule = new DetectionRule
         {
@@ -94,6 +143,6 @@ public sealed class IncidentTests
             Condition = new MatchCondition("auth.failure"),
         };
 
-        return Assert.Single(new DetectionEngine([rule]).Process(Failure(second))).Alert;
+        return Assert.Single(new DetectionEngine([rule]).Process(Failure(second) with { Host = host })).Alert;
     }
 }

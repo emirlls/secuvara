@@ -3,6 +3,7 @@ using Grpc.Core;
 using Secuvara.Cli.Resources;
 using Secuvara.Contracts.Ipc;
 using Secuvara.Contracts.Ipc.V1;
+using Secuvara.Contracts.Remote;
 
 namespace Secuvara.Cli;
 
@@ -86,6 +87,7 @@ internal static class ServerCall
             {
                 ExitCode.NotFound when notFound is not null => notFound,
                 ExitCode.PermissionDenied => Text.PermissionDenied,
+                ExitCode.ServiceUnavailable when File.Exists(ServerConnection.FindPath()) => Text.JoinedElsewhere,
                 ExitCode.ServiceUnavailable => Text.ServerUnreachable,
                 _ => Text.ServerError,
             });

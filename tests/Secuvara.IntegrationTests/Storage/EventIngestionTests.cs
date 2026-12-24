@@ -14,6 +14,8 @@ public sealed class EventIngestionTests : IAsyncLifetime
 {
     private const string Source = "journal";
 
+    private static readonly EventSource s_source = EventSource.Local(Source);
+
     private static readonly DateTimeOffset s_start = new(2026, 1, 1, 12, 0, 0, TimeSpan.Zero);
 
     private readonly string _directory = Directory.CreateTempSubdirectory("scv-").FullName;
@@ -88,7 +90,7 @@ public sealed class EventIngestionTests : IAsyncLifetime
         await IngestAsync("p2", Failures(6, 4));
 
         Assert.Single(await Incidents.ListAsync(10, Token));
-        Assert.Equal("p2", await Ingestion.GetPositionAsync(Source, Token));
+        Assert.Equal("p2", await Ingestion.GetPositionAsync(s_source, Token));
     }
 
     [Fact]
@@ -142,7 +144,7 @@ public sealed class EventIngestionTests : IAsyncLifetime
             await command.ExecuteNonQueryAsync(Token);
         }
 
-        Assert.Null(await Ingestion.GetPositionAsync(Source, Token));
+        Assert.Null(await Ingestion.GetPositionAsync(s_source, Token));
         await IngestAsync("p1", batch);
         Assert.Empty(await Incidents.ListAsync(10, Token));
         await IngestAsync("p2", Failures(5, 5));
@@ -163,7 +165,7 @@ public sealed class EventIngestionTests : IAsyncLifetime
     }
 
     private Task IngestAsync(string position, SecurityEvent[] events) =>
-        Ingestion.IngestAsync(Source, position, events, Token);
+        Ingestion.IngestAsync(s_source, position, events, Token);
 
     private static SecurityEvent[] Failures(int firstSecond, int count, string ip = "203.0.113.7") =>
         [.. Enumerable.Range(firstSecond, count).Select(s => Event(s, EventTypes.AuthenticationFailure, ip))];

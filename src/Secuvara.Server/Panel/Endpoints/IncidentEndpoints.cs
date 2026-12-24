@@ -77,6 +77,7 @@ internal static class IncidentEndpoints
                 return new AlertView(
                     alert.Id,
                     alert.RuleId,
+                    alert.Host,
                     text.Title,
                     text.Description,
                     text.Advice,
@@ -123,7 +124,7 @@ internal static class IncidentEndpoints
         incident.Stage,
         incident.Outcome,
         incident.SourceIp,
-        incident.Host,
+        incident.HostText,
         incident.FirstSeenAtUtc,
         incident.LastSeenAtUtc,
         pentest?.Name);
@@ -154,6 +155,7 @@ internal static class IncidentEndpoints
     private sealed record AlertView(
         Guid Id,
         string RuleId,
+        string Host,
         string Title,
         string Description,
         IReadOnlyList<string> Advice,

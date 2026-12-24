@@ -8,12 +8,14 @@ public sealed class VisibilityCheckTests
 {
     private readonly FakeTimeProvider _time = new();
     private readonly SensorMonitor _monitor;
+    private readonly SensorDirectory _directory;
     private readonly VisibilityCheck _check;
 
     public VisibilityCheckTests()
     {
         _monitor = new SensorMonitor(_time);
-        _check = new VisibilityCheck(_monitor, _time);
+        _directory = new SensorDirectory(_monitor);
+        _check = new VisibilityCheck(_directory, _time);
     }
 
     [Fact]
@@ -43,7 +45,7 @@ public sealed class VisibilityCheckTests
     {
         Heartbeat(state);
 
-        Assert.Contains("journal", Assert.Single(_check.FindNewProblems()), StringComparison.Ordinal);
+        Assert.Contains("journal", Assert.Single(_check.FindNewProblems()).Text, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -80,9 +82,42 @@ public sealed class VisibilityCheckTests
         Assert.Single(_check.FindNewProblems());
     }
 
-    private void Heartbeat(SourceState state)
+    [Fact]
+    public void Every_machine_has_problems_of_its_own()
+    {
+        Join("web-1");
+        Heartbeat(SourceState.Failed);
+        Heartbeat(SourceState.Failed, sensorId: 1);
+
+        var problems = _check.FindNewProblems();
+
+        Assert.Equal([SensorDirectory.LocalName, "web-1"], problems.Select(problem => problem.Host));
+        _check.MarkReported(problems);
+        _time.Advance(SensorHealth.GracePeriod * 2);
+        Heartbeat(SourceState.Failed);
+        Assert.Equal(new VisibilityProblem("web-1", "Sensor: ConnectionLost"), Assert.Single(_check.FindNewProblems()));
+    }
+
+    [Fact]
+    public void A_sensor_gets_time_to_connect_after_it_joined()
+    {
+        _time.Advance(VisibilityCheck.StartupGracePeriod * 2);
+        Heartbeat(SourceState.Working);
+        Join("web-1");
+        Assert.Empty(_check.FindNewProblems());
+
+        _time.Advance(VisibilityCheck.StartupGracePeriod * 2);
+        Heartbeat(SourceState.Working);
+
+        Assert.Equal("web-1", Assert.Single(_check.FindNewProblems()).Host);
+    }
+
+    private void Join(string name) => _directory.Replace(
+        [new JoinedSensor { Id = 1, Name = name, Fingerprint = "AB", JoinedAtUtc = _time.GetUtcNow() }]);
+
+    private void Heartbeat(SourceState state, long sensorId = JoinedSensor.LocalId)
     {
         Assert.True(SoftwareVersion.TryParse("1.0.0", out var version));
-        _monitor.RecordHeartbeat(version, [new SourceHealth("journal", state)]);
+        _monitor.RecordHeartbeat(sensorId, version, [new SourceHealth("journal", state)]);
     }
 }

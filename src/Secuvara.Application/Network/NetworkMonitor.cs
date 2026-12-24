@@ -1,13 +1,16 @@
 using Secuvara.Application.Access;
 using Secuvara.Application.Audit;
 using Secuvara.Application.Detection;
+using Secuvara.Application.Sensors;
 using Secuvara.Domain.Events;
 using Secuvara.Domain.Network;
+using Secuvara.Domain.Sensors;
 
 namespace Secuvara.Application.Network;
 
 /// <summary>Watches who answers in the network, and lets people say which gateways are the right ones.</summary>
-public sealed class NetworkMonitor(INetworkStore store, EventIngestion ingestion, TimeProvider timeProvider) : IDisposable
+public sealed class NetworkMonitor(
+    INetworkStore store, EventIngestion ingestion, SensorDirectory sensors, TimeProvider timeProvider) : IDisposable
 {
     private const string Source = "net/arp";
 
@@ -19,13 +22,17 @@ public sealed class NetworkMonitor(INetworkStore store, EventIngestion ingestion
     public async Task<NetworkOverview> GetAsync(CancellationToken cancellationToken)
     {
         var approvals = await store.GetApprovalsAsync(cancellationToken);
-        var map = new NetworkMap(await store.GetDevicesAsync(cancellationToken), approvals);
+        var maps = (await store.GetDevicesAsync(cancellationToken))
+            .GroupBy(device => device.SensorId)
+            .Select(devices => new NetworkMap(devices.Key, devices, approvals));
 
-        return new NetworkOverview([.. map.Devices.Select(device => new DeviceStatus(device, map.StateOf(device)))], approvals);
+        return new NetworkOverview(
+            [.. maps.SelectMany(map => map.Devices.Select(device => new DeviceStatus(device, map.StateOf(device))))],
+            approvals);
     }
 
     public async Task ObserveAsync(
-        string host, IReadOnlyCollection<Neighbor> neighbors, CancellationToken cancellationToken)
+        long sensorId, string host, IReadOnlyCollection<Neighbor> neighbors, CancellationToken cancellationToken)
     {
         await _lock.WaitAsync(cancellationToken);
 
@@ -33,18 +40,23 @@ public sealed class NetworkMonitor(INetworkStore store, EventIngestion ingestion
         {
             var now = timeProvider.GetUtcNow();
             var map = new NetworkMap(
-                await store.GetDevicesAsync(cancellationToken), await store.GetApprovalsAsync(cancellationToken));
+                sensorId,
+                await store.GetDevicesAsync(sensorId, cancellationToken),
+                await store.GetApprovalsAsync(cancellationToken));
             var changes = map.Observe(neighbors, now);
 
             if (changes.Count > 0)
             {
                 await ingestion.IngestAsync(
-                    Source, position: null, [.. changes.Select(change => ToEvent(change, host, now))], cancellationToken);
+                    new EventSource(sensorId, Source),
+                    position: null,
+                    [.. changes.Select(change => ToEvent(change, sensorId, host, now))],
+                    cancellationToken);
             }
 
             // Only now, because after a crash it is better to report a change twice than never.
             await store.SaveDevicesAsync(
-                [.. map.Devices.Where(device => now - device.LastSeenAtUtc < s_memory)], cancellationToken);
+                sensorId, [.. map.Devices.Where(device => now - device.LastSeenAtUtc < s_memory)], cancellationToken);
         }
         finally
         {
@@ -54,7 +66,7 @@ public sealed class NetworkMonitor(INetworkStore store, EventIngestion ingestion
 
     /// <summary>Allows hardware for a gateway. It does not have to be in use yet, so that a backup can be prepared.</summary>
     public async Task<ApprovalResult> ApproveAsync(
-        Actor actor, string address, string mac, CancellationToken cancellationToken)
+        Actor actor, long sensorId, string address, string mac, CancellationToken cancellationToken)
     {
         if (HardwareAddress.Normalize(mac) is not { } normalized)
         {
@@ -65,21 +77,21 @@ public sealed class NetworkMonitor(INetworkStore store, EventIngestion ingestion
 
         try
         {
-            var devices = await store.GetDevicesAsync(cancellationToken);
+            var devices = await store.GetDevicesAsync(sensorId, cancellationToken);
 
             if (!devices.Any(device => device.IsGateway && device.Address == address))
             {
                 return ApprovalResult.UnknownGateway;
             }
 
-            var before = await FindMacsAsync(address, cancellationToken);
+            var before = await FindMacsAsync(sensorId, address, cancellationToken);
 
             if (!before.Contains(normalized))
             {
                 var now = timeProvider.GetUtcNow();
                 await store.AddApprovalAsync(
-                    new GatewayApproval(address, normalized, actor.Name, now),
-                    Audit(actor, AuditActions.GatewayApproved, address, before, [.. before, normalized]),
+                    new GatewayApproval(sensorId, address, normalized, actor.Name, now),
+                    Audit(actor, AuditActions.GatewayApproved, sensorId, address, before, [.. before, normalized]),
                     cancellationToken);
             }
 
@@ -92,7 +104,7 @@ public sealed class NetworkMonitor(INetworkStore store, EventIngestion ingestion
     }
 
     public async Task<ApprovalResult> RevokeAsync(
-        Actor actor, string address, string mac, CancellationToken cancellationToken)
+        Actor actor, long sensorId, string address, string mac, CancellationToken cancellationToken)
     {
         await _lock.WaitAsync(cancellationToken);
 
@@ -100,17 +112,18 @@ public sealed class NetworkMonitor(INetworkStore store, EventIngestion ingestion
         {
             var normalized = HardwareAddress.Normalize(mac);
             var approval = (await store.GetApprovalsAsync(cancellationToken))
-                .FirstOrDefault(approval => approval.Address == address && approval.Mac == normalized);
+                .FirstOrDefault(approval =>
+                    approval.SensorId == sensorId && approval.Address == address && approval.Mac == normalized);
 
             if (approval is null)
             {
                 return ApprovalResult.NotApproved;
             }
 
-            var before = await FindMacsAsync(address, cancellationToken);
+            var before = await FindMacsAsync(sensorId, address, cancellationToken);
             await store.RemoveApprovalAsync(
                 approval,
-                Audit(actor, AuditActions.GatewayRevoked, address, before, [.. before.Where(other => other != approval.Mac)]),
+                Audit(actor, AuditActions.GatewayRevoked, sensorId, address, before, [.. before.Where(other => other != approval.Mac)]),
                 cancellationToken);
             return ApprovalResult.Saved;
         }
@@ -122,25 +135,37 @@ public sealed class NetworkMonitor(INetworkStore store, EventIngestion ingestion
 
     public void Dispose() => _lock.Dispose();
 
-    private async Task<IReadOnlyList<string>> FindMacsAsync(string address, CancellationToken cancellationToken) =>
+    private async Task<IReadOnlyList<string>> FindMacsAsync(
+        long sensorId, string address, CancellationToken cancellationToken) =>
     [
         .. (await store.GetApprovalsAsync(cancellationToken))
-            .Where(approval => approval.Address == address)
+            .Where(approval => approval.SensorId == sensorId && approval.Address == address)
             .Select(approval => approval.Mac),
     ];
 
     private AuditEntry Audit(
-        Actor actor, string action, string address, IReadOnlyList<string> before, IReadOnlyList<string> after) =>
+        Actor actor,
+        string action,
+        long sensorId,
+        string address,
+        IReadOnlyList<string> before,
+        IReadOnlyList<string> after) =>
         AuditEntry.Create(
-            timeProvider.GetUtcNow(), actor, action, address, string.Join(", ", before), string.Join(", ", after));
+            timeProvider.GetUtcNow(), actor, action, Describe(sensorId, address), string.Join(", ", before), string.Join(", ", after));
 
-    private static SecurityEvent ToEvent(NetworkChange change, string host, DateTimeOffset now)
+    // There is nothing to confuse on this machine.
+    private string Describe(long sensorId, string address) => sensorId == JoinedSensor.LocalId
+        ? address
+        : $"{address} ({sensors.FindName(sensorId) ?? "-"})";
+
+    private static SecurityEvent ToEvent(NetworkChange change, long sensorId, string host, DateTimeOffset now)
     {
         var id = Guid.CreateVersion7();
 
         return new SecurityEvent
         {
             Id = id,
+            SensorId = sensorId,
             Type = change.Type,
             OccurredAtUtc = now,
             ObservedAtUtc = now,
@@ -148,6 +173,7 @@ public sealed class NetworkMonitor(INetworkStore store, EventIngestion ingestion
             SourceRef = id.ToString(),
             Host = host,
             SourceIp = change.Address,
+            Target = change.Mac,
             Excerpt = change.Description,
         };
     }

@@ -29,6 +29,15 @@ internal sealed class WindowsServiceControl : IServiceControl
     public void Stop(string service) =>
         Change(service, ServiceControllerStatus.Stopped, controller => controller.Stop());
 
+    // Windows has no such limits for a service.
+    public void AllowConnection(string service, string host)
+    {
+    }
+
+    public void DenyConnections(string service)
+    {
+    }
+
     private static void Change(string service, ServiceControllerStatus wanted, Action<ServiceController> change)
     {
         if (!Environment.IsPrivilegedProcess)

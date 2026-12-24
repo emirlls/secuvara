@@ -52,20 +52,28 @@ internal static class NetworkCommand
     {
         var address = new Argument<string>("address") { Description = Text.GatewayAddressDescription };
         var mac = new Argument<string>("mac") { Description = Text.GatewayMacDescription };
-        var command = new Command(name, description) { address, mac };
+        var host = new Option<string?>("--machine") { Description = Text.NetworkMachineDescription };
+        var command = new Command(name, description) { address, mac, host };
 
         command.SetAction((result, cancellationToken) => ServerCall.RunAsync(
             endpoint,
             result,
-            (client, options) => call(
-                client,
-                new GatewayApprovalRequest
+            (client, options) =>
+            {
+                var request = new GatewayApprovalRequest
                 {
                     SystemUser = Caller.SystemUser,
                     Address = result.GetRequiredValue(address),
                     Mac = result.GetRequiredValue(mac),
-                },
-                options),
+                };
+
+                if (result.GetValue(host) is { } name)
+                {
+                    request.Host = name;
+                }
+
+                return call(client, request, options);
+            },
             reply => reply.Result == ChangeResult.Saved
                 ? Text.Saved
                 : throw new RefusedException(ExitCode.InvalidValue, Text.InvalidMac(result.GetRequiredValue(mac))),
@@ -83,7 +91,7 @@ internal static class NetworkCommand
         }
 
         var devices = Layout.Table([
-            [Text.Address, Text.Mac, Text.Gateway, Text.Interface, Text.LastSeenTitle],
+            [Text.Address, Text.Mac, Text.Gateway, Text.Interface, Text.LastSeenTitle, Text.Machine],
             .. Sort(reply.Devices).Select(device => new[]
             {
                 device.Address,
@@ -91,6 +99,7 @@ internal static class NetworkCommand
                 device.HasGateway ? Describe(device.Gateway) : string.Empty,
                 device.Interface,
                 LocalTime.Format(device.LastSeenAt),
+                device.Host,
             }),
         ]);
 
@@ -98,8 +107,11 @@ internal static class NetworkCommand
             devices,
             string.Empty,
             Layout.Table([
-                [Text.ApprovedGateway, Text.Mac, Text.ApprovedBy],
-                .. reply.Approvals.Select(approval => new[] { approval.Address, approval.Mac, approval.ApprovedBy }),
+                [Text.ApprovedGateway, Text.Mac, Text.ApprovedBy, Text.Machine],
+                .. reply.Approvals.Select(approval => new[]
+                {
+                    approval.Address, approval.Mac, approval.ApprovedBy, approval.HasHost ? approval.Host : "-",
+                }),
             ]),
         ]);
     }
@@ -115,6 +127,7 @@ internal static class NetworkCommand
     /// <summary>Gateways first, then in the order of the addresses.</summary>
     private static IEnumerable<NetworkDevice> Sort(IEnumerable<NetworkDevice> devices) => devices
         .OrderByDescending(device => device.HasGateway)
+        .ThenBy(device => device.Host, StringComparer.OrdinalIgnoreCase)
         .ThenBy(device => device.Interface, StringComparer.Ordinal)
         .ThenBy(device => IPAddress.TryParse(device.Address, out var address)
             ? Convert.ToHexString(address.GetAddressBytes())
@@ -125,12 +138,19 @@ internal static class NetworkCommand
         SchemaVersion,
         Devices = Sort(reply.Devices).Select(device => new
         {
+            Machine = device.Host,
             device.Interface,
             device.Address,
             device.Mac,
             Gateway = device.HasGateway ? Json.Name(device.Gateway) : null,
             LastSeenAt = device.LastSeenAt.ToDateTimeOffset(),
         }),
-        Approvals = reply.Approvals.Select(approval => new { approval.Address, approval.Mac, approval.ApprovedBy }),
+        Approvals = reply.Approvals.Select(approval => new
+        {
+            approval.Address,
+            approval.Mac,
+            approval.ApprovedBy,
+            Machine = approval.HasHost ? approval.Host : null,
+        }),
     });
 }

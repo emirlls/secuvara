@@ -15,6 +15,8 @@ process.env.SECUVARA_IPC_ENDPOINT ??=
     : join(mkdtempSync(join(tmpdir(), 'scv-')), 'ipc', 'server.sock');
 process.env.SECUVARA_CONFIG = join(process.env.SECUVARA_DATA_DIRECTORY, 'missing.json');
 process.env.SECUVARA_PANEL__PORT = `${port}`;
+process.env.SECUVARA_SENSORS__ADDRESS = '127.0.0.1';
+process.env.SECUVARA_SENSORS__PORT = `${port + 1}`;
 
 export default defineConfig({
   testDir: 'e2e',

@@ -7,6 +7,7 @@ using Secuvara.Application.Network;
 using Secuvara.Contracts.Ipc;
 using Secuvara.Contracts.Ipc.V1;
 using GatewayState = Secuvara.Domain.Network.GatewayState;
+using JoinedSensor = Secuvara.Domain.Sensors.JoinedSensor;
 
 namespace Secuvara.IntegrationTests;
 
@@ -56,8 +57,8 @@ public sealed class NetworkTests : IAsyncLifetime
     public async Task An_approved_backup_raises_no_alarm()
     {
         await ReportAsync(Router);
-        Assert.Equal(ApprovalResult.Saved, await Monitor.ApproveAsync(s_admin, Gateway, Router, Token));
-        Assert.Equal(ApprovalResult.Saved, await Monitor.ApproveAsync(s_admin, Gateway, "00-00-5E-00-01-02", Token));
+        Assert.Equal(ApprovalResult.Saved, await Monitor.ApproveAsync(s_admin, JoinedSensor.LocalId, Gateway, Router, Token));
+        Assert.Equal(ApprovalResult.Saved, await Monitor.ApproveAsync(s_admin, JoinedSensor.LocalId, Gateway, "00-00-5E-00-01-02", Token));
 
         for (var i = 0; i < 5; i++)
         {
@@ -72,10 +73,10 @@ public sealed class NetworkTests : IAsyncLifetime
     public async Task Approvals_are_audited_with_the_old_and_the_new_value()
     {
         await ReportAsync(Router);
-        await Monitor.ApproveAsync(s_admin, Gateway, Router, Token);
-        await Monitor.ApproveAsync(s_admin, Gateway, Backup, Token);
-        await Monitor.ApproveAsync(s_admin, Gateway, Backup, Token);
-        await Monitor.RevokeAsync(s_admin, Gateway, Router, Token);
+        await Monitor.ApproveAsync(s_admin, JoinedSensor.LocalId, Gateway, Router, Token);
+        await Monitor.ApproveAsync(s_admin, JoinedSensor.LocalId, Gateway, Backup, Token);
+        await Monitor.ApproveAsync(s_admin, JoinedSensor.LocalId, Gateway, Backup, Token);
+        await Monitor.RevokeAsync(s_admin, JoinedSensor.LocalId, Gateway, Router, Token);
 
         var entries = await _server.GetService<IAuditLog>().ListAsync(beforeId: null, limit: 10, Token);
 
@@ -94,9 +95,9 @@ public sealed class NetworkTests : IAsyncLifetime
     {
         await ReportAsync(Router);
 
-        Assert.Equal(ApprovalResult.UnknownGateway, await Monitor.ApproveAsync(s_admin, "192.168.1.9", Router, Token));
-        Assert.Equal(ApprovalResult.InvalidMac, await Monitor.ApproveAsync(s_admin, Gateway, "nonsense", Token));
-        Assert.Equal(ApprovalResult.NotApproved, await Monitor.RevokeAsync(s_admin, Gateway, Backup, Token));
+        Assert.Equal(ApprovalResult.UnknownGateway, await Monitor.ApproveAsync(s_admin, JoinedSensor.LocalId, "192.168.1.9", Router, Token));
+        Assert.Equal(ApprovalResult.InvalidMac, await Monitor.ApproveAsync(s_admin, JoinedSensor.LocalId, Gateway, "nonsense", Token));
+        Assert.Equal(ApprovalResult.NotApproved, await Monitor.RevokeAsync(s_admin, JoinedSensor.LocalId, Gateway, Backup, Token));
     }
 
     [Fact]

@@ -7,11 +7,14 @@ public interface INetworkStore
 {
     Task<IReadOnlyList<NetworkDevice>> GetDevicesAsync(CancellationToken cancellationToken);
 
-    /// <summary>Returns the oldest approvals first.</summary>
+    Task<IReadOnlyList<NetworkDevice>> GetDevicesAsync(long sensorId, CancellationToken cancellationToken);
+
+    /// <summary>Returns the approvals for all sensors, the oldest first.</summary>
     Task<IReadOnlyList<GatewayApproval>> GetApprovalsAsync(CancellationToken cancellationToken);
 
-    /// <summary>Replaces what is known about all devices.</summary>
-    Task SaveDevicesAsync(IReadOnlyCollection<NetworkDevice> devices, CancellationToken cancellationToken);
+    /// <summary>Replaces what is known about all devices that a sensor sees.</summary>
+    Task SaveDevicesAsync(
+        long sensorId, IReadOnlyCollection<NetworkDevice> devices, CancellationToken cancellationToken);
 
     Task AddApprovalAsync(GatewayApproval approval, AuditEntry audit, CancellationToken cancellationToken);
 

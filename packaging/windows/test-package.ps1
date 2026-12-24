@@ -129,6 +129,36 @@ Set-Content "$backup.broken" 'broken'
 Invoke-Secuvara 5 backup, restore, "$backup.broken", --yes
 Expect 'setting after a broken backup' (Invoke-Secuvara 0 config, get, retention.incidents) 90
 
+Step 'Report to another server'
+# Plays the other machine with a second server that has its own data, configuration and pipe.
+$elsewhere = @{
+    SECUVARA_CONFIG = "$logs\other\config\secuvara.json"
+    SECUVARA_DATA_DIRECTORY = "$logs\other\data"
+    SECUVARA_IPC_ENDPOINT = 'secuvara-elsewhere'
+    SECUVARA_PANEL__PORT = '8480'
+    SECUVARA_SENSORS__ADDRESS = '127.0.0.1'
+}
+function Invoke-Elsewhere([scriptblock] $Action) {
+    $elsewhere.GetEnumerator() | ForEach-Object { Set-Item "env:$($_.Key)" $_.Value }
+    try { & $Action } finally { $elsewhere.Keys | ForEach-Object { Remove-Item "env:$_" } }
+}
+$other = Invoke-Elsewhere { Start-Process "$programs\secuvara-server.exe" -PassThru -WindowStyle Hidden }
+try {
+    Invoke-Elsewhere { Wait-Status 'Never connected' }
+    $code = (Invoke-Elsewhere { Invoke-Secuvara 0 sensors, add, lab-1 } | Select-Object -Last 1).Trim()
+    Invoke-Secuvara 0 join, 127.0.0.1, --yes -Secret $code
+    Expect 'accounts with access to the connection' ((Get-Accounts "$state\config\sensor-connection.json" |
+        Where-Object { $_ -notlike "*\$env:USERNAME" }) -join ', ') 'BUILTIN\Administrators, NT AUTHORITY\SYSTEM'
+    Invoke-Elsewhere { Wait-Status "lab-1: Connected (v$firstVersion)" }
+    Wait-Status 'reports to 127.0.0.1:8471'
+    Expect 'ports of the own server' (Get-NetTCPConnection -State Listen -LocalPort 8470 -ErrorAction SilentlyContinue) ''
+    Invoke-Secuvara 0 leave, --yes
+    Wait-Status "Connected (v$firstVersion)"
+    Expect 'setting after leaving' (Invoke-Secuvara 0 config, get, retention.incidents) 90
+} finally {
+    Stop-Process -Id $other.Id -Force
+}
+
 Step 'Upgrade'
 [IO.File]::WriteAllText("$state\config\secuvara.json", '{ "panel": { "port": 8471 } }')
 Invoke-Installer '/i' $Newer

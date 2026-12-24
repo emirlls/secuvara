@@ -40,7 +40,8 @@ public sealed class UpgradeTests : IDisposable
         {
             await old.Database.ExecuteSqlAsync($"""
                 INSERT INTO Incidents (Id, Status, GroupKey, SourceIp, Host, Severity, Stage, Outcome, FirstSeenAtUtc, LastSeenAtUtc)
-                VALUES (7, 0, 'ip:203.0.113.7', '203.0.113.7', 'server-1', 2, 2, 1, 1, 1)
+                VALUES (7, 0, 'ip:203.0.113.7', '203.0.113.7', 'server-1', 2, 2, 1, 1, 1),
+                       (8, 1, 'ip:203.0.113.8', '203.0.113.8', 'server-1', 2, 3, 2, 1, 1)
                 """, Token);
         }
 
@@ -49,7 +50,13 @@ public sealed class UpgradeTests : IDisposable
         }
 
         await using var context = Open(Database);
-        Assert.Equal(["ip:203.0.113.7"], (await context.Incidents.SingleAsync(Token)).Links);
+        var incidents = await context.Incidents.OrderBy(incident => incident.Id).ToListAsync(Token);
+        Assert.Equal(["ip:203.0.113.7"], incidents[0].Links);
+        Assert.All(incidents, incident => Assert.Equal(["server-1"], incident.Hosts));
+
+        // Only the second attacker got in.
+        Assert.Empty(incidents[0].ReachedHosts);
+        Assert.Equal(["server-1"], incidents[1].ReachedHosts);
     }
 
     [Fact]

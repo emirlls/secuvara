@@ -2,10 +2,12 @@ using System.Globalization;
 using System.Net;
 using System.Text;
 using System.Text.RegularExpressions;
+using Google.Protobuf.WellKnownTypes;
 using Grpc.Core;
 using Secuvara.Contracts.Ipc.V1;
 using Secuvara.Domain.Events;
 using Secuvara.Domain.Web;
+using Secuvara.Server.Sensors;
 using WebRequest = Secuvara.Domain.Web.WebRequest;
 
 namespace Secuvara.Server.Ipc;
@@ -36,10 +38,14 @@ internal static partial class SensorEventReader
     }
 
     /// <param name="request">What the sensor sent.</param>
+    /// <param name="caller">Who sent it.</param>
     /// <param name="trustedProxies">Who may say on whose behalf a web request was sent.</param>
     /// <param name="now">The current time.</param>
     public static IReadOnlyList<SecurityEvent> Read(
-        SendEventsRequest request, IReadOnlyCollection<IPNetwork> trustedProxies, DateTimeOffset now)
+        SendEventsRequest request,
+        SensorCaller caller,
+        IReadOnlyCollection<IPNetwork> trustedProxies,
+        DateTimeOffset now)
     {
         ValidateSource(request.Source);
 
@@ -53,25 +59,22 @@ internal static partial class SensorEventReader
             throw Invalid("The position is too long.");
         }
 
-        var host = Clean(request.Host);
+        var origin = new Origin(caller.SensorId, caller.NameOr(request.Host), request.Source, now);
+
         return
         [
             .. request.Events.SelectMany(message => message.Type switch
             {
-                WebRequestType => ReadWebRequest(message, request.Source, host, trustedProxies, now),
-                ScriptType => ReadScript(message, request.Source, host, now),
-                _ => [ReadEvent(message, request.Source, host, now)],
+                WebRequestType => ReadWebRequest(message, origin, trustedProxies),
+                ScriptType => ReadScript(message, origin),
+                _ => [ReadEvent(message, origin)],
             }),
         ];
     }
 
     /// <summary>Returns an event for everything that is remarkable about the request.</summary>
     private static IEnumerable<SecurityEvent> ReadWebRequest(
-        Event message,
-        string source,
-        string host,
-        IReadOnlyCollection<IPNetwork> trustedProxies,
-        DateTimeOffset now)
+        Event message, Origin origin, IReadOnlyCollection<IPNetwork> trustedProxies)
     {
         if (message.Web is not { Target.Length: <= MaxTargetLength } web)
         {
@@ -79,7 +82,7 @@ internal static partial class SensorEventReader
         }
 
         var request = new WebRequest(web.Method, web.Target, web.Status, web.HasUserAgent ? web.UserAgent : null);
-        var common = Read(message, source, host, now) with
+        var common = Read(message, origin) with
         {
             SourceIp = ClientAddress.Resolve(
                 message.HasSourceIp ? message.SourceIp : null,
@@ -99,13 +102,12 @@ internal static partial class SensorEventReader
     }
 
     /// <summary>Returns nothing for scripts outside of upload folders. Every update of a website adds some.</summary>
-    private static IEnumerable<SecurityEvent> ReadScript(
-        Event message, string source, string host, DateTimeOffset now) =>
+    private static IEnumerable<SecurityEvent> ReadScript(Event message, Origin origin) =>
         message.HasFile && UploadedScript.FindName(message.File) is not null
-            ? [Read(message, source, host, now) with { Type = EventTypes.ScriptUploaded }]
+            ? [Read(message, origin) with { Type = EventTypes.ScriptUploaded }]
             : [];
 
-    private static SecurityEvent ReadEvent(Event message, string source, string host, DateTimeOffset now)
+    private static SecurityEvent ReadEvent(Event message, Origin origin)
     {
         // The sensor only reports facts. What they mean, such as a loss of visibility, is up to the server.
         if (message.Type is not (
@@ -121,15 +123,12 @@ internal static partial class SensorEventReader
             throw Invalid("The event type is not known.");
         }
 
-        return Read(message, source, host, now);
+        return Read(message, origin);
     }
 
-    private static SecurityEvent Read(Event message, string source, string host, DateTimeOffset now)
+    private static SecurityEvent Read(Event message, Origin origin)
     {
-        if (message.OccurredAt is null)
-        {
-            throw Invalid("An event has no time.");
-        }
+        var occurredAt = ReadTime(message.OccurredAt) ?? throw Invalid("An event has no time.");
 
         if (message.SourceRef.Length is 0 or > MaxReferenceLength)
         {
@@ -139,18 +138,33 @@ internal static partial class SensorEventReader
         return new SecurityEvent
         {
             Id = Guid.CreateVersion7(),
+            SensorId = origin.SensorId,
             Type = message.Type,
-            OccurredAtUtc = message.OccurredAt.ToDateTimeOffset(),
-            ObservedAtUtc = now,
-            Source = source,
+            // A time in the future would keep the incident open until then.
+            OccurredAtUtc = occurredAt < origin.Now ? occurredAt : origin.Now,
+            ObservedAtUtc = origin.Now,
+            Source = origin.Source,
             SourceRef = message.SourceRef,
-            Host = host,
+            Host = origin.Host,
             SourceIp = message.HasSourceIp ? Normalize(message.SourceIp) : null,
             Target = message.HasTarget ? Clean(message.Target) : null,
             File = message.HasFile ? Clean(message.File) : null,
             User = message.HasUser ? Clean(message.User) : null,
             Excerpt = message.HasExcerpt ? Clean(message.Excerpt) : null,
         };
+    }
+
+    /// <summary>Returns null when there is no time.</summary>
+    public static DateTimeOffset? ReadTime(Timestamp? time)
+    {
+        try
+        {
+            return time?.ToDateTimeOffset();
+        }
+        catch (InvalidOperationException)
+        {
+            throw Invalid("A time is not valid.");
+        }
     }
 
     // One address must not count as several because it is written differently.
@@ -190,6 +204,9 @@ internal static partial class SensorEventReader
         or UnicodeCategory.ParagraphSeparator);
 
     private static RpcException Invalid(string message) => new(new Status(StatusCode.InvalidArgument, message));
+
+    /// <summary>What all events of a message have in common.</summary>
+    private sealed record Origin(long SensorId, string Host, string Source, DateTimeOffset Now);
 
     [GeneratedRegex(@"\A[a-z]{1,20}/[A-Za-z0-9._-]{1,100}\z")]
     private static partial Regex SourcePattern();

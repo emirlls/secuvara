@@ -19,9 +19,10 @@ internal static class CommandLine
 
         var root = new RootCommand(Text.RootDescription)
         {
-            StatusCommand.Create(endpoint),
+            StatusCommand.Create(endpoint, machine),
             IncidentsCommand.Create(endpoint),
             NetworkCommand.Create(endpoint),
+            SensorsCommand.Create(endpoint, machine),
             RulesCommand.Create(endpoint),
             ConfigCommand.Create(endpoint),
             UserCommand.Create(endpoint),
@@ -32,6 +33,8 @@ internal static class CommandLine
             SelfTestCommand.Create(endpoint, machine),
             BackupCommand.Create(endpoint, machine),
             ServiceCommand.Create(machine),
+            JoinCommand.CreateJoin(machine),
+            JoinCommand.CreateLeave(machine),
             DataCommand.Create(machine),
         };
         var result = root.Parse(args);

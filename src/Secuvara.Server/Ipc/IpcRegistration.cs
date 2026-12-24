@@ -1,6 +1,7 @@
 using System.Runtime.Versioning;
 using Microsoft.AspNetCore.Server.Kestrel.Core;
 using Secuvara.Contracts.Ipc;
+using Secuvara.Server.Sensors;
 
 namespace Secuvara.Server.Ipc;
 
@@ -24,18 +25,23 @@ internal static class IpcRegistration
 
     public static void MapIpc(this WebApplication app)
     {
-        app.MapGrpcService<SensorGatewayService>().WithMetadata(IpcConnection.Only).AllowAnonymous();
-        app.MapGrpcService<ManagementService>().WithMetadata(IpcConnection.Only).AllowAnonymous();
+        app.MapGrpcService<SensorGatewayService>()
+            .WithMetadata(new ReachableFrom(Entrance.Local, Entrance.Sensors))
+            .RequireRateLimiting(SensorListener.RequestLimit)
+            .AllowAnonymous();
+        app.MapGrpcService<SensorEnrollmentService>()
+            .WithMetadata(new ReachableFrom(Entrance.Sensors))
+            .RequireRateLimiting(SensorListener.RequestLimit)
+            .AllowAnonymous();
+        app.MapGrpcService<ManagementService>()
+            .WithMetadata(new ReachableFrom(Entrance.Local))
+            .AllowAnonymous();
     }
 
     private static void Configure(ListenOptions listen)
     {
         listen.Protocols = HttpProtocols.Http2;
-        listen.Use(next => connection =>
-        {
-            connection.Features.Set(IpcConnection.Only);
-            return next(connection);
-        });
+        Entrance.Local.Mark(listen);
     }
 
     [SupportedOSPlatform("windows")]

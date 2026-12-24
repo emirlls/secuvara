@@ -8,6 +8,9 @@ namespace Secuvara.Server.Storage;
 /// <summary>A directory that only the server, and administrators on Windows, can open.</summary>
 internal static class PrivateDirectory
 {
+    /// <summary>The name of the directory with the keys of the server.</summary>
+    public const string Keys = "keys";
+
     private const UnixFileMode OwnerOnly =
         UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute;
 

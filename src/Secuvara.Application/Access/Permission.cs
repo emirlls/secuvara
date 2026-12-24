@@ -13,6 +13,9 @@ public enum Permission
     /// <summary>Whoever may do this decides which attacks count as allowed.</summary>
     ManagePentests,
     ManageSettings,
+
+    /// <summary>Whoever may do this decides which machines are watched.</summary>
+    ManageSensors,
     ManageUsers,
     ViewAudit,
 }
