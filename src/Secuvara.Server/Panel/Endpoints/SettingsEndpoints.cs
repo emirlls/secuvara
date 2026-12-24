@@ -1,7 +1,5 @@
 using Secuvara.Application.Access;
-using Secuvara.Application.Detection;
 using Secuvara.Application.Settings;
-using Secuvara.Domain.Detection;
 
 namespace Secuvara.Server.Panel.Endpoints;
 
@@ -11,8 +9,6 @@ internal static class SettingsEndpoints
     {
         api.MapGet("/settings", GetAsync).Require(Permission.ManageSettings);
         api.MapPut("/settings", ChangeAsync).Require(Permission.ManageSettings);
-        api.MapGet("/rules", ListRulesAsync).Require(Permission.ViewIncidents);
-        api.MapPut("/rules/{id}", SetRuleEnabledAsync).Require(Permission.ManageSettings);
     }
 
     private static async Task<IResult> GetAsync(
@@ -44,29 +40,6 @@ internal static class SettingsEndpoints
         };
     }
 
-    private static async Task<IResult> ListRulesAsync(
-        RuleCatalog rules, ISettingsStore settings, CancellationToken cancellationToken, string language = "en")
-    {
-        var disabled = (await settings.GetAsync(cancellationToken)).Values.DisabledRules;
-
-        return Results.Ok(rules.Rules.OrderBy(rule => rule.Id, StringComparer.Ordinal).Select(rule =>
-        {
-            var text = rules.Describe(rule.Id, language);
-            return new RuleView(
-                rule.Id, text.Title, text.Description, rule.Severity, rule.MitreTechniques, !disabled.Contains(rule.Id));
-        }));
-    }
-
-    private static async Task<IResult> SetRuleEnabledAsync(
-        string id,
-        RuleRequest request,
-        HttpContext context,
-        SettingsAdministration settings,
-        CancellationToken cancellationToken) =>
-        await settings.SetRuleEnabledAsync(context.GetActor(), id, request.IsEnabled, cancellationToken)
-            ? Results.NoContent()
-            : Results.NotFound();
-
     private sealed record SettingsResponse(int Version, IReadOnlyList<SettingView> Settings, StartupView Startup);
 
     private sealed record SettingView(string Key, string Value, string Allowed);
@@ -75,14 +48,4 @@ internal static class SettingsEndpoints
     private sealed record StartupView(string Address, int Port, bool UsesHttps);
 
     private sealed record ChangeSettingsRequest(int Version, Dictionary<string, string> Values);
-
-    private sealed record RuleView(
-        string Id,
-        string Title,
-        string Description,
-        Severity Severity,
-        IReadOnlyList<string> MitreTechniques,
-        bool IsEnabled);
-
-    private sealed record RuleRequest(bool IsEnabled);
 }

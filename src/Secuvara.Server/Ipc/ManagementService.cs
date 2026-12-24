@@ -26,6 +26,7 @@ internal sealed class ManagementService(
     PanelOptions panel,
     IIncidentReader incidents,
     RuleCatalog rules,
+    RuleAdministration ruleAdministration,
     SettingsAdministration settings,
     NetworkMonitor network,
     MailAdministration mail,
@@ -36,7 +37,8 @@ internal sealed class ManagementService(
     SelfTests selfTests,
     BackupCreation backups,
     UserAdministration users,
-    IUserAccounts accounts) : Management.ManagementBase
+    IUserAccounts accounts,
+    TimeProvider timeProvider) : Management.ManagementBase
 {
     private const int MaxIncidents = 1000;
     private const int BackupPartBytes = 256 * 1024;
@@ -136,31 +138,52 @@ internal sealed class ManagementService(
         };
     }
 
-    public override async Task<ListRulesReply> ListRules(ListRulesRequest request, ServerCallContext context)
+    public override async Task<ListRulesReply> ListRules(ListRulesRequest request, ServerCallContext context) => new()
     {
-        var disabled = (await settings.GetAsync(context.CancellationToken)).Values.DisabledRules;
-
-        return new ListRulesReply
+        Rules =
         {
-            Rules =
+            (await ruleAdministration.ListAsync(context.CancellationToken)).Select(status =>
+                RuleMapping.ToMessage(status, rules.Describe(status.Rule.Id, request.Language).Title)),
+        },
+    };
+
+    public override async Task<RuleChangeReply> SetRuleEnabled(
+        SetRuleEnabledRequest request, ServerCallContext context) =>
+        ToReply(await ruleAdministration.SetEnabledAsync(
+            ToActor(request.SystemUser), request.Id, request.IsEnabled, context.CancellationToken));
+
+    public override async Task<RuleChangeReply> SetRuleThreshold(
+        SetRuleThresholdRequest request, ServerCallContext context) =>
+        ToReply(await ruleAdministration.SetThresholdAsync(
+            ToActor(request.SystemUser),
+            request.Id,
+            RuleMapping.ToThreshold(request.Threshold),
+            context.CancellationToken));
+
+    public override async Task<ListRuleExceptionsReply> ListRuleExceptions(
+        ListRuleExceptionsRequest request, ServerCallContext context)
+    {
+        var now = timeProvider.GetUtcNow();
+
+        return new ListRuleExceptionsReply
+        {
+            Exceptions =
             {
-                rules.Rules.OrderBy(rule => rule.Id, StringComparer.Ordinal).Select(rule => new Rule
-                {
-                    Id = rule.Id,
-                    Title = rules.Describe(rule.Id, request.Language).Title,
-                    Severity = MessageMapping.ToMessage(rule.Severity),
-                    IsEnabled = !disabled.Contains(rule.Id),
-                }),
+                (await ruleAdministration.ListExceptionsAsync(context.CancellationToken))
+                    .Select(exception => RuleMapping.ToMessage(exception, now)),
             },
         };
     }
 
-    public override async Task<SetRuleEnabledReply> SetRuleEnabled(
-        SetRuleEnabledRequest request, ServerCallContext context) =>
-        await settings.SetRuleEnabledAsync(
-            ToActor(request.SystemUser), request.Id, request.IsEnabled, context.CancellationToken)
-            ? new SetRuleEnabledReply()
-            : throw NotFound("rule");
+    public override async Task<RuleChangeReply> AddRuleException(
+        AddRuleExceptionRequest request, ServerCallContext context) =>
+        ToReply(await ruleAdministration.AddExceptionAsync(
+            ToActor(request.SystemUser), RuleMapping.ToValues(request.Exception), context.CancellationToken));
+
+    public override async Task<RuleChangeReply> RemoveRuleException(
+        RemoveRuleExceptionRequest request, ServerCallContext context) =>
+        ToReply(await ruleAdministration.RemoveExceptionAsync(
+            ToActor(request.SystemUser), request.Id, context.CancellationToken));
 
     public override async Task<GetNetworkReply> GetNetwork(GetNetworkRequest request, ServerCallContext context)
     {
@@ -394,6 +417,10 @@ internal sealed class ManagementService(
     };
 
     private static Actor ToActor(string systemUser) => Actor.FromCommandLine(SensorEventReader.Clean(systemUser));
+
+    private static RuleChangeReply ToReply(RuleChange change) => change == RuleChange.NotFound
+        ? throw NotFound("rule")
+        : new RuleChangeReply { Error = RuleMapping.ToMessage(change) };
 
     private static RpcException NotFound(string what) => new(new Status(StatusCode.NotFound, $"There is no such {what}."));
 }

@@ -11,11 +11,17 @@ public sealed class DetectionEngine
     private const int DefaultMaxTrackedSources = 20_000;
 
     private readonly (DetectionRule Rule, RuleEvaluator Evaluator)[] _rules;
+    private readonly ILookup<string, ExceptionMatcher> _exceptions;
     private readonly Dictionary<(string RuleId, string GroupKey), Alert> _activeAlerts = [];
     private readonly int _maxTrackedSources;
 
-    public DetectionEngine(IEnumerable<DetectionRule> rules, int maxTrackedSources = DefaultMaxTrackedSources)
+    public DetectionEngine(
+        IEnumerable<DetectionRule> rules,
+        IEnumerable<RuleException>? exceptions = null,
+        int maxTrackedSources = DefaultMaxTrackedSources)
     {
+        _exceptions = (exceptions ?? []).ToLookup(
+            exception => exception.RuleId, exception => new ExceptionMatcher(exception));
         _maxTrackedSources = maxTrackedSources;
         _rules = [.. rules.Select(rule => (rule, new RuleEvaluator(rule, maxTrackedSources)))];
     }
@@ -27,10 +33,7 @@ public sealed class DetectionEngine
         {
             foreach (var (rule, evaluator) in _rules)
             {
-                if (GroupKey(rule, securityEvent) is { } key)
-                {
-                    evaluator.Observe(key, securityEvent);
-                }
+                Observe(rule, evaluator, securityEvent);
             }
         }
 
@@ -46,8 +49,7 @@ public sealed class DetectionEngine
 
         foreach (var (rule, evaluator) in _rules)
         {
-            if (GroupKey(rule, securityEvent) is { } key
-                && evaluator.Observe(key, securityEvent) is { } evidence)
+            if (Observe(rule, evaluator, securityEvent) is var (key, evidence))
             {
                 detections.Add(Report(rule, key, securityEvent, evidence));
             }
@@ -55,6 +57,15 @@ public sealed class DetectionEngine
 
         return detections;
     }
+
+    /// <summary>Returns the evidence and whom it is about when the rule is satisfied.</summary>
+    private (string Key, Evidence Evidence)? Observe(
+        DetectionRule rule, RuleEvaluator evaluator, SecurityEvent securityEvent) =>
+        GroupKey(rule, securityEvent) is { } key
+        && !_exceptions[rule.Id].Any(exception => exception.Covers(securityEvent))
+        && evaluator.Observe(key, securityEvent) is { } evidence
+            ? (key, evidence)
+            : null;
 
     private DetectionResult Report(DetectionRule rule, string key, SecurityEvent trigger, Evidence evidence)
     {

@@ -11,7 +11,7 @@ internal sealed record Evidence(IReadOnlyList<Guid> EventIds, DateTimeOffset Fir
 /// </summary>
 internal sealed class RecentEvents(int capacity)
 {
-    private readonly List<Entry> _entries = new(capacity);
+    private readonly List<Entry> _entries = [];
 
     public DateTimeOffset LastAddedAt { get; private set; }
 

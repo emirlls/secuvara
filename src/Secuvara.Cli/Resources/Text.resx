@@ -51,11 +51,11 @@
   <data name="BackupRefused" xml:space="preserve">
     <value>The backup was not restored. It is damaged, not from Secuvara or from a newer version. Your data was not changed.</value>
   </data>
-  <data name="BackupRestoreDescription" xml:space="preserve">
-    <value>Replace all data with a backup. Restarts the server.</value>
-  </data>
   <data name="BackupRestored" xml:space="preserve">
     <value>Restored. The previous data was kept in the folder "backups" of the data directory. If the backup is from another machine, enter the mail password again.</value>
+  </data>
+  <data name="BackupRestoreDescription" xml:space="preserve">
+    <value>Replace all data with a backup. Restarts the server.</value>
   </data>
   <data name="BackupSavedFormat" xml:space="preserve">
     <value>Saved as {0}. The file contains accounts and evidence, so keep it in a safe place.</value>
@@ -123,11 +123,11 @@
   <data name="Daily" xml:space="preserve">
     <value>daily</value>
   </data>
-  <data name="DataDeleteDescription" xml:space="preserve">
-    <value>Stop the services and delete all data. Uninstalling keeps it.</value>
-  </data>
   <data name="DataDeleted" xml:space="preserve">
     <value>All data was deleted. The services are stopped.</value>
+  </data>
+  <data name="DataDeleteDescription" xml:space="preserve">
+    <value>Stop the services and delete all data. Uninstalling keeps it.</value>
   </data>
   <data name="DataDescription" xml:space="preserve">
     <value>Manage the stored data.</value>
@@ -152,6 +152,60 @@
   </data>
   <data name="EvidenceFormat" xml:space="preserve">
     <value>Evidence (first {0} of {1} events):</value>
+  </data>
+  <data name="Exception" xml:space="preserve">
+    <value>Exception</value>
+  </data>
+  <data name="ExceptionAddDescription" xml:space="preserve">
+    <value>Leaves something harmless out of a rule. Everything that is given has to match.</value>
+  </data>
+  <data name="ExceptionAlreadyExpired" xml:space="preserve">
+    <value>The end has to be in the future.</value>
+  </data>
+  <data name="ExceptionBy" xml:space="preserve">
+    <value>Added by</value>
+  </data>
+  <data name="ExceptionDescription" xml:space="preserve">
+    <value>Manages what the rules leave out.</value>
+  </data>
+  <data name="ExceptionEnd" xml:space="preserve">
+    <value>Ends</value>
+  </data>
+  <data name="ExceptionExpired" xml:space="preserve">
+    <value>Expired</value>
+  </data>
+  <data name="ExceptionIdDescription" xml:space="preserve">
+    <value>The number of the exception, as in the list.</value>
+  </data>
+  <data name="ExceptionListDescription" xml:space="preserve">
+    <value>Lists all exceptions.</value>
+  </data>
+  <data name="ExceptionNotFoundFormat" xml:space="preserve">
+    <value>There is no exception {0}.</value>
+  </data>
+  <data name="ExceptionReason" xml:space="preserve">
+    <value>Reason</value>
+  </data>
+  <data name="ExceptionReasonDescription" xml:space="preserve">
+    <value>Why this is harmless.</value>
+  </data>
+  <data name="ExceptionRemoveDescription" xml:space="preserve">
+    <value>Removes an exception.</value>
+  </data>
+  <data name="Exceptions" xml:space="preserve">
+    <value>Exceptions</value>
+  </data>
+  <data name="ExceptionSourceDescription" xml:space="preserve">
+    <value>An address or network, such as 10.0.0.5 or 10.0.0.0/24.</value>
+  </data>
+  <data name="ExceptionTargetDescription" xml:space="preserve">
+    <value>A path, file, service or hardware address. With * at the end, everything that begins like this.</value>
+  </data>
+  <data name="ExceptionUntilDescription" xml:space="preserve">
+    <value>When the exception ends, such as 2026-03-01T09:00. Without it, it does not end.</value>
+  </data>
+  <data name="ExceptionUserDescription" xml:space="preserve">
+    <value>An account. In failed logins this is what somebody typed, so give an address too.</value>
   </data>
   <data name="FailureCertificateRefused" xml:space="preserve">
     <value>The certificate of the mail server is not trusted or belongs to another name. For an own authority, set smtp.certificateAuthority.</value>
@@ -240,6 +294,12 @@
   <data name="InvalidAddressFormat" xml:space="preserve">
     <value>"{0}" is not a mail address.</value>
   </data>
+  <data name="InvalidExceptionSource" xml:space="preserve">
+    <value>This is not an address or network. Networks cannot be larger than /16 (IPv6: /48).</value>
+  </data>
+  <data name="InvalidExceptionTarget" xml:space="preserve">
+    <value>The user or target is not valid. * is only allowed at the end, and not alone.</value>
+  </data>
   <data name="InvalidJoinCode" xml:space="preserve">
     <value>This is not a complete code. Create one on the server with: secuvara sensors add &lt;name&gt;</value>
   </data>
@@ -273,6 +333,9 @@
   <data name="InvalidServerAddressFormat" xml:space="preserve">
     <value>{0} is not an address. Examples: 10.0.0.5, secuvara.example:8471</value>
   </data>
+  <data name="InvalidThreshold" xml:space="preserve">
+    <value>The count has to be 2 to 200, and the time 1 to 60 minutes.</value>
+  </data>
   <data name="InvalidTimeFormat" xml:space="preserve">
     <value>"{0}" is not a time. Write it like 2026-03-01T09:00.</value>
   </data>
@@ -294,6 +357,12 @@
   <data name="JoinDescription" xml:space="preserve">
     <value>Let a Secuvara server on another machine watch this one.</value>
   </data>
+  <data name="JoinedElsewhere" xml:space="preserve">
+    <value>This machine is watched by a server elsewhere. Use this command there. See: secuvara status</value>
+  </data>
+  <data name="JoinedFormat" xml:space="preserve">
+    <value>This machine now reports to {0}, where it is called {1}.</value>
+  </data>
   <data name="JoinInstructionsFormat" xml:space="preserve">
     <value>Within {0} minutes, run this as an administrator on the other machine, with the address of this server</value>
   </data>
@@ -302,12 +371,6 @@
   </data>
   <data name="JoinServerUnreachableFormat" xml:space="preserve">
     <value>The server at {0} cannot be reached, does not listen for sensors, or is not the one that created the code.</value>
-  </data>
-  <data name="JoinedElsewhere" xml:space="preserve">
-    <value>This machine is watched by a server elsewhere. Use this command there. See: secuvara status</value>
-  </data>
-  <data name="JoinedFormat" xml:space="preserve">
-    <value>This machine now reports to {0}, where it is called {1}.</value>
   </data>
   <data name="JsonOptionDescription" xml:space="preserve">
     <value>Print the result as JSON.</value>
@@ -414,6 +477,12 @@
   <data name="Never" xml:space="preserve">
     <value>never</value>
   </data>
+  <data name="NoExceptionReason" xml:space="preserve">
+    <value>Say in at most 500 characters why this is harmless.</value>
+  </data>
+  <data name="NoExceptions" xml:space="preserve">
+    <value>There are no exceptions.</value>
+  </data>
   <data name="NoIncidents" xml:space="preserve">
     <value>No incidents.</value>
   </data>
@@ -429,17 +498,20 @@
   <data name="NoSensors" xml:space="preserve">
     <value>No other machine reports to this server. Add one with: secuvara sensors add &lt;name&gt;</value>
   </data>
-  <data name="NoUsers" xml:space="preserve">
-    <value>No users yet. Create the first one with "secuvara user setup-code".</value>
-  </data>
   <data name="NotAcceptedFormat" xml:space="preserve">
     <value>{0} cannot be reached or does not accept this machine anymore</value>
+  </data>
+  <data name="NothingExcepted" xml:space="preserve">
+    <value>Name a source, a user or a target. To silence the whole rule, turn it off.</value>
   </data>
   <data name="NotJoined" xml:space="preserve">
     <value>This machine does not report to a server elsewhere.</value>
   </data>
   <data name="NotListening" xml:space="preserve">
     <value>This server does not listen for other machines. Set the address in the section "sensors" of secuvara.json and restart the server. The README explains how.</value>
+  </data>
+  <data name="NoUsers" xml:space="preserve">
+    <value>No users yet. Create the first one with "secuvara user setup-code".</value>
   </data>
   <data name="Outcome" xml:space="preserve">
     <value>Outcome</value>
@@ -504,11 +576,11 @@
   <data name="PentestOutputDescription" xml:space="preserve">
     <value>Write the score card to this file as HTML.</value>
   </data>
-  <data name="PentestRemoveDescription" xml:space="preserve">
-    <value>Remove a test. Its incidents stay, without the label.</value>
-  </data>
   <data name="PentestRemoved" xml:space="preserve">
     <value>The test was removed.</value>
+  </data>
+  <data name="PentestRemoveDescription" xml:space="preserve">
+    <value>Remove a test. Its incidents stay, without the label.</value>
   </data>
   <data name="PentestShowDescription" xml:space="preserve">
     <value>Show the score card of a test.</value>
@@ -558,11 +630,11 @@
   <data name="RecipientNotFoundFormat" xml:space="preserve">
     <value>There is no recipient {0}.</value>
   </data>
-  <data name="RecipientRemoveDescription" xml:space="preserve">
-    <value>Removes a recipient, including mails that were not sent yet.</value>
-  </data>
   <data name="RecipientRemoved" xml:space="preserve">
     <value>The recipient was removed.</value>
+  </data>
+  <data name="RecipientRemoveDescription" xml:space="preserve">
+    <value>Removes a recipient, including mails that were not sent yet.</value>
   </data>
   <data name="RecipientSetDescription" xml:space="preserve">
     <value>Adds or changes a recipient. What is not given stays as it is.</value>
@@ -609,23 +681,44 @@
   <data name="Rule" xml:space="preserve">
     <value>Rule</value>
   </data>
+  <data name="RuleCountDescription" xml:space="preserve">
+    <value>How many it takes for an alert, 2 to 200.</value>
+  </data>
   <data name="RuleDisableDescription" xml:space="preserve">
     <value>Turns a rule off.</value>
   </data>
   <data name="RuleEnableDescription" xml:space="preserve">
     <value>Turns a rule on.</value>
   </data>
+  <data name="RuleHasNoThreshold" xml:space="preserve">
+    <value>This rule does not count, so it has no threshold.</value>
+  </data>
   <data name="RuleIdDescription" xml:space="preserve">
     <value>The ID of the rule, such as AUTH-001.</value>
   </data>
+  <data name="RuleMinutesDescription" xml:space="preserve">
+    <value>In how many minutes, 1 to 60.</value>
+  </data>
   <data name="RuleNotFoundFormat" xml:space="preserve">
     <value>There is no rule {0}.</value>
+  </data>
+  <data name="RuleResetDescription" xml:space="preserve">
+    <value>Goes back to the threshold that comes with the rule.</value>
   </data>
   <data name="RulesDescription" xml:space="preserve">
     <value>Shows the detection rules and turns them on or off.</value>
   </data>
   <data name="RulesListDescription" xml:space="preserve">
     <value>Lists all rules.</value>
+  </data>
+  <data name="RuleThresholdDescription" xml:space="preserve">
+    <value>Changes how much it takes for an alert.</value>
+  </data>
+  <data name="RuleThresholdFormat" xml:space="preserve">
+    <value>{0} in {1} min</value>
+  </data>
+  <data name="RuleThresholdUsage" xml:space="preserve">
+    <value>Give either --count and --minutes, or --reset.</value>
   </data>
   <data name="Saved" xml:space="preserve">
     <value>Saved.</value>
@@ -651,11 +744,11 @@
   <data name="SelfTestNoRuleFormat" xml:space="preserve">
     <value>Seen in {0}, but no rule fired. It may be turned off.</value>
   </data>
-  <data name="SelfTestNoWebsite" xml:space="preserve">
-    <value>Nothing to test, because no web server answers on port 80 or 443.</value>
-  </data>
   <data name="SelfTestNotLeft" xml:space="preserve">
     <value>The trace could not be left, so this says nothing about Secuvara.</value>
+  </data>
+  <data name="SelfTestNoWebsite" xml:space="preserve">
+    <value>Nothing to test, because no web server answers on port 80 or 443.</value>
   </data>
   <data name="SelfTestReplaced" xml:space="preserve">
     <value>Another self-test was started in the meantime.</value>
@@ -845,6 +938,12 @@
   </data>
   <data name="TestSentFormat" xml:space="preserve">
     <value>The mail server accepted a test mail to {0}.</value>
+  </data>
+  <data name="Threshold" xml:space="preserve">
+    <value>Threshold</value>
+  </data>
+  <data name="TooManyExceptions" xml:space="preserve">
+    <value>There are already 200 exceptions. Remove an old one first.</value>
   </data>
   <data name="TooManyPentests" xml:space="preserve">
     <value>There are too many tests or actions. At most 100 tests with 500 actions each are possible.</value>

@@ -69,6 +69,7 @@ internal sealed partial record ReportTexts
             [MissReason.NoRule] = "Bunu arayan bir kural yok.",
             [MissReason.RuleOff] = "Bunun kuralı şu anda kapalı.",
             [MissReason.SourceOff] = "Bunun izini taşıyan bir log şu anda okunamıyor.",
+            [MissReason.Excepted] = "Kuralın bir istisnası bunu kapsıyor olabilir.",
             [MissReason.DataDeleted] = "Değerlendirmek için çok eski: o dönemin olayları silindi.",
         },
         Severity = "Önem",

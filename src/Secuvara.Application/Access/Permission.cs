@@ -8,6 +8,9 @@ public enum Permission
     ViewEvidence,
     HandleIncidents,
     ApproveGateways,
+
+    /// <summary>Whoever may do this decides what is not reported.</summary>
+    ManageExceptions,
     ExportReports,
 
     /// <summary>Whoever may do this decides which attacks count as allowed.</summary>
@@ -31,6 +34,7 @@ public static class RolePermissions
             Permission.ViewEvidence,
             Permission.HandleIncidents,
             Permission.ApproveGateways,
+            Permission.ManageExceptions,
             Permission.ExportReports,
         ],
         [UserRole.Administrator] = Enum.GetValues<Permission>(),

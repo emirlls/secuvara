@@ -62,6 +62,7 @@ internal static class ServerHost
         builder.Services.AddSingleton<MailDelivery>();
         builder.Services.AddSingleton<RecipientAdministration>();
         builder.Services.AddSingleton<SettingsAdministration>();
+        builder.Services.AddSingleton<RuleAdministration>();
         builder.Services.AddSingleton<IncidentHandling>();
         builder.Services.AddSingleton<Pentests>();
         builder.Services.AddSingleton<PentestReport>();

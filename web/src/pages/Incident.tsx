@@ -51,6 +51,16 @@ export function IncidentPage({ id }: { id: string }) {
                   {alerts.map((alert) => (
                     <Finding key={alert.id} alert={alert}>
                       {alerts.length > 1 && can('handleIncidents') && <Separate id={incident.id} alert={alert} />}
+                      {can('manageExceptions') && (
+                        <p>
+                          <Link
+                            href={exceptionLink(alert, incident.sourceIp)}
+                            aria-label={`${t('incident.except')}: ${alert.title}`}
+                          >
+                            {t('incident.except')}
+                          </Link>
+                        </p>
+                      )}
                     </Finding>
                   ))}
                 </section>
@@ -75,6 +85,13 @@ export function IncidentPage({ id }: { id: string }) {
       </Load>
     </>
   );
+}
+
+/** Fills in the form for an exception with what the finding is about. */
+export function exceptionLink(alert: Alert, sourceIp: string | null): string {
+  const user = alert.evidence?.[0]?.user;
+  const about: Record<string, string> = sourceIp ? { source: sourceIp } : user ? { user } : {};
+  return `/rules?${new URLSearchParams({ rule: alert.ruleId, ...about })}`;
 }
 
 function Fact({ name, children }: { name: string; children: React.ReactNode }) {

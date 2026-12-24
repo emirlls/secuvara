@@ -51,11 +51,11 @@
   <data name="BackupRefused" xml:space="preserve">
     <value>Yedek geri yüklenmedi. Dosya bozuk, Secuvara yedeği değil veya daha yeni bir sürümden. Verileriniz değişmedi.</value>
   </data>
-  <data name="BackupRestoreDescription" xml:space="preserve">
-    <value>Tüm verinin yerine bir yedeği koyar. Sunucuyu yeniden başlatır.</value>
-  </data>
   <data name="BackupRestored" xml:space="preserve">
     <value>Geri yüklendi. Önceki veriler, veri klasöründeki "backups" klasöründe duruyor. Yedek başka bir makineden geldiyse mail şifresini yeniden girin.</value>
+  </data>
+  <data name="BackupRestoreDescription" xml:space="preserve">
+    <value>Tüm verinin yerine bir yedeği koyar. Sunucuyu yeniden başlatır.</value>
   </data>
   <data name="BackupSavedFormat" xml:space="preserve">
     <value>{0} olarak kaydedildi. Dosya hesapları ve kanıtları içerir, güvenli bir yerde saklayın.</value>
@@ -123,11 +123,11 @@
   <data name="Daily" xml:space="preserve">
     <value>günlük</value>
   </data>
-  <data name="DataDeleteDescription" xml:space="preserve">
-    <value>Servisleri durdurur ve tüm veriyi siler. Programı kaldırmak veriyi silmez.</value>
-  </data>
   <data name="DataDeleted" xml:space="preserve">
     <value>Tüm veri silindi. Servisler durduruldu.</value>
+  </data>
+  <data name="DataDeleteDescription" xml:space="preserve">
+    <value>Servisleri durdurur ve tüm veriyi siler. Programı kaldırmak veriyi silmez.</value>
   </data>
   <data name="DataDescription" xml:space="preserve">
     <value>Saklanan veriyi yönetir.</value>
@@ -152,6 +152,60 @@
   </data>
   <data name="EvidenceFormat" xml:space="preserve">
     <value>Kanıt ({1} olayın ilk {0} tanesi):</value>
+  </data>
+  <data name="Exception" xml:space="preserve">
+    <value>İstisna</value>
+  </data>
+  <data name="ExceptionAddDescription" xml:space="preserve">
+    <value>Zararsız bir şeyi bir kuralın dışında bırakır. Verilenlerin hepsinin tutması gerekir.</value>
+  </data>
+  <data name="ExceptionAlreadyExpired" xml:space="preserve">
+    <value>Bitiş gelecekte olmalı.</value>
+  </data>
+  <data name="ExceptionBy" xml:space="preserve">
+    <value>Ekleyen</value>
+  </data>
+  <data name="ExceptionDescription" xml:space="preserve">
+    <value>Kuralların neyi dışarıda bıraktığını yönetir.</value>
+  </data>
+  <data name="ExceptionEnd" xml:space="preserve">
+    <value>Bitiş</value>
+  </data>
+  <data name="ExceptionExpired" xml:space="preserve">
+    <value>Süresi doldu</value>
+  </data>
+  <data name="ExceptionIdDescription" xml:space="preserve">
+    <value>İstisnanın listedeki numarası.</value>
+  </data>
+  <data name="ExceptionListDescription" xml:space="preserve">
+    <value>Tüm istisnaları listeler.</value>
+  </data>
+  <data name="ExceptionNotFoundFormat" xml:space="preserve">
+    <value>{0} numaralı istisna yok.</value>
+  </data>
+  <data name="ExceptionReason" xml:space="preserve">
+    <value>Gerekçe</value>
+  </data>
+  <data name="ExceptionReasonDescription" xml:space="preserve">
+    <value>Bunun neden zararsız olduğu.</value>
+  </data>
+  <data name="ExceptionRemoveDescription" xml:space="preserve">
+    <value>Bir istisnayı kaldırır.</value>
+  </data>
+  <data name="Exceptions" xml:space="preserve">
+    <value>İstisna</value>
+  </data>
+  <data name="ExceptionSourceDescription" xml:space="preserve">
+    <value>Bir adres veya ağ, örneğin 10.0.0.5 ya da 10.0.0.0/24.</value>
+  </data>
+  <data name="ExceptionTargetDescription" xml:space="preserve">
+    <value>Yol, dosya, hizmet veya donanım adresi. Sonunda * varsa böyle başlayan her şey.</value>
+  </data>
+  <data name="ExceptionUntilDescription" xml:space="preserve">
+    <value>İstisnanın bitişi, örneğin 2026-03-01T09:00. Verilmezse bitmez.</value>
+  </data>
+  <data name="ExceptionUserDescription" xml:space="preserve">
+    <value>Bir hesap. Başarısız girişlerde bu, birinin yazdığı metindir; adresle birlikte verin.</value>
   </data>
   <data name="FailureCertificateRefused" xml:space="preserve">
     <value>Posta sunucusunun sertifikasına güvenilmiyor ya da sertifika başka bir ada ait. Kendi sertifika otoriteniz varsa smtp.certificateAuthority ayarını yapın.</value>
@@ -240,6 +294,12 @@
   <data name="InvalidAddressFormat" xml:space="preserve">
     <value>"{0}" bir e-posta adresi değil.</value>
   </data>
+  <data name="InvalidExceptionSource" xml:space="preserve">
+    <value>Bu bir adres veya ağ değil. Ağlar /16'dan (IPv6: /48) büyük olamaz.</value>
+  </data>
+  <data name="InvalidExceptionTarget" xml:space="preserve">
+    <value>Kullanıcı veya hedef geçerli değil. * yalnızca sonda olabilir, tek başına olamaz.</value>
+  </data>
   <data name="InvalidJoinCode" xml:space="preserve">
     <value>Bu, eksiksiz bir kod değil. Sunucuda şununla kod oluşturun: secuvara sensors add &lt;ad&gt;</value>
   </data>
@@ -273,6 +333,9 @@
   <data name="InvalidServerAddressFormat" xml:space="preserve">
     <value>{0} bir adres değil. Örnekler: 10.0.0.5, secuvara.example:8471</value>
   </data>
+  <data name="InvalidThreshold" xml:space="preserve">
+    <value>Sayı 2-200, süre 1-60 dakika arasında olmalı.</value>
+  </data>
   <data name="InvalidTimeFormat" xml:space="preserve">
     <value>"{0}" bir zaman değil. 2026-03-01T09:00 gibi yazın.</value>
   </data>
@@ -294,6 +357,12 @@
   <data name="JoinDescription" xml:space="preserve">
     <value>Bu makineyi başka bir makinedeki Secuvara sunucusunun izlemesini sağlar.</value>
   </data>
+  <data name="JoinedElsewhere" xml:space="preserve">
+    <value>Bu makineyi başka yerdeki bir sunucu izliyor. Bu komutu orada kullanın. Bkz: secuvara status</value>
+  </data>
+  <data name="JoinedFormat" xml:space="preserve">
+    <value>Bu makine artık {0} adresine rapor veriyor; oradaki adı {1}.</value>
+  </data>
   <data name="JoinInstructionsFormat" xml:space="preserve">
     <value>{0} dakika içinde diğer makinede, bu sunucunun adresiyle ve yönetici olarak şunu çalıştırın</value>
   </data>
@@ -302,12 +371,6 @@
   </data>
   <data name="JoinServerUnreachableFormat" xml:space="preserve">
     <value>{0} adresindeki sunucuya ulaşılamıyor, sensörleri dinlemiyor ya da kodu oluşturan sunucu değil.</value>
-  </data>
-  <data name="JoinedElsewhere" xml:space="preserve">
-    <value>Bu makineyi başka yerdeki bir sunucu izliyor. Bu komutu orada kullanın. Bkz: secuvara status</value>
-  </data>
-  <data name="JoinedFormat" xml:space="preserve">
-    <value>Bu makine artık {0} adresine rapor veriyor; oradaki adı {1}.</value>
   </data>
   <data name="JsonOptionDescription" xml:space="preserve">
     <value>Sonucu JSON olarak yazar.</value>
@@ -414,6 +477,12 @@
   <data name="Never" xml:space="preserve">
     <value>hiçbir zaman</value>
   </data>
+  <data name="NoExceptionReason" xml:space="preserve">
+    <value>Bunun neden zararsız olduğunu en çok 500 karakterle yazın.</value>
+  </data>
+  <data name="NoExceptions" xml:space="preserve">
+    <value>İstisna yok.</value>
+  </data>
   <data name="NoIncidents" xml:space="preserve">
     <value>Olay yok.</value>
   </data>
@@ -429,17 +498,20 @@
   <data name="NoSensors" xml:space="preserve">
     <value>Bu sunucuya başka makine rapor vermiyor. Şununla ekleyin: secuvara sensors add &lt;ad&gt;</value>
   </data>
-  <data name="NoUsers" xml:space="preserve">
-    <value>Henüz kullanıcı yok. İlkini "secuvara user setup-code" ile oluşturun.</value>
-  </data>
   <data name="NotAcceptedFormat" xml:space="preserve">
     <value>{0} adresine ulaşılamıyor ya da bu makineyi artık kabul etmiyor</value>
+  </data>
+  <data name="NothingExcepted" xml:space="preserve">
+    <value>Kaynak, kullanıcı veya hedef belirtin. Kuralı tümüyle susturmak için kapatın.</value>
   </data>
   <data name="NotJoined" xml:space="preserve">
     <value>Bu makine başka yerdeki bir sunucuya rapor vermiyor.</value>
   </data>
   <data name="NotListening" xml:space="preserve">
     <value>Bu sunucu diğer makineleri dinlemiyor. secuvara.json dosyasının "sensors" bölümünde adresi verip sunucuyu yeniden başlatın. README nasıl yapılacağını anlatır.</value>
+  </data>
+  <data name="NoUsers" xml:space="preserve">
+    <value>Henüz kullanıcı yok. İlkini "secuvara user setup-code" ile oluşturun.</value>
   </data>
   <data name="Outcome" xml:space="preserve">
     <value>Sonuç</value>
@@ -504,11 +576,11 @@
   <data name="PentestOutputDescription" xml:space="preserve">
     <value>Karneyi HTML olarak bu dosyaya yaz.</value>
   </data>
-  <data name="PentestRemoveDescription" xml:space="preserve">
-    <value>Bir testi kaldır. Olayları etiketsiz olarak kalır.</value>
-  </data>
   <data name="PentestRemoved" xml:space="preserve">
     <value>Test kaldırıldı.</value>
+  </data>
+  <data name="PentestRemoveDescription" xml:space="preserve">
+    <value>Bir testi kaldır. Olayları etiketsiz olarak kalır.</value>
   </data>
   <data name="PentestShowDescription" xml:space="preserve">
     <value>Bir testin karnesini göster.</value>
@@ -558,11 +630,11 @@
   <data name="RecipientNotFoundFormat" xml:space="preserve">
     <value>{0} adresli bir alıcı yok.</value>
   </data>
-  <data name="RecipientRemoveDescription" xml:space="preserve">
-    <value>Bir alıcıyı, henüz gönderilmemiş postalarıyla birlikte kaldırır.</value>
-  </data>
   <data name="RecipientRemoved" xml:space="preserve">
     <value>Alıcı kaldırıldı.</value>
+  </data>
+  <data name="RecipientRemoveDescription" xml:space="preserve">
+    <value>Bir alıcıyı, henüz gönderilmemiş postalarıyla birlikte kaldırır.</value>
   </data>
   <data name="RecipientSetDescription" xml:space="preserve">
     <value>Alıcı ekler ya da değiştirir. Verilmeyen değerler olduğu gibi kalır.</value>
@@ -609,23 +681,44 @@
   <data name="Rule" xml:space="preserve">
     <value>Kural</value>
   </data>
+  <data name="RuleCountDescription" xml:space="preserve">
+    <value>Alarm için gereken sayı, 2-200.</value>
+  </data>
   <data name="RuleDisableDescription" xml:space="preserve">
     <value>Bir kuralı kapatır.</value>
   </data>
   <data name="RuleEnableDescription" xml:space="preserve">
     <value>Bir kuralı açar.</value>
   </data>
+  <data name="RuleHasNoThreshold" xml:space="preserve">
+    <value>Bu kural saymaz, bu yüzden eşiği yok.</value>
+  </data>
   <data name="RuleIdDescription" xml:space="preserve">
     <value>Kuralın kimliği, örneğin AUTH-001.</value>
   </data>
+  <data name="RuleMinutesDescription" xml:space="preserve">
+    <value>Kaç dakika içinde, 1-60.</value>
+  </data>
   <data name="RuleNotFoundFormat" xml:space="preserve">
     <value>{0} adlı kural yok.</value>
+  </data>
+  <data name="RuleResetDescription" xml:space="preserve">
+    <value>Kuralın kendi eşiğine döner.</value>
   </data>
   <data name="RulesDescription" xml:space="preserve">
     <value>Tespit kurallarını gösterir, açar ve kapatır.</value>
   </data>
   <data name="RulesListDescription" xml:space="preserve">
     <value>Tüm kuralları listeler.</value>
+  </data>
+  <data name="RuleThresholdDescription" xml:space="preserve">
+    <value>Alarm için ne kadarının gerektiğini değiştirir.</value>
+  </data>
+  <data name="RuleThresholdFormat" xml:space="preserve">
+    <value>{1} dk içinde {0}</value>
+  </data>
+  <data name="RuleThresholdUsage" xml:space="preserve">
+    <value>Ya --count ile --minutes ya da --reset verin.</value>
   </data>
   <data name="Saved" xml:space="preserve">
     <value>Kaydedildi.</value>
@@ -651,11 +744,11 @@
   <data name="SelfTestNoRuleFormat" xml:space="preserve">
     <value>{0} içinde görüldü ama hiçbir kural çalışmadı. Kural kapalı olabilir.</value>
   </data>
-  <data name="SelfTestNoWebsite" xml:space="preserve">
-    <value>Port 80 veya 443'te yanıt veren web sunucusu olmadığı için sınanacak bir şey yok.</value>
-  </data>
   <data name="SelfTestNotLeft" xml:space="preserve">
     <value>İz bırakılamadı; bu yüzden Secuvara hakkında bir şey söylemiyor.</value>
+  </data>
+  <data name="SelfTestNoWebsite" xml:space="preserve">
+    <value>Port 80 veya 443'te yanıt veren web sunucusu olmadığı için sınanacak bir şey yok.</value>
   </data>
   <data name="SelfTestReplaced" xml:space="preserve">
     <value>Bu arada başka bir öz sınama başlatıldı.</value>
@@ -845,6 +938,12 @@
   </data>
   <data name="TestSentFormat" xml:space="preserve">
     <value>Posta sunucusu {0} adresine deneme postasını kabul etti.</value>
+  </data>
+  <data name="Threshold" xml:space="preserve">
+    <value>Eşik</value>
+  </data>
+  <data name="TooManyExceptions" xml:space="preserve">
+    <value>Zaten 200 istisna var. Önce eski birini kaldırın.</value>
   </data>
   <data name="TooManyPentests" xml:space="preserve">
     <value>Çok fazla test veya eylem var. En çok 100 test ve her birinde 500 eylem olabilir.</value>

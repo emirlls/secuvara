@@ -80,7 +80,7 @@ public sealed class EventIngestion(
         }
     }
 
-    /// <summary>Applies a change of the enabled rules from the next event on.</summary>
+    /// <summary>Applies a change of the rules from the next event on.</summary>
     public async Task ReloadRulesAsync(CancellationToken cancellationToken)
     {
         await _lock.WaitAsync(cancellationToken);
@@ -144,15 +144,15 @@ public sealed class EventIngestion(
             return existing;
         }
 
-        var disabled = (await settings.GetAsync(cancellationToken)).Values.DisabledRules;
-        _enabledRules = [.. rules.Rules.Where(rule => !disabled.Contains(rule.Id))];
+        var values = (await settings.GetAsync(cancellationToken)).Values;
+        _enabledRules = rules.FindEnabled(values);
         var memory = _enabledRules
             .Select(rule => rule.Condition.Within > rule.Cooldown ? rule.Condition.Within : rule.Cooldown)
             .DefaultIfEmpty(TimeSpan.Zero)
             .Max();
 
         var history = await store.LoadHistoryAsync(sensorId, memory, timeProvider.GetUtcNow(), cancellationToken);
-        var engine = new DetectionEngine(_enabledRules);
+        var engine = new DetectionEngine(_enabledRules, values.RuleExceptions);
 
         engine.Restore(history.Events, history.Alerts);
         return _engines[sensorId] = engine;
