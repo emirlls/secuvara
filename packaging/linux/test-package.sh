@@ -70,6 +70,11 @@ wait_for "files/autostart: Working"
 wait_for "files/web: Working"
 wait_for "firewall/linux: Working"
 
+step "Test itself"
+# Succeeds when every trace that this machine allows was noticed.
+secuvara selftest || fail "the self-test failed"
+secuvara incidents list | grep -F 'No incidents' > /dev/null || fail "the self-test became an incident"
+
 step "Notice an intrusion"
 useradd --create-home mallory
 usermod --append --groups sudo mallory

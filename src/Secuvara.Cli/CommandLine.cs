@@ -28,6 +28,8 @@ internal static class CommandLine
             SmtpCommand.Create(endpoint, machine.ReadSecret),
             RecipientCommand.Create(endpoint),
             ReportCommand.Create(endpoint),
+            PentestCommand.Create(endpoint),
+            SelfTestCommand.Create(endpoint, machine),
             BackupCommand.Create(endpoint, machine),
             ServiceCommand.Create(machine),
             DataCommand.Create(machine),

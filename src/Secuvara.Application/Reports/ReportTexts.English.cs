@@ -1,7 +1,9 @@
 using System.Globalization;
+using Secuvara.Application.Testing;
 using Secuvara.Domain.Detection;
 using Secuvara.Domain.Incidents;
 using Secuvara.Domain.Sensors;
+using Secuvara.Domain.Testing;
 using Level = Secuvara.Domain.Detection.Severity;
 
 namespace Secuvara.Application.Reports;
@@ -38,6 +40,36 @@ internal sealed partial record ReportTexts
             [SourceState.PermissionDenied] = "{0}: the sensor is not allowed to read it.",
             [SourceState.NotFound] = "{0}: does not exist on this machine.",
             [SourceState.Failed] = "{0}: reading failed. The log of the sensor says why.",
+        },
+        AttackKinds = new Dictionary<AttackKind, string>
+        {
+            [AttackKind.PortScan] = "Port scan",
+            [AttackKind.PasswordGuessing] = "Password guessing",
+            [AttackKind.WebScan] = "Website scan",
+            [AttackKind.SqlInjection] = "SQL injection",
+            [AttackKind.PathTraversal] = "Path traversal",
+            [AttackKind.SensitiveFile] = "Request for a sensitive file",
+            [AttackKind.FileUpload] = "File upload",
+            [AttackKind.CommandExecution] = "Command execution",
+            [AttackKind.NewAdministrator] = "New administrator",
+            [AttackKind.Autostart] = "New service or scheduled task",
+            [AttackKind.GatewaySpoofing] = "Gateway spoofing (ARP)",
+            [AttackKind.LogClearing] = "Clearing of logs",
+            [AttackKind.Other] = "Other",
+        },
+        ActionOutcomes = new Dictionary<ActionOutcome, string>
+        {
+            [ActionOutcome.Detected] = "Detected",
+            [ActionOutcome.OnlyOthers] = "Only something else noticed",
+            [ActionOutcome.Missed] = "Missed",
+            [ActionOutcome.Waiting] = "Too early to say",
+        },
+        MissReasons = new Dictionary<MissReason, string>
+        {
+            [MissReason.NoRule] = "No rule looks for this.",
+            [MissReason.RuleOff] = "The rule for this is turned off now.",
+            [MissReason.SourceOff] = "No log with traces of this can be read now.",
+            [MissReason.DataDeleted] = "Too old to judge: incidents of that time have been deleted.",
         },
         Severity = "Severity",
         Incident = "Incident",
@@ -82,6 +114,19 @@ internal sealed partial record ReportTexts
         VisibilityLost = "Times Secuvara lost sight of something in this period: {0}.",
         OnlyWatchedSources = "Secuvara only sees attacks that leave a trace in what it watches.",
         DigestHint = "This report also comes when nothing happened. If it stops coming, check whether Secuvara is running.",
+        AuthorizedTest = "Authorized test",
+        PentestTitle = "Penetration test score card",
+        PentestName = "Test",
+        PentestPeriod = "Period",
+        PentestSources = "Allowed sources",
+        PentestAuthorizedBy = "Authorized by",
+        PentestScore = "Detected: {1} of {0} actions.",
+        PentestNothingToJudge = "There is nothing to judge yet. Add the list of actions from the testers.",
+        PentestTime = "Time",
+        PentestAction = "Action",
+        PentestResult = "Result",
+        PentestBasis = "Based on",
+        PentestLimits = "Secuvara cannot know what it missed. This compares the list of the testers with alerts at the same time, give or take five minutes. An action that is not on the list is not counted.",
         TestSubject = "Test",
         TestBody = "Secuvara can send mail to this address.",
     };

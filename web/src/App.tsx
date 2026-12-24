@@ -10,6 +10,8 @@ import { IncidentsPage } from './pages/Incidents';
 import { MailPage } from './pages/Mail';
 import { NetworkPage } from './pages/Network';
 import { OverviewPage } from './pages/Overview';
+import { PentestPage } from './pages/Pentest';
+import { PentestsPage } from './pages/Pentests';
 import { ReportsPage } from './pages/Reports';
 import { RulesPage } from './pages/Rules';
 import { SettingsPage } from './pages/Settings';
@@ -31,6 +33,7 @@ const pages: Page[] = [
   { path: '/network', title: 'nav.network', permission: 'viewIncidents', content: <NetworkPage /> },
   { path: '/reports', title: 'nav.reports', permission: 'viewIncidents', content: <ReportsPage /> },
   { path: '/coverage', title: 'nav.coverage', permission: 'viewIncidents', content: <CoveragePage /> },
+  { path: '/pentests', title: 'nav.pentests', permission: 'viewIncidents', content: <PentestsPage /> },
   { path: '/rules', title: 'nav.rules', permission: 'viewIncidents', content: <RulesPage /> },
   { path: '/mail', title: 'nav.mail', permission: 'manageSettings', content: <MailPage /> },
   { path: '/settings', title: 'nav.settings', permission: 'manageSettings', content: <SettingsPage /> },
@@ -91,8 +94,8 @@ export function App() {
 function Panel({ user, path }: { user: SessionUser; path: string }) {
   const { t } = useTexts();
   const mayOpen = (page: Page) => !page.permission || user.permissions.includes(page.permission);
-  const incidentId = /^\/incidents\/(\d+)$/.exec(path)?.[1];
-  const page = pages.find((candidate) => candidate.path === (incidentId ? '/incidents' : path));
+  const [, list, id] = /^(\/incidents|\/pentests)\/(\d+)$/.exec(path) ?? [];
+  const page = pages.find((candidate) => candidate.path === (list ?? path));
   const title = t(page?.title ?? 'app.notFound');
 
   useEffect(() => {
@@ -131,8 +134,10 @@ function Panel({ user, path }: { user: SessionUser; path: string }) {
           <p>{t('app.notFound')}</p>
         ) : !mayOpen(page) ? (
           <p>{t('app.noPermission')}</p>
-        ) : incidentId ? (
-          <IncidentPage key={incidentId} id={incidentId} />
+        ) : id && list === '/incidents' ? (
+          <IncidentPage key={id} id={id} />
+        ) : id && list === '/pentests' ? (
+          <PentestPage key={id} id={id} />
         ) : (
           page.content
         )}

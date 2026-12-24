@@ -1,0 +1,52 @@
+namespace Secuvara.Domain.Testing;
+
+/// <summary>What testers call their actions, in words that can be compared with rules.</summary>
+public enum AttackKind
+{
+    PortScan = 0,
+    PasswordGuessing = 1,
+    WebScan = 2,
+    SqlInjection = 3,
+    PathTraversal = 4,
+    SensitiveFile = 5,
+    FileUpload = 6,
+    CommandExecution = 7,
+    NewAdministrator = 8,
+
+    /// <summary>A new service or scheduled task.</summary>
+    Autostart = 9,
+    GatewaySpoofing = 10,
+    LogClearing = 11,
+
+    /// <summary>Something that no rule looks for.</summary>
+    Other = 12,
+}
+
+public static class AttackKinds
+{
+    private static readonly Dictionary<AttackKind, Traits> s_traits = new()
+    {
+        [AttackKind.PortScan] = new(["SCAN-001"], ["firewall/"]),
+        [AttackKind.PasswordGuessing] = new(["AUTH-001", "AUTH-002", "AUTH-003"], ["journal/sshd", "eventlog/Security"]),
+        [AttackKind.WebScan] = new(["WEB-001", "WEB-002"], ["web/"]),
+        [AttackKind.SqlInjection] = new(["WEB-003"], ["web/"]),
+        [AttackKind.PathTraversal] = new(["WEB-004"], ["web/"]),
+        [AttackKind.SensitiveFile] = new(["WEB-005"], ["web/"]),
+        [AttackKind.FileUpload] = new(["HOST-005", "WEB-006"], ["files/web", "web/"]),
+        [AttackKind.CommandExecution] = new(["HOST-004"], ["processes/webserver"]),
+        [AttackKind.NewAdministrator] = new(["HOST-001"], ["journal/accounts", "eventlog/Security"]),
+        [AttackKind.Autostart] = new(["HOST-002", "HOST-003"], ["files/autostart", "eventlog/System"]),
+        [AttackKind.GatewaySpoofing] = new(["ARP-001", "ARP-002", "ARP-003"], ["net/"]),
+        [AttackKind.LogClearing] = new(["SELF-002"], ["eventlog/Security"]),
+        [AttackKind.Other] = new([], []),
+    };
+
+    /// <summary>The rules that are meant to find it.</summary>
+    public static IReadOnlyList<string> RulesFor(AttackKind kind) => s_traits[kind].Rules;
+
+    /// <summary>Whether a source of the sensor can contain its traces.</summary>
+    public static bool IsSourceOf(AttackKind kind, string source) =>
+        s_traits[kind].Sources.Any(prefix => source.StartsWith(prefix, StringComparison.Ordinal));
+
+    private sealed record Traits(string[] Rules, string[] Sources);
+}

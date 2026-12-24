@@ -1,7 +1,9 @@
 using System.Globalization;
+using Secuvara.Application.Testing;
 using Secuvara.Domain.Detection;
 using Secuvara.Domain.Incidents;
 using Secuvara.Domain.Sensors;
+using Secuvara.Domain.Testing;
 using Level = Secuvara.Domain.Detection.Severity;
 
 namespace Secuvara.Application.Reports;
@@ -38,6 +40,36 @@ internal sealed partial record ReportTexts
             [SourceState.PermissionDenied] = "{0}: sensörün okuma yetkisi yok.",
             [SourceState.NotFound] = "{0}: bu makinede yok.",
             [SourceState.Failed] = "{0}: okuma başarısız. Nedeni sensörün günlüğünde yazar.",
+        },
+        AttackKinds = new Dictionary<AttackKind, string>
+        {
+            [AttackKind.PortScan] = "Port taraması",
+            [AttackKind.PasswordGuessing] = "Parola denemesi",
+            [AttackKind.WebScan] = "Web sitesi taraması",
+            [AttackKind.SqlInjection] = "SQL injection",
+            [AttackKind.PathTraversal] = "Dizin aşımı",
+            [AttackKind.SensitiveFile] = "Hassas dosya isteği",
+            [AttackKind.FileUpload] = "Dosya yükleme",
+            [AttackKind.CommandExecution] = "Komut çalıştırma",
+            [AttackKind.NewAdministrator] = "Yeni yönetici",
+            [AttackKind.Autostart] = "Yeni servis veya zamanlanmış görev",
+            [AttackKind.GatewaySpoofing] = "Ağ geçidi taklidi (ARP)",
+            [AttackKind.LogClearing] = "Log temizleme",
+            [AttackKind.Other] = "Diğer",
+        },
+        ActionOutcomes = new Dictionary<ActionOutcome, string>
+        {
+            [ActionOutcome.Detected] = "Yakalandı",
+            [ActionOutcome.OnlyOthers] = "Yalnızca başka bir şey fark edildi",
+            [ActionOutcome.Missed] = "Kaçırıldı",
+            [ActionOutcome.Waiting] = "Henüz belli değil",
+        },
+        MissReasons = new Dictionary<MissReason, string>
+        {
+            [MissReason.NoRule] = "Bunu arayan bir kural yok.",
+            [MissReason.RuleOff] = "Bunun kuralı şu anda kapalı.",
+            [MissReason.SourceOff] = "Bunun izini taşıyan bir log şu anda okunamıyor.",
+            [MissReason.DataDeleted] = "Değerlendirmek için çok eski: o dönemin olayları silindi.",
         },
         Severity = "Önem",
         Incident = "Olay",
@@ -82,6 +114,19 @@ internal sealed partial record ReportTexts
         VisibilityLost = "Bu dönemde görüşün kaybolduğu olay sayısı: {0}.",
         OnlyWatchedSources = "Secuvara yalnızca izlediği kaynaklarda iz bırakan saldırıları görebilir.",
         DigestHint = "Bu rapor hiçbir şey olmasa da gelir. Gelmemeye başlarsa Secuvara'nın çalışıp çalışmadığını kontrol edin.",
+        AuthorizedTest = "İzinli test",
+        PentestTitle = "Pentest karnesi",
+        PentestName = "Test",
+        PentestPeriod = "Dönem",
+        PentestSources = "İzinli kaynaklar",
+        PentestAuthorizedBy = "İzin veren",
+        PentestScore = "{0} eylemden {1} tanesi yakalandı.",
+        PentestNothingToJudge = "Henüz değerlendirilecek bir şey yok. Test ekibinin eylem listesini ekleyin.",
+        PentestTime = "Zaman",
+        PentestAction = "Eylem",
+        PentestResult = "Sonuç",
+        PentestBasis = "Dayanak",
+        PentestLimits = "Secuvara neyi kaçırdığını kendiliğinden bilemez. Bu karne, test ekibinin listesini aynı andaki alarmlarla beş dakikalık payla karşılaştırır. Listede olmayan eylem sayılmaz.",
         TestSubject = "Deneme",
         TestBody = "Secuvara bu adrese posta gönderebiliyor.",
     };

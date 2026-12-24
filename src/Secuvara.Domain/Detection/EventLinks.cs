@@ -9,6 +9,8 @@ namespace Secuvara.Domain.Detection;
 /// </summary>
 public static class EventLinks
 {
+    private const string AddressPrefix = "ip:";
+
     /// <summary>In these events the account really did something, instead of only being named.</summary>
     private static readonly HashSet<string> s_actions =
     [
@@ -25,7 +27,12 @@ public static class EventLinks
         [.. new[] { Address(securityEvent), Account(securityEvent), File(securityEvent) }.OfType<string>()];
 
     public static string? Address(SecurityEvent securityEvent) =>
-        securityEvent.SourceIp is { } address ? $"ip:{address}" : null;
+        securityEvent.SourceIp is { } address ? AddressPrefix + address : null;
+
+    /// <summary>Returns the addresses among some links.</summary>
+    public static IReadOnlyList<string> FindAddresses(IEnumerable<string> links) =>
+        [.. links.Where(link => link.StartsWith(AddressPrefix, StringComparison.Ordinal))
+            .Select(link => link[AddressPrefix.Length..])];
 
     public static string? Account(SecurityEvent securityEvent)
     {

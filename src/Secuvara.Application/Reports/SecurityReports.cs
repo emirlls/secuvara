@@ -91,7 +91,7 @@ public sealed class SecurityReports(
         return Csv.Write(texts.CsvSeparator, [
             [
                 "ID", texts.Incident, texts.Severity, texts.Status, texts.Outcome, texts.Source, texts.Host,
-                $"{texts.FirstSeen} (UTC)", $"{texts.LastSeen} (UTC)", texts.Rules,
+                $"{texts.FirstSeen} (UTC)", $"{texts.LastSeen} (UTC)", texts.Rules, texts.AuthorizedTest,
             ],
             .. (await incidents.ListActiveAsync(period, cancellationToken)).Select(IReadOnlyList<string> (summary) =>
             [
@@ -105,6 +105,7 @@ public sealed class SecurityReports(
                 FormatForSpreadsheet(summary.Incident.FirstSeenAtUtc),
                 FormatForSpreadsheet(summary.Incident.LastSeenAtUtc),
                 string.Join(' ', summary.RuleIds),
+                summary.Pentest?.Name ?? string.Empty,
             ]),
         ]);
     }

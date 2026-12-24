@@ -98,6 +98,11 @@ Expect 'open ports' (($open | ForEach-Object { "$($_.LocalAddress):$($_.LocalPor
 Invoke-Secuvara 0 user, setup-code | Out-Null
 if ([Environment]::GetEnvironmentVariable('PATH', 'Machine') -notlike "*$programs*") { Fail 'The program is not in PATH' }
 
+Step 'Test itself'
+$selfTest = Invoke-Secuvara 0 selftest | Out-String
+Write-Host $selfTest
+if (-not $selfTest.Contains('eventlog/Security')) { Fail 'The refused login of the self-test was not noticed' }
+
 Step 'Notice an intrusion'
 $password = "Aa1!$([Guid]::NewGuid())".Substring(0, 14)
 net.exe user mallory $password /add | Out-Null

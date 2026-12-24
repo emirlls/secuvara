@@ -24,6 +24,9 @@ public sealed partial class ReportTextsTests
             Assert.Equal(english.Statuses.Keys, translated.Statuses.Keys);
             Assert.Equal(english.Outcomes.Keys, translated.Outcomes.Keys);
             Assert.Equal(english.BlindSources.Keys, translated.BlindSources.Keys);
+            Assert.Equal(english.AttackKinds.Keys, translated.AttackKinds.Keys);
+            Assert.Equal(english.ActionOutcomes.Keys, translated.ActionOutcomes.Keys);
+            Assert.Equal(english.MissReasons.Keys, translated.MissReasons.Keys);
         }
     }
 

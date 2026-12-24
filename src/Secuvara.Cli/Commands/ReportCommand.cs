@@ -1,6 +1,5 @@
 using System.CommandLine;
 using System.Globalization;
-using System.Text;
 using Secuvara.Cli.Resources;
 using Secuvara.Contracts.Ipc;
 using Secuvara.Contracts.Ipc.V1;
@@ -65,29 +64,14 @@ internal static class ReportCommand
                         Detail = Enum.Parse<DetailLevel>(result.GetRequiredValue(detail), ignoreCase: true),
                     },
                     options),
-                reply => result.GetValue(output) is { } path ? Save(path, reply.Content, reportFormat) : reply.Content,
+                reply => result.GetValue(output) is { } path
+                    ? TextFile.Save(path, reply.Content, withMark: reportFormat == ReportFormat.Csv)
+                    : reply.Content,
                 cancellationToken,
                 timeout: s_timeout);
         });
 
         return command;
-    }
-
-    private static string Save(string path, string content, ReportFormat format)
-    {
-        // Spreadsheets need the mark at the start to recognize the encoding.
-        var encoding = new UTF8Encoding(encoderShouldEmitUTF8Identifier: format == ReportFormat.Csv);
-
-        try
-        {
-            File.WriteAllText(path, content, encoding);
-        }
-        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or ArgumentException)
-        {
-            throw new RefusedException(ExitCode.InvalidValue, Text.CannotWriteFile(path));
-        }
-
-        return Text.ReportSaved(Path.GetFullPath(path));
     }
 
     private static int? ParseDays(string? period) =>

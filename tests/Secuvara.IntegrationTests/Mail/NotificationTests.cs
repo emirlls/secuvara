@@ -1,5 +1,6 @@
 using Secuvara.Application.Incidents;
 using Secuvara.Application.Mail;
+using Secuvara.Application.Testing;
 using Secuvara.Domain.Detection;
 using Secuvara.Domain.Events;
 using Secuvara.Domain.Incidents;
@@ -25,6 +26,20 @@ public sealed class NotificationTests : MailTestBase
         Assert.Contains("What to do", english.HtmlBody, StringComparison.Ordinal);
         Assert.Contains("Ne yapmalı", turkish.TextBody, StringComparison.Ordinal);
         Assert.Contains("https://secuvara.example.com:8470/incidents/1", english.TextBody, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Incidents_of_an_authorized_test_are_mailed_with_a_label()
+    {
+        await AddRecipientAsync("a@example.com");
+        await Get<Pentests>().SaveAsync(
+            Admin, id: null, new PentestValues("Yearly test", Start, Start.AddDays(1), [Attacker]), Token);
+        await AttackAsync();
+        await RunMailAsync();
+
+        var mail = Assert.Single(Smtp.Mails);
+        Assert.StartsWith("[Secuvara] Authorized test, Medium:", mail.Subject, StringComparison.Ordinal);
+        Assert.Contains("Yearly test", mail.TextBody, StringComparison.Ordinal);
     }
 
     [Fact]

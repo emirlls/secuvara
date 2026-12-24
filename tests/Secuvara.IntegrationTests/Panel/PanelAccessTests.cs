@@ -131,7 +131,7 @@ public sealed partial class PanelAccessTests : PanelTestBase
         // Values that match nothing, so that no request changes anything.
         var url = RouteParameter().Replace(path, match => match.Value switch
         {
-            "{id:long}" => "999999",
+            "{id:long}" or "{actionId:long}" => "999999",
             "{id:guid}" or "{alertId:guid}" => $"{Guid.NewGuid()}",
             _ => "none",
         });

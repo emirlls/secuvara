@@ -1,4 +1,4 @@
-import { type Coverage, useApi } from '../api';
+import { type Coverage, type SelfTest, useApi } from '../api';
 import { Load } from '../components/Feedback';
 import { useTexts } from '../i18n';
 
@@ -44,6 +44,46 @@ export function CoveragePage() {
           </>
         )}
       </Load>
+      <SelfTestSection />
     </>
+  );
+}
+
+const outcomeClass = { waiting: 'muted', noticed: 'good', missed: 'warning', nothingToTest: 'muted', failed: 'warning' };
+
+function SelfTestSection() {
+  const { t, formatTime } = useTexts();
+  const selfTest = useApi<SelfTest>('/self-test', 15);
+
+  return (
+    <section>
+      <h2>{t('selfTest.title')}</h2>
+      <p>{t('selfTest.intro')}</p>
+      <pre className="command">secuvara selftest</pre>
+      <Load from={selfTest}>
+        {({ test }) =>
+          test === null ? (
+            <p>{t('selfTest.never')}</p>
+          ) : (
+            <>
+              <p className="muted">
+                {t('selfTest.last', { time: formatTime(test.startedAt), name: test.startedBy })}
+              </p>
+              <ul className="rows">
+                {test.checks.map((check) => (
+                  <li key={check.kind}>
+                    <span>{t(`selfTest.${check.kind}`)}</span>
+                    <span className={outcomeClass[check.outcome]}>
+                      {t(`selfTest.${check.outcome}`)}
+                      {check.source && ` (${[check.source, ...check.ruleIds].join(', ')})`}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )
+        }
+      </Load>
+    </section>
   );
 }

@@ -10,6 +10,7 @@ using Secuvara.Application.Network;
 using Secuvara.Application.Reports;
 using Secuvara.Application.Sensors;
 using Secuvara.Application.Settings;
+using Secuvara.Application.Testing;
 using Secuvara.Application.Users;
 using Secuvara.Contracts.Ipc.V1;
 using Secuvara.Server.Panel;
@@ -27,6 +28,9 @@ internal sealed class ManagementService(
     MailAdministration mail,
     RecipientAdministration recipients,
     SecurityReports reports,
+    Pentests pentests,
+    PentestReport pentestReport,
+    SelfTests selfTests,
     BackupCreation backups,
     UserAdministration users,
     IUserAccounts accounts) : Management.ManagementBase
@@ -55,7 +59,7 @@ internal sealed class ManagementService(
             Incidents =
             {
                 found.Select(summary => MessageMapping.ToMessage(
-                    summary.Incident, rules.Describe(summary.RuleIds[0], request.Language).Title)),
+                    summary.Incident, rules.Describe(summary.RuleIds[0], request.Language).Title, summary.Pentest)),
             },
         };
     }
@@ -229,6 +233,61 @@ internal sealed class ManagementService(
                     context.CancellationToken),
             }
             : throw new RpcException(new Status(StatusCode.InvalidArgument, "The number of days is not allowed."));
+
+    public override async Task<ListPentestsReply> ListPentests(
+        ListPentestsRequest request, ServerCallContext context) => new()
+        {
+            Pentests = { (await pentests.ListAsync(context.CancellationToken)).Select(TestingMapping.ToMessage) },
+        };
+
+    public override async Task<CreatePentestReply> CreatePentest(
+        CreatePentestRequest request, ServerCallContext context)
+    {
+        if (request.Pentest is not { StartsAt: not null, EndsAt: not null } wanted)
+        {
+            throw new RpcException(new Status(StatusCode.InvalidArgument, "The test has no start or no end."));
+        }
+
+        var change = await pentests.SaveAsync(
+            ToActor(request.SystemUser), id: null, TestingMapping.ToValues(wanted), context.CancellationToken);
+        return new CreatePentestReply { Error = TestingMapping.ToMessage(change.Error), Id = change.Id };
+    }
+
+    public override async Task<RemovePentestReply> RemovePentest(
+        RemovePentestRequest request, ServerCallContext context) =>
+        await pentests.RemoveAsync(ToActor(request.SystemUser), request.Id, context.CancellationToken)
+            ? new RemovePentestReply()
+            : throw NotFound("test");
+
+    public override async Task<ImportPentestActionsReply> ImportPentestActions(
+        ImportPentestActionsRequest request, ServerCallContext context)
+    {
+        var import = await pentests.ImportAsync(
+            ToActor(request.SystemUser), request.Id, request.Text, context.CancellationToken);
+        return import.Error == Application.Testing.PentestError.NotFound
+            ? throw NotFound("test")
+            : TestingMapping.ToMessage(import);
+    }
+
+    public override async Task<PentestDetails> GetPentest(GetPentestRequest request, ServerCallContext context) =>
+        await pentests.JudgeAsync(request.Id, context.CancellationToken) is { } result
+            ? TestingMapping.ToMessage(result, pentestReport.Create(result, request.Language))
+            : throw NotFound("test");
+
+    public override async Task<SelfTest> StartSelfTest(StartSelfTestRequest request, ServerCallContext context) =>
+        TestingMapping.ToMessage(
+            await selfTests.StartAsync(ToActor(request.SystemUser), context.CancellationToken));
+
+    public override async Task<SelfTest> RecordSelfTest(RecordSelfTestRequest request, ServerCallContext context) =>
+        await selfTests.RecordAsync(
+            request.Id, TestingMapping.ToTraces(request.Traces), context.CancellationToken) is { } status
+            ? TestingMapping.ToMessage(status)
+            : throw NotFound("self-test");
+
+    public override async Task<SelfTest> GetSelfTest(GetSelfTestRequest request, ServerCallContext context) =>
+        await selfTests.FindLatestAsync(context.CancellationToken) is { } status
+            ? TestingMapping.ToMessage(status)
+            : throw NotFound("self-test");
 
     public override async Task CreateBackup(
         CreateBackupRequest request, IServerStreamWriter<BackupPart> responseStream, ServerCallContext context)

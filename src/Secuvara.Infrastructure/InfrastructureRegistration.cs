@@ -8,6 +8,7 @@ using Secuvara.Application.Incidents;
 using Secuvara.Application.Mail;
 using Secuvara.Application.Network;
 using Secuvara.Application.Settings;
+using Secuvara.Application.Testing;
 using Secuvara.Infrastructure.Mail;
 using Secuvara.Infrastructure.Rules;
 using Secuvara.Infrastructure.Storage;
@@ -40,6 +41,8 @@ public static class InfrastructureRegistration
         services.AddSingleton<INetworkStore, NetworkStore>();
         services.AddSingleton<IAuditLog, AuditLog>();
         services.AddSingleton<IRecipientStore, RecipientStore>();
+        services.AddSingleton<IPentestStore, PentestStore>();
+        services.AddSingleton<ISelfTestStore, SelfTestStore>();
         services.AddSingleton<IMailQueue, MailQueue>();
         services.AddSingleton<IMailPasswordStore, MailPasswordStore>();
         services.AddSingleton<IMailTransport, SmtpTransport>();

@@ -28,6 +28,7 @@ Both services start by themselves, now and after every restart. In a new termina
 secuvara status              # Are both services running, and which logs can be read?
 secuvara user setup-code     # Creates the first administrator, see "Web panel"
 secuvara network show        # Approve the gateway if its hardware address is right, see "Gateway"
+secuvara selftest            # Is a refused login and a suspicious request noticed? See "Prove that it works"
 ```
 
 Then set up [mail](#mail-and-reports). Nothing on the machine is changed besides the files of Secuvara: no port is open to the network, no firewall rule is added and no agent is installed elsewhere.
@@ -193,6 +194,51 @@ secuvara network approve 192.168.1.1 00:1a:2b:3c:4d:5e
 - On Linux, only SSH logins are covered, and only on systems that use the systemd journal.
 - Failed SSH public keys are ignored, because ordinary clients try several keys.
 
+## Prove that it works
+
+### Self-test
+
+```bash
+secuvara selftest
+```
+
+This leaves two harmless traces and waits until Secuvara has read them: one refused login of an account that does not exist, and one web request that looks like SQL injection. They go to the machine itself; there is no option for another address. The traces carry a random mark, so they never become incidents, mails or statistics. The page "Coverage" shows the last result.
+
+The command ends with exit code 9 when a trace was not noticed. On Windows, check that the audit policy "Logon" includes failures. A website that only answers to its own name may log the request somewhere else.
+
+The login test covers SSH on port 22 on Linux and a network login on Windows. One refused login is not an attack, so it only proves that the log is read. Port scans, changes on the machine and ARP are not tested, because that would change the machine or the network.
+
+### Penetration tests
+
+Enter an authorized test before it starts, in the panel on the page "Penetration tests" or on the command line:
+
+```bash
+secuvara pentest create "Yearly test" --from 2026-03-01T09:00 --to 2026-03-05T18:00 --source 203.0.113.0/28
+```
+
+Nothing is silenced. An incident is labelled "Authorized test" in the panel, mails and reports if it lies within that time and involves only those addresses. Everything else, such as a real attack at the same time, has no label.
+
+Afterwards, import what the testers did. Each line has a start, an end, a kind and a description:
+
+```text
+2026-03-01T09:00,2026-03-01T09:20,portScan,nmap -p- against the web server
+2026-03-01T10:05,2026-03-01T10:30,sqlInjection,sqlmap on /search
+```
+
+```bash
+secuvara pentest import 1 actions.csv
+secuvara pentest show 1 --output score-card.html
+```
+
+The score card says for every action whether a rule for that kind of attack fired, whether only something else was noticed, or whether it was missed, and often why. The kinds are `portScan`, `passwordGuessing`, `webScan`, `sqlInjection`, `pathTraversal`, `sensitiveFile`, `fileUpload`, `commandExecution`, `newAdministrator`, `autostart`, `gatewaySpoofing`, `logClearing` and `other`.
+
+Keep in mind when reading it:
+
+- Secuvara cannot know what it missed. An action that is not on the list is not counted.
+- Times may differ by five minutes. Alerts of the same kind within that time count for every matching action.
+- Traces on the machine, such as a new administrator, have no address. A change by a colleague at the same time counts as detected.
+- The reasons describe the present, for example that a rule is off now.
+
 ## Mail and reports
 
 Secuvara sends mail through the mail server of your company. Set it up in the panel or on the command line. The password is asked for or read from a pipe, never passed as an argument:
@@ -226,7 +272,7 @@ secuvara report generate --period 7d --lang tr --output report.html
 
 ## Web panel
 
-The panel shows incidents with their evidence, the network, reports, what Secuvara can and cannot see, rules, mail, settings, users and an audit log. It is available in English and Turkish, with a light and a dark theme.
+The panel shows incidents with their evidence, the network, reports, what Secuvara can and cannot see, rules, mail, settings, users, penetration tests and an audit log. It is available in English and Turkish, with a light and a dark theme.
 
 There is no default password. Create the first administrator with a code that only an administrator or root of the machine can request, then open the address it prints:
 
@@ -237,8 +283,8 @@ secuvara user setup-code
 | Role | May |
 |---|---|
 | Viewer | See incidents, without log excerpts |
-| Analyst | Also see evidence, change the status of incidents, write notes, approve gateways and download reports |
-| Administrator | Also manage settings, rules, mail and users, and read the audit log. Requires an authenticator app. |
+| Analyst | Also see evidence, change the status of incidents, write notes, approve gateways, enter the actions of testers and download reports |
+| Administrator | Also manage settings, rules, mail and users, allow penetration tests, and read the audit log. Requires an authenticator app. |
 
 The panel listens on `http://127.0.0.1:8470`. To change that, create `/etc/secuvara/secuvara.json` or `%ProgramData%\Secuvara\config\secuvara.json` and restart the server:
 
@@ -351,9 +397,10 @@ dotnet ef migrations add <Name> --project src/Secuvara.Infrastructure -o Storage
 | 3 | Permission denied |
 | 4 | The server cannot be reached, or a service is not running |
 | 5 | A value is not valid |
-| 6 | There is no such incident, rule, setting, gateway, user or recipient |
+| 6 | There is no such incident, rule, setting, gateway, user, recipient or penetration test |
 | 7 | The mail server did not accept a test mail |
-| 8 | Somebody did not confirm |
+| 8 | Somebody did not confirm, or another self-test started |
+| 9 | The self-test was not noticed, or a trace could not be left |
 
 ## License
 

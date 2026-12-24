@@ -181,7 +181,13 @@ public sealed class BackupCommandTests : IAsyncLifetime
 
     private async Task RunAsync(int expected, params string[] args)
     {
-        var machine = new LocalMachine(_ => Password, _ => _answer, _services, _test.DataDirectory);
+        var machine = LocalMachine.Current with
+        {
+            ReadSecret = _ => Password,
+            ReadLine = _ => _answer,
+            Services = _services,
+            DataDirectory = _test.DataDirectory,
+        };
         var actual = await CommandLine.RunAsync(args, _test.Endpoint, _output, _error, Token, machine);
 
         Assert.True(expected == actual, $"{string.Join(' ', args)}: {actual}\n{_error}");

@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Time.Testing;
 using Secuvara.Application.Detection;
 using Secuvara.Application.Incidents;
+using Secuvara.Application.Testing;
 using Secuvara.Domain.Detection;
 using Secuvara.Domain.Events;
 using Secuvara.Infrastructure;
@@ -191,6 +192,7 @@ public sealed class EventIngestionTests : IAsyncLifetime
         _services = new ServiceCollection()
             .AddSingleton<TimeProvider>(_time)
             .AddSingleton<EventIngestion>()
+            .AddSingleton<SelfTests>()
             .AddInfrastructure(_directory)
             .BuildServiceProvider();
         await _services.PrepareDatabaseAsync(Token);

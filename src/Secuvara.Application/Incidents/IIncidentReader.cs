@@ -2,6 +2,7 @@ using Secuvara.Domain.Detection;
 using Secuvara.Domain.Events;
 using Secuvara.Domain.Incidents;
 using Secuvara.Domain.Notifications;
+using Secuvara.Domain.Testing;
 
 namespace Secuvara.Application.Incidents;
 
@@ -41,8 +42,10 @@ public sealed record IncidentQuery(
 
 public sealed record IncidentPage(IReadOnlyList<IncidentSummary> Incidents, int Total);
 
+/// <param name="Incident">The incident itself.</param>
 /// <param name="RuleIds">Most serious first.</param>
-public sealed record IncidentSummary(Incident Incident, IReadOnlyList<string> RuleIds);
+/// <param name="Pentest">The authorized test it belongs to, or null for a real attack.</param>
+public sealed record IncidentSummary(Incident Incident, IReadOnlyList<string> RuleIds, Pentest? Pentest);
 
 /// <param name="Source">The log where the attack left its traces.</param>
 /// <param name="Host">The machine that was attacked.</param>
@@ -53,9 +56,11 @@ public sealed record TargetCount(string Source, string Host, int Incidents);
 /// <param name="Evidence">The events the alerts refer to, oldest first.</param>
 /// <param name="Activities">Oldest first.</param>
 /// <param name="Related">Other incidents of the same source, account or file, most recently active first.</param>
+/// <param name="Pentest">The authorized test it belongs to, or null for a real attack.</param>
 public sealed record IncidentDetails(
     Incident Incident,
     IReadOnlyList<Alert> Alerts,
     IReadOnlyList<SecurityEvent> Evidence,
     IReadOnlyList<IncidentActivity> Activities,
-    IReadOnlyList<IncidentSummary> Related);
+    IReadOnlyList<IncidentSummary> Related,
+    Pentest? Pentest);

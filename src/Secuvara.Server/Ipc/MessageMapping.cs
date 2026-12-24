@@ -71,7 +71,8 @@ internal static class MessageMapping
         return message;
     }
 
-    public static V1.Incident ToMessage(Domain.Incidents.Incident incident, string title)
+    public static V1.Incident ToMessage(
+        Domain.Incidents.Incident incident, string title, Domain.Testing.Pentest? pentest)
     {
         var message = new V1.Incident
         {
@@ -96,6 +97,11 @@ internal static class MessageMapping
             message.SourceIp = incident.SourceIp;
         }
 
+        if (pentest is not null)
+        {
+            message.Pentest = pentest.Name;
+        }
+
         return message;
     }
 
@@ -107,12 +113,12 @@ internal static class MessageMapping
 
         return new V1.IncidentDetails
         {
-            Incident = ToMessage(details.Incident, rules.Describe(mostSerious.RuleId, language).Title),
+            Incident = ToMessage(details.Incident, rules.Describe(mostSerious.RuleId, language).Title, details.Pentest),
             Alerts = { details.Alerts.Select(alert => ToMessage(alert, events, rules, language)) },
             Related =
             {
                 details.Related.Select(summary =>
-                    ToMessage(summary.Incident, rules.Describe(summary.RuleIds[0], language).Title)),
+                    ToMessage(summary.Incident, rules.Describe(summary.RuleIds[0], language).Title, summary.Pentest)),
             },
         };
     }
