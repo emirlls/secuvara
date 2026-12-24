@@ -4,6 +4,8 @@
 # Usage: show-failure.sh <file with the output>
 set -euo pipefail
 
+max_length=3800 # GitHub cuts off longer ones at the end, which is the interesting part.
+
 [ -e "$1" ] || exit 0
 output=$(sed -e 's/\x1b\[[0-9;]*[A-Za-z]//g' -e 's/\r//g' -e 's/%/%25/g' "$1")
 
@@ -17,5 +19,5 @@ failed=$(awk '
 if [ -n "$failed" ]; then
   echo "$failed"
 else
-  echo "::error title=End of the output::$(tail -n 80 <<< "$output" | awk '{ printf "%s%%0A", $0 }')"
+  echo "::error title=End of the output::$(tail -n 80 <<< "$output" | tail -c "$max_length" | awk '{ printf "%s%%0A", $0 }')"
 fi

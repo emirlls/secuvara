@@ -31,6 +31,26 @@ public sealed class StoryTests : PanelTestBase
         Assert.Equal(1, await CountAsync(client));
     }
 
+    // Both start with the first wrong password, so only the end says which one came first.
+    [Fact]
+    public async Task Findings_that_start_together_are_listed_in_the_order_in_which_they_were_made()
+    {
+        using var client = await PanelClient.SetUpAdministratorAsync(Server);
+        const int Attackers = 12;
+
+        await SendAsync("journal/sshd", [.. Enumerable.Range(1, Attackers).SelectMany(attacker =>
+        {
+            var (ip, user) = ($"203.0.113.{attacker}", $"user{attacker}");
+            return Enumerable.Range(0, 10).Select(i => Trace("auth.failure", 10 + i, ip, user))
+                .Append(Trace("auth.success", 30, ip, user));
+        })]);
+
+        for (var id = 1; id <= Attackers; id++)
+        {
+            Assert.Equal(["AUTH-001", "AUTH-003"], Rules(await client.GetAsync($"/api/incidents/{id}")));
+        }
+    }
+
     [Fact]
     public async Task Another_account_is_another_story()
     {

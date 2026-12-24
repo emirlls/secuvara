@@ -116,7 +116,8 @@ internal sealed class RotatingLog : IDisposable
     /// <summary>Reads everything that is new. <see cref="Position"/> includes what was returned last.</summary>
     public IEnumerable<(LogFile File, IReadOnlyList<LogLine> Lines)> ReadNew()
     {
-        foreach (var file in ActiveFiles.Reverse())
+        // Files that were written at the same time stay in the order in which they were found, oldest first.
+        foreach (var file in _files.Keys.Where(file => file.Content is not null).OrderBy(file => file.LastWriteTimeUtc).ToList())
         {
             while (file.ReadLines() is { Count: > 0 } lines)
             {
@@ -341,8 +342,8 @@ internal sealed class RotatingLog : IDisposable
     {
         var files = _files.Keys
             .Where(file => file.Offset > 0)
-            .OrderByDescending(file => file.LastWriteTimeUtc)
-            .Take(MaxSavedFiles)
+            .OrderBy(file => file.LastWriteTimeUtc)
+            .TakeLast(MaxSavedFiles)
             .Select(file => file.Position);
 
         Position = string.Create(

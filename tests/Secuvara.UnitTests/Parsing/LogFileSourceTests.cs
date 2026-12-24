@@ -156,6 +156,26 @@ public sealed class LogFileSourceTests : IDisposable
         Assert.Equal(Enumerable.Range(1, 3001), read);
     }
 
+    // The clock of Windows Server only moves on every few milliseconds.
+    [Fact]
+    public async Task Files_with_the_same_time_are_read_in_the_order_in_which_they_were_written()
+    {
+        Write(Log, 1);
+        string position;
+        await using (var reader = await OpenAsync())
+        {
+            position = reader.Position;
+        }
+
+        Write(Log, 3);
+        Compress(Log, Log + ".1.gz");
+        Write(Log, 1);
+        File.SetLastWriteTimeUtc(Log, File.GetLastWriteTimeUtc(Log + ".1.gz"));
+        await using var next = await OpenAsync(position);
+
+        Assert.Equal([1, 2, 3, 4], await next.ReadAsync(4));
+    }
+
     [Fact]
     public async Task Old_compressed_files_are_not_read_when_the_log_is_new()
     {

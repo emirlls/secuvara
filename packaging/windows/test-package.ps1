@@ -13,8 +13,14 @@ $backup = "$logs\backup.db"
 function Step($name) { Write-Host "== $name" }
 
 function Fail($message) {
-    Get-WinEvent -FilterHashtable @{ LogName = 'Application'; StartTime = $started } -MaxEvents 30 -ErrorAction SilentlyContinue |
-        Format-List TimeCreated, ProviderName, Message | Out-String | Write-Host
+    Get-WinEvent -FilterHashtable @{ LogName = 'Application'; StartTime = $started } -ErrorAction SilentlyContinue |
+        Where-Object ProviderName -like 'secuvara*' | Select-Object -First 8 |
+        ForEach-Object { "$($_.ProviderName): $($_.Message -replace '\s+', ' ')" } | Write-Host
+    Write-Host '-- refused logins in the log of Windows'
+    Get-WinEvent -FilterHashtable @{ LogName = 'Security'; Id = 4625; StartTime = $started } -MaxEvents 2 -ErrorAction SilentlyContinue |
+        ForEach-Object { $_.ToXml() } | Write-Host
+    auditpol.exe /get /category:'{69979849-797A-11D9-BED3-505054503030}' /r | Write-Host
+    cmd.exe /c "`"$cli`" status 2>nul" | Write-Host
     throw $message
 }
 
@@ -28,6 +34,7 @@ function Invoke-Secuvara([int] $ExitCode, [string[]] $Arguments, [string] $Secre
     $output = if ($Secret) { $Secret | & $cli @Arguments } else { & $cli @Arguments }
     $actual = $LASTEXITCODE
     $ErrorActionPreference = 'Stop'
+    if ($actual -ne $ExitCode) { $output | Write-Host }
     Expect "secuvara $Arguments" $actual $ExitCode
     $output
 }

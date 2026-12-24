@@ -77,6 +77,8 @@ internal sealed class IncidentReader(IDbContextFactory<SecuvaraDbContext> contex
         var alerts = await context.Alerts.AsNoTracking()
             .Where(a => a.IncidentId == id)
             .OrderBy(a => a.FirstEventAtUtc)
+            .ThenBy(a => a.LastEventAtUtc)
+            .ThenBy(a => a.RuleId)
             .ToListAsync(cancellationToken);
         var evidenceIds = alerts.SelectMany(a => a.EvidenceIds).Distinct().ToList();
         var evidence = await context.Events.AsNoTracking()
