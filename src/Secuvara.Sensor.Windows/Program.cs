@@ -63,6 +63,12 @@ builder.Services.AddSingleton<ILogSource>(services => new EventLogSource(
     EventLogSource.ServiceQuery,
     xml => WindowsServiceEventParser.Parse(xml, WindowsAccounts.FindPerson, AppContext.BaseDirectory),
     services.GetRequiredService<ILogger<EventLogSource>>()));
+builder.Services.AddSingleton<ILogSource>(services => new EventLogSource(
+    "eventlog/defender",
+    "Microsoft-Windows-Windows Defender/Operational",
+    EventLogSource.DefenderQuery,
+    WindowsDefenderEventParser.Parse,
+    services.GetRequiredService<ILogger<EventLogSource>>()));
 builder.Services.AddSwitched(
     services => new EventLogSource(
         "processes/webserver",

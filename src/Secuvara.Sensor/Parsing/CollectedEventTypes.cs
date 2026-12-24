@@ -17,4 +17,7 @@ internal static class CollectedEventTypes
     public const string ScriptAdded = "file.script";
 
     public const string WebRequest = "http.request";
+
+    public const string ThreatFound = "av.threat-found";
+    public const string ProtectionDisabled = "av.protection-disabled";
 }

@@ -37,6 +37,8 @@ internal static partial class RuleParser
         EventTypes.AddressChanged,
         EventTypes.VisibilityLost,
         EventTypes.StorageNearlyFull,
+        EventTypes.ThreatFound,
+        EventTypes.ProtectionDisabled,
     ];
 
     private static readonly IDeserializer s_deserializer = new DeserializerBuilder()

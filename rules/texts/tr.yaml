@@ -152,3 +152,17 @@ WEB-006:
     - Kanıttaki dosyanın var olup olmadığını ve siteye ait olup olmadığını kontrol edin.
     - Tanımıyorsanız erişimi hemen kapatın ve bir kopyasını saklayın.
     - Bu kaynağın başka neler istediğine bakın.
+AV-001:
+  title: Antivirüs makinede zararlı yazılım buldu
+  description: Microsoft Defender bir tehdit tespit etti. Secuvara bunu, diğer kontroller kaçırmış olabileceğinden size de bildirir. Çoğu zaman Defender tehdidi engeller ya da karantinaya alır, ama kaynağının nasıl geldiği araştırılmalıdır.
+  advice:
+    - Kanıttaki tehdit adına ve dosya yoluna bakın; Defender'ın eylemi aldığını doğrulayın.
+    - Dosyanın oraya nasıl geldiğini araştırın (indirme, e-posta eki, USB).
+    - Aynı makinede başka tehdit ya da kalıcılık izi olup olmadığını kontrol edin.
+AV-002:
+  title: Antivirüs koruması kapatıldı
+  description: Microsoft Defender'ın gerçek zamanlı koruması kapatıldı. Saldırganlar fark edilmemek için savunmayı böyle devre dışı bırakır. Bir yönetici bilerek kapatmış olabilir, ama beklenmiyorsa bu ciddidir.
+  advice:
+    - Korumayı kimin ve ne zaman kapattığını kontrol edin.
+    - Beklenmiyorsa korumayı hemen yeniden açın.
+    - O sırada makinede başka ne olduğuna, yeni program ya da kalıcılığa bakın.
