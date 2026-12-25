@@ -13,34 +13,23 @@ internal static class LinuxAutorun
     [
         new(
             CollectedEventTypes.AutorunAdded,
-            [.. Folders(".config/autostart")],
+            Folders: [],
             path => path.EndsWith(".desktop", StringComparison.Ordinal),
-            AutostartText.OfDesktop),
+            AutostartText.OfDesktop)
+        {
+            FindFolders = () => Folders(".config/autostart"),
+        },
         new(
             CollectedEventTypes.AutorunAdded,
-            [.. Folders(".config/systemd/user")],
+            Folders: [],
             path => path.EndsWith(".service", StringComparison.Ordinal),
             AutostartText.OfUnit)
         {
+            FindFolders = () => Folders(".config/systemd/user"),
             IncludesChanges = true,
         },
     ];
 
     private static IEnumerable<string> Folders(string relative) =>
-        Homes().Select(home => Path.Combine(home, relative));
-
-    private static List<string> Homes()
-    {
-        List<string> homes = ["/root"];
-        try
-        {
-            homes.AddRange(Directory.GetDirectories("/home"));
-        }
-        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
-        {
-            // Without access to the home folders the root entry is still watched.
-        }
-
-        return homes;
-    }
+        LinuxAccounts.FindHomes().Select(home => Path.Combine(home, relative));
 }

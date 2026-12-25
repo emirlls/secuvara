@@ -20,6 +20,12 @@ internal sealed record FileWatch(
     /// <summary>Whether a changed file is as remarkable as a new one.</summary>
     public bool IncludesChanges { get; init; }
 
+    /// <summary>
+    /// Finds more folders. Asked every time, because accounts come and go. That none of them exists is
+    /// normal, and the first one may be the work of an attacker.
+    /// </summary>
+    public Func<IEnumerable<string>>? FindFolders { get; init; }
+
     /// <summary>Files in the folders of websites that a web server would run.</summary>
     public static FileWatch Scripts(IReadOnlyList<string> folders) => new(
         CollectedEventTypes.ScriptAdded,
@@ -37,4 +43,9 @@ internal interface IFileFacts
 {
     /// <exception cref="IOException">The file is gone.</exception>
     FileFacts Read(string path);
+
+    /// <summary>Opens a file whose owner may want to harm the sensor.</summary>
+    /// <exception cref="IOException">It cannot be read.</exception>
+    /// <exception cref="UnauthorizedAccessException">It must not be read.</exception>
+    Stream Open(string path) => new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
 }

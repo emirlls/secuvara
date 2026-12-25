@@ -52,7 +52,7 @@ internal sealed partial record ReportTexts
             [AttackKind.FileUpload] = "File upload",
             [AttackKind.CommandExecution] = "Command execution",
             [AttackKind.NewAdministrator] = "New administrator",
-            [AttackKind.Autostart] = "New service or scheduled task",
+            [AttackKind.Autostart] = "New service, task, SSH key or other way back in",
             [AttackKind.GatewaySpoofing] = "Gateway spoofing (ARP)",
             [AttackKind.LogClearing] = "Clearing of logs",
             [AttackKind.NewSourceLogin] = "Sign-in from a new source",

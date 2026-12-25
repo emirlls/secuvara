@@ -1,5 +1,5 @@
 id: HOST-006
-version: 1
+version: 2
 type: match
 event: host.autorun-added
 groupBy: account
@@ -8,4 +8,4 @@ severity: medium
 confidence: medium
 stage: persistence
 outcome: unknown
-mitre: [T1547]
+mitre: [T1546.004, T1547]

@@ -78,6 +78,17 @@ public sealed class NewFileSourceTests : IDisposable
     }
 
     [Fact]
+    public async Task Files_in_a_folder_that_is_created_later_are_reported()
+    {
+        var home = Path.Combine(_root, "autostart");
+        await using var reader = await OpenAsync(Uploads() with { Folders = [], FindFolders = () => [home] });
+
+        Write("autostart/x.php");
+
+        Assert.EndsWith("x.php", Assert.Single(await reader.ReadAsync()).File, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void Everything_that_the_server_calls_a_script_is_watched() =>
         Assert.All(UploadedScript.Extensions, extension => Assert.True(Uploads().IsMatch($"/www/uploads/x{extension}")));
 

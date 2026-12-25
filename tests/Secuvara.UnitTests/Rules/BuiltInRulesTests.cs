@@ -12,7 +12,7 @@ public sealed class BuiltInRulesTests
     [Fact]
     public void All_expected_rules_are_present() =>
         Assert.Equal(
-            ["ARP-001", "ARP-002", "ARP-003", "AUTH-001", "AUTH-002", "AUTH-003", "AUTH-004", "AUTH-005", "AV-001", "AV-002", "HOST-001", "HOST-002", "HOST-003", "HOST-004", "HOST-005", "HOST-006", "HOST-007", "HOST-008", "SCAN-001", "SELF-001", "SELF-002", "SELF-003", "WEB-001", "WEB-002", "WEB-003", "WEB-004", "WEB-005", "WEB-006"],
+            ["ARP-001", "ARP-002", "ARP-003", "AUTH-001", "AUTH-002", "AUTH-003", "AUTH-004", "AUTH-005", "AV-001", "AV-002", "HOST-001", "HOST-002", "HOST-003", "HOST-004", "HOST-005", "HOST-006", "HOST-007", "HOST-008", "HOST-009", "HOST-010", "SCAN-001", "SELF-001", "SELF-002", "SELF-003", "WEB-001", "WEB-002", "WEB-003", "WEB-004", "WEB-005", "WEB-006"],
             s_rules.Select(rule => rule.Id).Order());
 
     [Fact]
@@ -108,6 +108,8 @@ public sealed class BuiltInRulesTests
     [InlineData(EventTypes.ServiceAdded, "HOST-002")]
     [InlineData(EventTypes.TaskAdded, "HOST-003")]
     [InlineData(EventTypes.AutorunAdded, "HOST-006")]
+    [InlineData(EventTypes.SshKeyAdded, "HOST-009")]
+    [InlineData(EventTypes.LibraryPreloaded, "HOST-010")]
     [InlineData(EventTypes.WebServerShell, "HOST-004")]
     [InlineData(EventTypes.ScriptUploaded, "HOST-005")]
     [InlineData(EventTypes.GatewayChanged, "ARP-001")]

@@ -52,7 +52,7 @@ internal sealed partial record ReportTexts
             [AttackKind.FileUpload] = "Dosya yükleme",
             [AttackKind.CommandExecution] = "Komut çalıştırma",
             [AttackKind.NewAdministrator] = "Yeni yönetici",
-            [AttackKind.Autostart] = "Yeni servis veya zamanlanmış görev",
+            [AttackKind.Autostart] = "Yeni servis, görev, SSH anahtarı veya başka bir geri dönüş yolu",
             [AttackKind.GatewaySpoofing] = "Ağ geçidi taklidi (ARP)",
             [AttackKind.LogClearing] = "Log temizleme",
             [AttackKind.NewSourceLogin] = "Yeni bir kaynaktan giriş",

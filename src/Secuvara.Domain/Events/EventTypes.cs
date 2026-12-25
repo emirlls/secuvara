@@ -35,6 +35,12 @@ public static class EventTypes
     /// <summary>A program will run at every start, from a registry autorun key or a startup folder.</summary>
     public const string AutorunAdded = "host.autorun-added";
 
+    /// <summary>A key may log in to an account from now on.</summary>
+    public const string SshKeyAdded = "account.ssh-key-added";
+
+    /// <summary>Every program loads a library from now on, which can hide things from it.</summary>
+    public const string LibraryPreloaded = "host.library-preloaded";
+
     /// <summary>The web server started a command line.</summary>
     public const string WebServerShell = "process.web-server-shell";
 

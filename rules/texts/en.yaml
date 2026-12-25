@@ -77,11 +77,25 @@ HOST-005:
     - Configure the web server so that it never runs scripts in upload folders.
 HOST-006:
   title: A program was set to run at every start
-  description: A program will now run by itself whenever the machine or a user starts, through a registry autorun key or a startup folder. Attackers favour this because it needs no privileges, and some programs use it legitimately.
+  description: A program will now run by itself whenever the machine or a user starts, through a registry autorun key, a startup folder or a file that every shell runs, such as .bashrc. Attackers favour this because it needs no privileges, and some programs use it legitimately.
   advice:
     - Check whether software was installed at that time.
     - Look at the command in the evidence. Downloads and unreadable text are suspicious.
     - If nobody knows it, remove the entry and look for how it got there.
+HOST-009:
+  title: A new SSH key gives access to an account
+  description: Whoever has the key can now log in to this account without a password. It keeps working after the password was changed, which is why attackers add one of their own. New colleagues and new computers are the usual harmless reason.
+  advice:
+    - Ask the owner of the account whether the key is theirs. "ssh-keygen -lf" shows the fingerprint of a key, to compare it with the evidence.
+    - If nobody knows it, delete its line from the file in the evidence and end the open sessions of the account.
+    - Look at the logins of the account and at what happened on the machine shortly before.
+HOST-010:
+  title: Every program now loads an additional library
+  description: The file ld.so.preload makes every program on the machine load a library first. Hardly any software needs that, but it is how attackers hide files, processes and connections. What commands on this machine show can be wrong now.
+  advice:
+    - Check whether somebody set this up on purpose, for example for monitoring or a special memory manager.
+    - If not, disconnect the machine from the network and do not trust its own commands. Examine its disk from another system.
+    - Installing the machine again is safer than cleaning it. Change the passwords and keys that were used on it.
 SCAN-001:
   title: One source is trying many ports
   description: The same source tried many different ports, all of which the firewall refused. This is how attackers find out which services exist. On the internet this happens all the time. From inside your own network it deserves attention. Only what the firewall refuses is visible, and very slow scans are not noticed.
