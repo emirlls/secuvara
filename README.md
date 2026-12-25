@@ -2,7 +2,7 @@
 
 Secuvara is a free, self-hosted security detector for small companies. It watches a Windows or Linux server for signs of an attack and explains what it found, with the evidence.
 
-> **Status: early development.** Secuvara detects password attacks, logins from unfamiliar places, suspicious web requests, misuse of built-in tools and PowerShell, new administrators, services and autostart entries, antivirus alerts and tampering, and changes of the network gateway — on the machine it runs on and on others that [join](#watch-other-machines). It can notify people by mail. It has not been tested on real servers for a longer time yet, so do not rely on it to protect anything.
+> **Status: early development.** Secuvara detects password attacks, logins from unfamiliar places, suspicious web requests, misuse of built-in tools and PowerShell, new administrators, services, autostart entries and SSH keys, antivirus alerts and tampering, and changes of the network gateway — on the machine it runs on and on others that [join](#watch-other-machines). It can notify people by mail or webhook and, if you allow it, block attacking addresses in the firewall. It has not been tested on real servers for a longer time yet, so do not rely on it to protect anything.
 
 ## Install
 
@@ -12,14 +12,14 @@ Download the package and `SHA256SUMS` from the [releases](https://github.com/emi
 
 ```bash
 sha256sum --check --ignore-missing SHA256SUMS
-sudo apt install ./secuvara_0.1.0_amd64.deb
+sudo apt install ./secuvara_0.10.0_amd64.deb
 ```
 
 **Windows Server** (x64), in a PowerShell window of an administrator
 
 ```powershell
-Get-FileHash .\secuvara-0.1.0-x64.msi
-msiexec /i secuvara-0.1.0-x64.msi
+Get-FileHash .\secuvara-0.10.0-x64.msi
+msiexec /i secuvara-0.10.0-x64.msi
 ```
 
 Both services start by themselves, now and after every restart. In a new terminal, as an administrator or with `sudo`:
@@ -573,14 +573,14 @@ Every command prints the same information for scripts with `--json`.
 Build a package on the system it is for, or on Windows with WSL for both:
 
 ```bash
-bash packaging/publish.sh linux-x64 0.1.0 publish/linux
-bash packaging/linux/build-deb.sh publish/linux 0.1.0 publish
+bash packaging/publish.sh linux-x64 0.10.0 publish/linux
+bash packaging/linux/build-deb.sh publish/linux 0.10.0 publish
 
-bash packaging/publish.sh win-x64 0.1.0 publish/windows
-dotnet build packaging/windows/Secuvara.Installer.wixproj -c Release -p:Version=0.1.0 -p:Programs=<full path>/publish/windows -o publish
+bash packaging/publish.sh win-x64 0.10.0 publish/windows
+dotnet build packaging/windows/Secuvara.Installer.wixproj -c Release -p:Version=0.10.0 -p:Programs=<full path>/publish/windows -o publish
 ```
 
-`packaging/linux/test-package.sh` and `packaging/windows/test-package.ps1` install, upgrade, restore and remove the packages. Only run them on a machine you can throw away. CI does that for every change on Windows Server 2022 and 2025, Ubuntu 24.04 and Debian 12. A tag such as `v0.1.0` prepares a release.
+`packaging/linux/test-package.sh` and `packaging/windows/test-package.ps1` install, upgrade, restore and remove the packages. Only run them on a machine you can throw away. CI does that for every change on Windows Server 2022 and 2025, Ubuntu 24.04 and Debian 12. A tag such as `v0.10.0` prepares a release.
 
 After changing what is stored, create a migration:
 
