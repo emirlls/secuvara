@@ -168,7 +168,7 @@ jobs:
           set -o pipefail
           docker build --tag systemd - <<'DOCKERFILE'
           FROM ${{ matrix.container }}
-          RUN apt-get update && apt-get install --yes curl iproute2 procps systemd systemd-sysv
+          RUN apt-get update && apt-get install --yes curl iproute2 nftables procps systemd systemd-sysv
           CMD ["/sbin/init"]
           DOCKERFILE
           docker run --detach --name test --privileged --cgroupns private --tmpfs /run --tmpfs /tmp \

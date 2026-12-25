@@ -13,6 +13,7 @@ export type Permission =
   | 'handleIncidents'
   | 'approveGateways'
   | 'manageExceptions'
+  | 'blockAddresses'
   | 'exportReports'
   | 'managePentests'
   | 'manageSettings'
@@ -353,6 +354,26 @@ export interface Recipient {
   immediateFrom: Severity | null;
   digest: 'never' | 'daily' | 'weekly';
   detail: DetailLevel;
+}
+
+export interface BlockedAddress {
+  address: string;
+  /** The incident that was the reason, if there was one. */
+  incidentId: number | null;
+  createdBy: string;
+  createdAt: string;
+  expiresAt: string;
+  /** The machines that refuse the address right now. */
+  machines: string[];
+}
+
+export interface Blocks {
+  machines: {
+    name: string;
+    sensor: Machine['sensor'];
+    state: 'notAllowed' | 'working' | 'noFirewall' | 'failed';
+  }[];
+  blocks: BlockedAddress[];
 }
 
 export interface ThreatList {

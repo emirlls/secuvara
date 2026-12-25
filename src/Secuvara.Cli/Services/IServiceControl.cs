@@ -23,6 +23,14 @@ internal interface IServiceControl
     /// <summary>Undoes <see cref="AllowConnection"/>.</summary>
     /// <exception cref="UnauthorizedAccessException">The caller is not an administrator or root.</exception>
     void DenyConnections(string service);
+
+    /// <summary>Lets a service that may not change anything use the firewall, from its next start on.</summary>
+    /// <exception cref="UnauthorizedAccessException">The caller is not an administrator or root.</exception>
+    void AllowBlocking(string service);
+
+    /// <summary>Undoes <see cref="AllowBlocking"/>.</summary>
+    /// <exception cref="UnauthorizedAccessException">The caller is not an administrator or root.</exception>
+    void DenyBlocking(string service);
 }
 
 internal sealed class ServiceControlException(string service, Exception? innerException = null)

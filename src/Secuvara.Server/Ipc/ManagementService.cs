@@ -4,6 +4,7 @@ using Google.Protobuf.WellKnownTypes;
 using Grpc.Core;
 using Secuvara.Application.Access;
 using Secuvara.Application.Backups;
+using Secuvara.Application.Blocking;
 using Secuvara.Application.Detection;
 using Secuvara.Application.Incidents;
 using Secuvara.Application.Mail;
@@ -39,6 +40,7 @@ internal sealed class ManagementService(
     RecipientAdministration recipients,
     WebhookAdministration webhooks,
     ThreatListAdministration threatLists,
+    AddressBlocks blocks,
     SecurityReports reports,
     Pentests pentests,
     PentestReport pentestReport,
@@ -353,6 +355,34 @@ internal sealed class ManagementService(
         await threatLists.RemoveAsync(ToActor(request.SystemUser), request.Name, context.CancellationToken)
             ? new RemoveThreatListReply()
             : throw NotFound("threat list");
+
+    public override async Task<ListBlocksReply> ListBlocks(ListBlocksRequest request, ServerCallContext context) => new()
+    {
+        Machines = { directory.GetMachines().Select(BlockMapping.ToMessage) },
+        Blocks =
+        {
+            (await blocks.ListActiveAsync(context.CancellationToken))
+                .Select(block => BlockMapping.ToMessage(block, blocks.FindMachines(block))),
+        },
+    };
+
+    public override async Task<AddBlockReply> AddBlock(AddBlockRequest request, ServerCallContext context) => new()
+    {
+        Result = BlockMapping.ToMessage(await blocks.AddAsync(
+            ToActor(request.SystemUser),
+            request.Address,
+            TimeSpan.FromHours(request.Hours),
+            incidentId: null,
+            askedFrom: null,
+            context.CancellationToken)),
+        HasMachines = directory.GetMachines().Any(machine =>
+            BlockMapping.ToMessage(machine) is { IsConnected: true, State: BlockingState.Working }),
+    };
+
+    public override async Task<RemoveBlockReply> RemoveBlock(RemoveBlockRequest request, ServerCallContext context) =>
+        await blocks.RemoveAsync(ToActor(request.SystemUser), request.Address, context.CancellationToken)
+            ? new RemoveBlockReply()
+            : throw NotFound("block");
 
     public override async Task<GenerateReportReply> GenerateReport(
         GenerateReportRequest request, ServerCallContext context) =>

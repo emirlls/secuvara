@@ -13,6 +13,9 @@ public enum Permission
     ManageExceptions,
     ExportReports,
 
+    /// <summary>Whoever may do this decides who cannot reach the machines.</summary>
+    BlockAddresses,
+
     /// <summary>Whoever may do this decides which attacks count as allowed.</summary>
     ManagePentests,
     ManageSettings,
@@ -36,6 +39,7 @@ public static class RolePermissions
             Permission.ApproveGateways,
             Permission.ManageExceptions,
             Permission.ExportReports,
+            Permission.BlockAddresses,
         ],
         [UserRole.Administrator] = Enum.GetValues<Permission>(),
     };

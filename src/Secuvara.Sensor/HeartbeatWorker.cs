@@ -4,6 +4,7 @@ using Grpc.Core;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Secuvara.Contracts.Ipc.V1;
+using Secuvara.Sensor.Blocking;
 using Secuvara.Sensor.Sources;
 
 namespace Secuvara.Sensor;
@@ -12,6 +13,7 @@ namespace Secuvara.Sensor;
 internal sealed partial class HeartbeatWorker(
     SensorGateway.SensorGatewayClient client,
     SourceStatusBoard sources,
+    AddressBlocking blocking,
     TimeProvider timeProvider,
     ILogger<HeartbeatWorker> logger) : BackgroundService
 {
@@ -27,8 +29,16 @@ internal sealed partial class HeartbeatWorker(
 
     private bool? _isConnected;
 
+    public override async Task StopAsync(CancellationToken cancellationToken)
+    {
+        await base.StopAsync(cancellationToken);
+        await blocking.StopAsync(cancellationToken);
+    }
+
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
+        await blocking.StartAsync(stoppingToken);
+
         while (!stoppingToken.IsCancellationRequested)
         {
             var delay = await SendAsync(stoppingToken);
@@ -46,11 +56,19 @@ internal sealed partial class HeartbeatWorker(
                     SensorVersion = s_version,
                     Sources = { sources.GetAll() },
                     SentAt = timeProvider.GetUtcNow().ToTimestamp(),
+                    Blocking = blocking.State,
+                    BlockedAddresses = { blocking.Addresses },
                 },
                 deadline: DateTime.UtcNow + s_callTimeout,
                 cancellationToken: stoppingToken);
 
             ReportConnected();
+
+            if (await blocking.UpdateAsync(reply.Blocks, stoppingToken))
+            {
+                // Whoever blocked an address waits for the answer.
+                return s_minimumDelay;
+            }
 
             var requested = reply.NextHeartbeatIn?.ToTimeSpan() ?? s_retryDelay;
             return TimeSpan.FromTicks(Math.Clamp(requested.Ticks, s_minimumDelay.Ticks, s_maximumDelay.Ticks));
@@ -58,6 +76,7 @@ internal sealed partial class HeartbeatWorker(
         catch (RpcException exception) when (!stoppingToken.IsCancellationRequested)
         {
             ReportDisconnected(exception);
+            await blocking.ExpireAsync(stoppingToken);
             return s_retryDelay;
         }
     }

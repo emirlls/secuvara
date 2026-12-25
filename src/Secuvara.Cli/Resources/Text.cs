@@ -55,6 +55,66 @@ internal static class Text
 
     public static string BackupSavedFormat => Get();
 
+    public static string BlockAddDescription => Get();
+
+    public static string BlockAdded => Get();
+
+    public static string BlockAddedNowhere => Get();
+
+    public static string BlockAddressDescription => Get();
+
+    public static string BlockBy => Get();
+
+    public static string BlockDescription => Get();
+
+    public static string BlockDisabled => Get();
+
+    public static string BlockDisableDescription => Get();
+
+    public static string BlockEnabled => Get();
+
+    public static string BlockEnableDescription => Get();
+
+    public static string BlockHoursDescriptionFormat => Get();
+
+    public static string BlockInForce => Get();
+
+    public static string BlockInternal => Get();
+
+    public static string BlockInvalidAddress => Get();
+
+    public static string BlockListDescription => Get();
+
+    public static string BlockMachine => Get();
+
+    public static string BlockNotFoundFormat => Get();
+
+    public static string BlockNowhere => Get();
+
+    public static string BlockOwn => Get();
+
+    public static string BlockRemoved => Get();
+
+    public static string BlockRemoveDescription => Get();
+
+    public static string BlockState => Get();
+
+    public static string BlockStateFailed => Get();
+
+    public static string BlockStateLost => Get();
+
+    public static string BlockStateNoFirewall => Get();
+
+    public static string BlockStateTurnedOff => Get();
+
+    public static string BlockStateWorking => Get();
+
+    public static string BlockTooMany => Get();
+
+    public static string BlockTrusted => Get();
+
+    public static string BlockUntil => Get();
+
     public static string Canceled => Get();
 
     public static string CannotReadFileFormat => Get();
@@ -92,6 +152,8 @@ internal static class Text
     public static string ConfigValidateDescription => Get();
 
     public static string ConfigValidateFileDescription => Get();
+
+    public static string ConfirmBlockEnable => Get();
 
     public static string ConfirmDeleteFormat => Get();
 
@@ -376,6 +438,8 @@ internal static class Text
     public static string Never => Get();
 
     public static string NoAdministrator => Get();
+
+    public static string NoBlocks => Get();
 
     public static string NobodyAnswers => Get();
 
@@ -1047,6 +1111,12 @@ internal static class Text
 
     public static string StorageUsed(double used, double limit) =>
         string.Format(CultureInfo.CurrentCulture, StorageUsedFormat, used, limit);
+
+    public static string BlockHoursDescription(int maximum) =>
+        string.Format(CultureInfo.CurrentCulture, BlockHoursDescriptionFormat, maximum);
+
+    public static string BlockNotFound(string address) =>
+        string.Format(CultureInfo.CurrentCulture, BlockNotFoundFormat, address);
 
     public static string ThreatListNotFound(string name) =>
         string.Format(CultureInfo.CurrentCulture, ThreatListNotFoundFormat, name);

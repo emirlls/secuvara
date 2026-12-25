@@ -35,6 +35,8 @@ internal sealed record SensorCaller(long SensorId, string? Name)
             ? PinnedCertificate.FingerprintOf(certificate)
             : throw Refused();
 
+    public bool IsLocal => SensorId == JoinedSensor.LocalId;
+
     /// <summary>Returns the name for everything that the sensor reports.</summary>
     public string NameOr(string reported) => Name ?? SensorEventReader.Clean(reported);
 

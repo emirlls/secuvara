@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Secuvara.Application.Audit;
 using Secuvara.Application.Backups;
+using Secuvara.Application.Blocking;
 using Secuvara.Application.Detection;
 using Secuvara.Application.Incidents;
 using Secuvara.Application.Mail;
@@ -54,6 +55,7 @@ public static class InfrastructureRegistration
         services.AddSingleton<IMailTransport, SmtpTransport>();
         services.AddSingleton<IWebhookStore, WebhookStore>();
         services.AddSingleton<IWebhookTransport, HttpWebhookTransport>();
+        services.AddSingleton<IAddressBlockStore, AddressBlockStore>();
         services.AddSingleton<IThreatListStore, ThreatListStore>();
         services.AddSingleton<IThreatListSource, HttpThreatListSource>();
         services.AddUserAccounts();

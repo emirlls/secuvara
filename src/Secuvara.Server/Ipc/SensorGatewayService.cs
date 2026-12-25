@@ -1,5 +1,6 @@
 using Google.Protobuf.WellKnownTypes;
 using Grpc.Core;
+using Secuvara.Application.Blocking;
 using Secuvara.Application.Detection;
 using Secuvara.Application.Network;
 using Secuvara.Application.Sensors;
@@ -15,12 +16,13 @@ internal sealed class SensorGatewayService(
     SensorMonitor monitor,
     EventIngestion ingestion,
     NetworkMonitor network,
+    AddressBlocks blocks,
     ISettingsStore settings,
     TimeProvider timeProvider) : SensorGateway.SensorGatewayBase
 {
     private const int MaxSources = 50;
 
-    public override Task<HeartbeatReply> SendHeartbeat(HeartbeatRequest request, ServerCallContext context)
+    public override async Task<HeartbeatReply> SendHeartbeat(HeartbeatRequest request, ServerCallContext context)
     {
         var caller = SensorCaller.Of(context, directory);
 
@@ -39,16 +41,24 @@ internal sealed class SensorGatewayService(
             SensorEventReader.ValidateSource(source.Name);
         }
 
+        var blocking = BlockMapping.Read(request, caller.IsLocal ? null : context.GetHttpContext().Connection.RemoteIpAddress);
         monitor.RecordHeartbeat(
             caller.SensorId,
             version,
             [.. request.Sources.Select(MessageMapping.ToSourceHealth)],
-            SensorEventReader.ReadTime(request.SentAt));
+            SensorEventReader.ReadTime(request.SentAt),
+            blocking);
 
-        return Task.FromResult(new HeartbeatReply
+        var reply = new HeartbeatReply { NextHeartbeatIn = SensorHealth.HeartbeatInterval.ToDuration() };
+
+        if (blocking.State != Domain.Sensors.BlockingState.NotAllowed)
         {
-            NextHeartbeatIn = SensorHealth.HeartbeatInterval.ToDuration(),
-        });
+            var now = timeProvider.GetUtcNow();
+            reply.Blocks.AddRange((await blocks.ListActiveAsync(context.CancellationToken))
+                .Select(block => BlockMapping.ToOrder(block, now)));
+        }
+
+        return reply;
     }
 
     public override async Task<GetPositionReply> GetPosition(GetPositionRequest request, ServerCallContext context)

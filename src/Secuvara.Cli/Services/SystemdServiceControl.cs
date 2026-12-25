@@ -9,6 +9,10 @@ internal sealed class SystemdServiceControl : IServiceControl
     // A full path, so that a manipulated PATH cannot make root run something else.
     private const string Systemctl = "/usr/bin/systemctl";
 
+    // The package removes both when it is purged.
+    private const string JoinDropIn = "secuvara-join.conf";
+    private const string BlockDropIn = "secuvara-block.conf";
+
     public bool IsRunning(string service)
     {
         try
@@ -27,19 +31,30 @@ internal sealed class SystemdServiceControl : IServiceControl
 
     public void AllowConnection(string service, string host)
     {
-        var path = FindDropIn(service);
-
         // Whoever writes a name has to look it up somewhere, which can be anywhere.
         var allowed = IPAddress.TryParse(host, out var address) ? address.ToString() : "any";
 
+        AddDropIn(service, JoinDropIn, $"IPAddressAllow={allowed}\nRestrictAddressFamilies=AF_INET AF_INET6\n");
+    }
+
+    public void DenyConnections(string service) => RemoveDropIn(service, JoinDropIn);
+
+    public void AllowBlocking(string service) =>
+        AddDropIn(service, BlockDropIn, "CapabilityBoundingSet=CAP_NET_ADMIN\n");
+
+    public void DenyBlocking(string service) => RemoveDropIn(service, BlockDropIn);
+
+    private static void AddDropIn(string service, string name, string limits)
+    {
+        var path = FindDropIn(service, name);
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-        File.WriteAllText(path, $"[Service]\nIPAddressAllow={allowed}\nRestrictAddressFamilies=AF_INET AF_INET6\n");
+        File.WriteAllText(path, $"[Service]\n{limits}");
         Reload(service);
     }
 
-    public void DenyConnections(string service)
+    private static void RemoveDropIn(string service, string name)
     {
-        var path = FindDropIn(service);
+        var path = FindDropIn(service, name);
 
         if (File.Exists(path))
         {
@@ -48,7 +63,7 @@ internal sealed class SystemdServiceControl : IServiceControl
         }
     }
 
-    private static string FindDropIn(string service) => $"/etc/systemd/system/{service}.service.d/secuvara-join.conf";
+    private static string FindDropIn(string service, string name) => $"/etc/systemd/system/{service}.service.d/{name}";
 
     private static void Reload(string service)
     {

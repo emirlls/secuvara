@@ -217,6 +217,29 @@ namespace Secuvara.Infrastructure.Storage.Migrations
                     b.ToTable("PendingWebhookNotices");
                 });
 
+            modelBuilder.Entity("Secuvara.Domain.Blocking.AddressBlock", b =>
+                {
+                    b.Property<string>("Address")
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("CreatedAtUtc")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("ExpiresAtUtc")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long?>("IncidentId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Address");
+
+                    b.ToTable("AddressBlocks");
+                });
+
             modelBuilder.Entity("Secuvara.Domain.Detection.Alert", b =>
                 {
                     b.Property<Guid>("Id")

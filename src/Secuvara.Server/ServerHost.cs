@@ -1,4 +1,5 @@
 using Secuvara.Application.Backups;
+using Secuvara.Application.Blocking;
 using Secuvara.Application.Detection;
 using Secuvara.Application.Incidents;
 using Secuvara.Application.Mail;
@@ -81,6 +82,7 @@ internal static class ServerHost
         builder.Services.AddSingleton<WebhookWriter>();
         builder.Services.AddSingleton<WebhookAdministration>();
         builder.Services.AddSingleton<WebhookDelivery>();
+        builder.Services.AddSingleton<AddressBlocks>();
         builder.Services.AddSingleton<KnownThreats>();
         builder.Services.AddSingleton<ThreatListUpdates>();
         builder.Services.AddSingleton<ThreatListAdministration>();

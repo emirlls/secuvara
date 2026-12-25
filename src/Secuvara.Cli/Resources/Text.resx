@@ -84,6 +84,96 @@
   <data name="BackupSavedFormat" xml:space="preserve">
     <value>Saved as {0}. The file contains accounts and evidence, so keep it in a safe place.</value>
   </data>
+  <data name="BlockAddDescription" xml:space="preserve">
+    <value>Block an address on every machine that allows it.</value>
+  </data>
+  <data name="BlockAdded" xml:space="preserve">
+    <value>The address is blocked. "secuvara block list" shows where, usually within seconds.</value>
+  </data>
+  <data name="BlockAddedNowhere" xml:space="preserve">
+    <value>The block is stored, but no machine allows it yet. Run "secuvara block enable" on each machine that shall refuse the address.</value>
+  </data>
+  <data name="BlockAddressDescription" xml:space="preserve">
+    <value>A single IPv4 or IPv6 address.</value>
+  </data>
+  <data name="BlockBy" xml:space="preserve">
+    <value>By</value>
+  </data>
+  <data name="BlockDescription" xml:space="preserve">
+    <value>Block the addresses of attackers in the firewall.</value>
+  </data>
+  <data name="BlockDisabled" xml:space="preserve">
+    <value>This machine blocks no addresses any more.</value>
+  </data>
+  <data name="BlockDisableDescription" xml:space="preserve">
+    <value>Stop blocking addresses on this machine and remove the blocks.</value>
+  </data>
+  <data name="BlockEnabled" xml:space="preserve">
+    <value>This machine now refuses the addresses that somebody blocks.</value>
+  </data>
+  <data name="BlockEnableDescription" xml:space="preserve">
+    <value>Allow the sensor of this machine to block addresses in its firewall.</value>
+  </data>
+  <data name="BlockHoursDescriptionFormat" xml:space="preserve">
+    <value>How many hours to block it, from 1 to {0}.</value>
+  </data>
+  <data name="BlockInForce" xml:space="preserve">
+    <value>In force on</value>
+  </data>
+  <data name="BlockInternal" xml:space="preserve">
+    <value>This address belongs to an internal network. Blocking it could cut off your own machines.</value>
+  </data>
+  <data name="BlockInvalidAddress" xml:space="preserve">
+    <value>This is not a single address, such as 203.0.113.7.</value>
+  </data>
+  <data name="BlockListDescription" xml:space="preserve">
+    <value>Show the blocked addresses and which machines refuse them.</value>
+  </data>
+  <data name="BlockMachine" xml:space="preserve">
+    <value>Machine</value>
+  </data>
+  <data name="BlockNotFoundFormat" xml:space="preserve">
+    <value>'{0}' is not blocked.</value>
+  </data>
+  <data name="BlockNowhere" xml:space="preserve">
+    <value>nowhere yet</value>
+  </data>
+  <data name="BlockOwn" xml:space="preserve">
+    <value>This address belongs to one of your machines or to a gateway.</value>
+  </data>
+  <data name="BlockRemoved" xml:space="preserve">
+    <value>The address is not blocked any more.</value>
+  </data>
+  <data name="BlockRemoveDescription" xml:space="preserve">
+    <value>End a block before its time.</value>
+  </data>
+  <data name="BlockState" xml:space="preserve">
+    <value>Blocking</value>
+  </data>
+  <data name="BlockStateFailed" xml:space="preserve">
+    <value>Failed, see the log of the sensor</value>
+  </data>
+  <data name="BlockStateLost" xml:space="preserve">
+    <value>Not known, the sensor is not connected</value>
+  </data>
+  <data name="BlockStateNoFirewall" xml:space="preserve">
+    <value>No firewall, or it is turned off</value>
+  </data>
+  <data name="BlockStateTurnedOff" xml:space="preserve">
+    <value>Not allowed on this machine</value>
+  </data>
+  <data name="BlockStateWorking" xml:space="preserve">
+    <value>Working</value>
+  </data>
+  <data name="BlockTooMany" xml:space="preserve">
+    <value>1000 addresses are blocked already.</value>
+  </data>
+  <data name="BlockTrusted" xml:space="preserve">
+    <value>This address belongs to a trusted proxy, an exception or an authorized penetration test.</value>
+  </data>
+  <data name="BlockUntil" xml:space="preserve">
+    <value>Until</value>
+  </data>
   <data name="Canceled" xml:space="preserve">
     <value>Canceled. Nothing was changed.</value>
   </data>
@@ -140,6 +230,9 @@
   </data>
   <data name="ConfigValidateFileDescription" xml:space="preserve">
     <value>Another file to check, before it is put in place.</value>
+  </data>
+  <data name="ConfirmBlockEnable" xml:space="preserve">
+    <value>The server that watches this machine may then make its firewall refuse addresses, each for a limited time. Internal addresses are never refused.</value>
   </data>
   <data name="ConfirmDeleteFormat" xml:space="preserve">
     <value>This deletes all incidents, users, settings and automatic backups in {0}. It cannot be undone.</value>
@@ -566,6 +659,9 @@
   </data>
   <data name="NoAdministrator" xml:space="preserve">
     <value>There is no administrator yet. Run: secuvara setup</value>
+  </data>
+  <data name="NoBlocks" xml:space="preserve">
+    <value>No address is blocked.</value>
   </data>
   <data name="NobodyAnswers" xml:space="preserve">
     <value>Nobody answers the questions. Use --config with a file instead.</value>

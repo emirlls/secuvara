@@ -47,7 +47,7 @@ secuvara setup --config setup.json < passwords.txt
 
 `secuvara doctor` changes nothing and also works while the server is stopped. Its exit code is 10 when it finds a problem, and `--json` is meant for scripts. It reads the environment variables of its own terminal, not those of the services.
 
-Nothing on the machine is changed besides the files of Secuvara: no port is open to the network, no firewall rule is added and no agent is installed elsewhere. To watch more than one machine, see [below](#watch-other-machines).
+Nothing on the machine is changed besides the files of Secuvara: no port is open to the network, no firewall rule is added unless you [allow it](#block-an-attacker), and no agent is installed elsewhere. To watch more than one machine, see [below](#watch-other-machines).
 
 ### Look around without setting it up
 
@@ -71,7 +71,7 @@ The demo has its own database, which is deleted when it stops. It listens on thi
 | Data | `%ProgramData%\Secuvara\data` | `/var/lib/secuvara` |
 | Log | Event log "Application" (warnings and errors) | `journalctl -u secuvara-server -u secuvara-sensor` |
 | Server runs as | `NT SERVICE\SecuvaraServer` | `secuvara` |
-| Sensor runs as | Local System | `root`, without the right to change anything |
+| Sensor runs as | Local System | `root`, without the right to change anything, except the firewall if you [allow it](#block-an-attacker) |
 
 `secuvara service start`, `stop` and `status` control both services.
 
@@ -299,6 +299,24 @@ secuvara threatlist list
 - The address must start with `https://`, except for a program on the same machine, and redirects are not followed. A key in its query (`?key=...`) is not shown, but it is stored without encryption.
 - Every list has its own terms of use; some are not free for companies.
 
+### Block an attacker
+
+An analyst can block the source of an incident in the panel, for an hour up to 30 days. This is turned off until an administrator allows it **on each machine** that shall take part:
+
+```bash
+secuvara block enable                      # On the machine, as an administrator or with sudo
+secuvara block add 203.0.113.7 --hours 24  # On the server, like in the panel
+secuvara block list                        # Which addresses, until when, and which machines refuse them
+```
+
+- Nothing is blocked without a person who decides it, and every block ends by itself.
+- Internal addresses cannot be blocked, nor those of watched machines, their gateways, trusted proxies, exceptions and authorized tests. The sensor refuses internal addresses and that of its server as well, whatever the server says.
+- On Linux, the sensor keeps the table `inet secuvara` in nftables, beside the rules of ufw, firewalld or Docker. It needs the package `nftables`. On Windows, it keeps the inbound rule "Secuvara: blocked addresses" in the Windows firewall, which must be turned on. No other rule is touched.
+- The blocks are removed when the sensor stops and come back when it starts. `secuvara block disable` ends it on a machine.
+- Whoever controls the server can then block addresses on these machines, but nothing else. Without `block enable`, the sensor on Linux has no right to change the firewall.
+- Behind a reverse proxy or a service such as Cloudflare, connections come from the proxy, so blocking the visitor in this firewall has no effect. Block them there.
+- One address can belong to many people, for example of a mobile provider.
+
 ### Gateway
 
 Secuvara learns which hardware (MAC address) answers for the gateway, but does not trust it until somebody approves it. Approve backups as well, otherwise a failover looks like an attack:
@@ -427,7 +445,7 @@ secuvara user setup-code
 | Role | May |
 |---|---|
 | Viewer | See incidents, without log excerpts |
-| Analyst | Also see evidence, change the status of incidents, assign them, write notes, approve gateways, make exceptions, enter the actions of testers and download reports |
+| Analyst | Also see evidence, change the status of incidents, assign them, write notes, approve gateways, block addresses, make exceptions, enter the actions of testers and download reports |
 | Administrator | Also manage settings, rules, threat lists, mail, webhooks and users, let machines join and revoke them, allow penetration tests, and read the audit log. Requires an authenticator app. |
 
 The panel listens on `http://127.0.0.1:8470`. To change that, create `/etc/secuvara/secuvara.json` or `%ProgramData%\Secuvara\config\secuvara.json` and restart the server:

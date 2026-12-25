@@ -12,11 +12,16 @@ public sealed class SensorMonitor(TimeProvider timeProvider)
     /// <param name="version">Its version.</param>
     /// <param name="sources">What it can read.</param>
     /// <param name="sentAt">What its clock says, if it told.</param>
+    /// <param name="blocking">What it does about blocked addresses, if it told.</param>
     public void RecordHeartbeat(
-        long sensorId, SoftwareVersion version, IReadOnlyList<SourceHealth> sources, DateTimeOffset? sentAt = null)
+        long sensorId,
+        SoftwareVersion version,
+        IReadOnlyList<SourceHealth> sources,
+        DateTimeOffset? sentAt = null,
+        SensorBlocking? blocking = null)
     {
         var now = timeProvider.GetUtcNow();
-        _last[sensorId] = new Heartbeat(version, sources, now, timeProvider.GetTimestamp(), sentAt - now);
+        _last[sensorId] = new Heartbeat(version, sources, now, timeProvider.GetTimestamp(), sentAt - now, blocking);
     }
 
     public SensorStatus GetStatus(long sensorId)
@@ -32,7 +37,8 @@ public sealed class SensorMonitor(TimeProvider timeProvider)
             last?.Version,
             last?.ReceivedAtUtc,
             last?.Sources ?? [],
-            last?.ClockDifference ?? TimeSpan.Zero);
+            last?.ClockDifference ?? TimeSpan.Zero,
+            last?.Blocking);
     }
 
     internal void Forget(long sensorId) => _last.TryRemove(sensorId, out _);
@@ -42,5 +48,6 @@ public sealed class SensorMonitor(TimeProvider timeProvider)
         IReadOnlyList<SourceHealth> Sources,
         DateTimeOffset ReceivedAtUtc,
         long Timestamp,
-        TimeSpan? ClockDifference);
+        TimeSpan? ClockDifference,
+        SensorBlocking? Blocking);
 }

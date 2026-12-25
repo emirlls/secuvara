@@ -40,6 +40,10 @@ internal sealed class InstalledServer(TestEndpoint test) : IServiceControl, IAsy
 
     public void DenyConnections(string service) => Changes.Add($"deny {service}");
 
+    public void AllowBlocking(string service) => Changes.Add($"allow blocking {service}");
+
+    public void DenyBlocking(string service) => Changes.Add($"deny blocking {service}");
+
     public async ValueTask DisposeAsync()
     {
         if (_server is not null)

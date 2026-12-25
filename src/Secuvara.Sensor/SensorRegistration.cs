@@ -3,6 +3,9 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
 using Secuvara.Contracts.Ipc.V1;
+using Secuvara.Contracts.Remote;
+using Secuvara.Contracts.Startup;
+using Secuvara.Sensor.Blocking;
 using Secuvara.Sensor.Network;
 using Secuvara.Sensor.Parsing;
 using Secuvara.Sensor.Sources;
@@ -21,11 +24,22 @@ public static class SensorRegistration
         services.AddSingleton(provider =>
             new SensorGateway.SensorGatewayClient(provider.GetRequiredService<GrpcChannel>()));
         services.AddSingleton<SourceStatusBoard>();
+        services.TryAddSingleton(new ServerHost(Name: null));
+        services.AddSingleton<AddressBlocking>();
         services.AddHostedService<HeartbeatWorker>();
         services.AddHostedService<LogForwarder>();
 
         return services;
     }
+
+    /// <summary>Blocks addresses in this firewall, if an administrator of this machine allowed it.</summary>
+    public static IServiceCollection AddBlocking<TFirewall>(this IServiceCollection services)
+        where TFirewall : class, IAddressFirewall => !BlockingConsent.IsGiven(BlockingConsent.FindPath())
+            ? services
+            : services
+                .AddSingleton<IAddressFirewall, TFirewall>()
+                .Replace(ServiceDescriptor.Singleton(
+                    new ServerHost(ServerConnection.Load(ServerConnection.FindPath())?.Server.Host)));
 
     /// <summary>Watches the hardware addresses in the network.</summary>
     public static IServiceCollection AddNetwork<TTable>(this IServiceCollection services)
