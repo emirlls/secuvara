@@ -237,6 +237,15 @@ test('an administrator sets up the panel, handles an attack and changes settings
     await expect(page.getByText('do-not-show-this')).toHaveCount(0);
   });
 
+  // Before the attacker belongs to an authorized test, which does not count.
+  await test.step('see which techniques were used', async () => {
+    await page.getByRole('link', { name: 'Attack map' }).click();
+    await expect(page.getByRole('heading', { name: 'Credential access' })).toBeVisible();
+    await page.getByRole('link', { name: /^Incidents: [1-9]\d*: Valid Accounts$/ }).first().click();
+    await expect(page.getByLabel('Only technique T1078')).toBeChecked();
+    await expect(page.getByRole('link', { name: 'Successful login after many failures' })).toBeVisible();
+  });
+
   await test.step('compare what testers did with what was detected', async () => {
     const day = new Date(Date.now() - 24 * 3600_000).toISOString().slice(0, 10);
     await page.getByRole('link', { name: 'Penetration tests' }).click();
@@ -327,7 +336,7 @@ test('an administrator sets up the panel, handles an attack and changes settings
       await expect(page.locator('html')).toHaveAttribute('lang', language);
       await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
 
-      for (const path of ['/', '/live', '/trends', '/incidents', '/incidents/1', '/network', '/reports', '/coverage', '/pentests', '/pentests/1', '/rules', '/mail', '/webhooks', '/settings', '/users', '/audit', '/account']) {
+      for (const path of ['/', '/live', '/trends', '/incidents', '/incidents/1', '/network', '/reports', '/coverage', '/pentests', '/pentests/1', '/attack-map', '/rules', '/mail', '/webhooks', '/settings', '/users', '/audit', '/account']) {
         await page.goto(path);
         await expect(page.locator('main h1')).toBeVisible();
         await expect(page.locator('main [role=alert]')).toHaveCount(0);
@@ -351,7 +360,7 @@ test('an administrator sets up the panel, handles an attack and changes settings
     await page.getByRole('link', { name: 'Kapsam' }).click();
     await expect(page.getByRole('link', { name: 'Kapsam' })).toBeHidden();
 
-    for (const path of ['/', '/live', '/trends', '/incidents', '/incidents/1', '/network', '/reports', '/coverage', '/pentests', '/pentests/1', '/rules', '/mail', '/webhooks', '/settings', '/users', '/audit', '/account']) {
+    for (const path of ['/', '/live', '/trends', '/incidents', '/incidents/1', '/network', '/reports', '/coverage', '/pentests', '/pentests/1', '/attack-map', '/rules', '/mail', '/webhooks', '/settings', '/users', '/audit', '/account']) {
       await page.goto(path);
       await expect(page.locator('main h1')).toBeVisible();
       await page.waitForLoadState('networkidle');

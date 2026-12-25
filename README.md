@@ -397,7 +397,7 @@ secuvara report generate --period 7d --lang tr --output report.html
 
 ## Web panel
 
-The panel opens with what needs attention now. "Live" shows every finding within seconds and can be paused and filtered. "Trends" compares the last 7, 30 or 90 days: incidents by day, how far they got, and the most frequent findings, sources and machines. The panel also shows incidents with their evidence, the network, reports, what Secuvara can and cannot see, rules, mail, settings, users, penetration tests and an audit log. It is available in English and Turkish, with a light and a dark theme; both can be switched on every page, and before signing in.
+The panel opens with what needs attention now. "Live" shows every finding within seconds and can be paused and filtered. "Trends" compares the last 7, 30 or 90 days: incidents by day, how far they got, and the most frequent findings, sources and machines. "Attack map" sorts the rules by the tactics and techniques of [MITRE ATT&CK](https://attack.mitre.org): what is looked for, what is turned off, what was seen in incidents, and which tactics no rule covers. The panel also shows incidents with their evidence, the network, reports, what Secuvara can and cannot see, rules, mail, settings, users, penetration tests and an audit log. It is available in English and Turkish, with a light and a dark theme; both can be switched on every page, and before signing in.
 
 After five wrong passwords or codes in a row, an account is locked for one minute. Every further failure doubles that, up to 15 minutes; a successful sign-in ends it. Somebody who knows a name can keep that account locked, so do not open the panel to the internet. A new setup code, see below, always lets you back in.
 
@@ -547,3 +547,5 @@ dotnet ef migrations add <Name> --project src/Secuvara.Infrastructure -o Storage
 ## License
 
 [MIT](LICENSE)
+
+The names of tactics and techniques come from MITRE ATT&CK®. © 2026 The MITRE Corporation. This work is reproduced and distributed with the permission of The MITRE Corporation.

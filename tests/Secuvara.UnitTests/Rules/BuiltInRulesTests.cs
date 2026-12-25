@@ -15,6 +15,12 @@ public sealed class BuiltInRulesTests
             ["ARP-001", "ARP-002", "ARP-003", "AUTH-001", "AUTH-002", "AUTH-003", "AUTH-004", "AV-001", "AV-002", "HOST-001", "HOST-002", "HOST-003", "HOST-004", "HOST-005", "HOST-006", "HOST-007", "HOST-008", "SCAN-001", "SELF-001", "SELF-002", "SELF-003", "WEB-001", "WEB-002", "WEB-003", "WEB-004", "WEB-005", "WEB-006"],
             s_rules.Select(rule => rule.Id).Order());
 
+    [Fact]
+    public void The_rules_and_the_known_techniques_of_ATTACK_fit_together() =>
+        Assert.Equal(
+            s_rules.SelectMany(rule => rule.MitreTechniques).Distinct().Order(StringComparer.Ordinal),
+            AttackTechniques.All.Select(technique => technique.Id));
+
     [Theory]
     [InlineData("en")]
     [InlineData("tr")]

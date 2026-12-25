@@ -7,6 +7,7 @@ const paths = {
   coverage: 'M2 10c2.4-3.8 5-5.5 8-5.5s5.6 1.7 8 5.5c-2.4 3.8-5 5.5-8 5.5S4.4 13.8 2 10zM10 7.7a2.3 2.3 0 1 0 0 4.6a2.3 2.3 0 1 0 0-4.6z',
   reports: 'M5 2.5h7l3.5 3.5v11.5H5zM12 2.5V6h3.5M7.5 10h5.5M7.5 13.5h5.5',
   pentests: 'M10 3a7 7 0 1 0 0 14a7 7 0 1 0 0-14zM10 7a3 3 0 1 0 0 6a3 3 0 1 0 0-6zM10 1v3M10 16v3M1 10h3M16 10h3',
+  attackMap: 'M3 3h4v4H3zM8 3h4v4H8zM13 3h4v4h-4zM3 8h4v4H3zM8 8h4v4H8zM3 13h4v4H3z',
   rules: 'M3 6h6M13 6h4M11 4v4M3 14h2M9 14h8M7 12v4',
   mail: 'M2.5 4.5h15v11h-15zM2.5 5.5l7.5 5.5 7.5-5.5',
   webhooks: 'M2.5 3.5h15v10h-8l-4 3.5v-3.5h-3zM6.5 7h7M6.5 10h4.5',

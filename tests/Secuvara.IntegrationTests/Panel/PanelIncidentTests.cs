@@ -174,6 +174,56 @@ public sealed class PanelIncidentTests : PanelTestBase
     }
 
     [Fact]
+    public async Task The_attack_map_shows_what_is_looked_for_and_what_was_seen()
+    {
+        using var administrator = await PanelClient.SetUpAdministratorAsync(Server);
+        using var viewer = await administrator.CreateUserAsync(Server, "viewer", UserRole.Viewer);
+        await ReportFailuresAsync(0, 10);
+        await administrator.ExpectAsync(
+            HttpStatusCode.NoContent, HttpMethod.Put, "/api/rules/AUTH-002", new { isEnabled = false });
+
+        var tactics = (await viewer.GetAsync("/api/attack-map")).GetProperty("tactics").EnumerateArray()
+            .ToDictionary(t => t.GetProperty("tactic").GetString()!, t => t.GetProperty("techniques").EnumerateArray().ToList());
+        var techniques = tactics["credentialAccess"].ToDictionary(t => t.GetProperty("id").GetString()!);
+
+        Assert.Equal(15, tactics.Count);
+        Assert.Empty(tactics["exfiltration"]);
+        Assert.Equal(1, techniques["T1110.001"].GetProperty("incidents").GetInt32());
+        Assert.Equal(0, techniques["T1110.003"].GetProperty("incidents").GetInt32());
+        Assert.False(techniques["T1110.003"].GetProperty("rules")[0].GetProperty("isEnabled").GetBoolean());
+        await viewer.ExpectAsync(HttpStatusCode.BadRequest, HttpMethod.Get, "/api/attack-map?days=91");
+    }
+
+    [Fact]
+    public async Task False_alarms_are_not_on_the_attack_map()
+    {
+        using var client = await PanelClient.SetUpAdministratorAsync(Server);
+        await ReportFailuresAsync(0, 10);
+
+        Assert.True(await CountOnMapAsync() > 0);
+        await ActAsync(client, new { status = "falsePositive" });
+        Assert.Equal(0, await CountOnMapAsync());
+
+        async Task<int> CountOnMapAsync() => (await client.GetAsync("/api/attack-map")).GetProperty("tactics").EnumerateArray()
+            .SelectMany(tactic => tactic.GetProperty("techniques").EnumerateArray())
+            .Sum(technique => technique.GetProperty("incidents").GetInt32());
+    }
+
+    [Theory]
+    [InlineData("T1110.001", 1)]
+    [InlineData("T1190", 0)]
+    [InlineData("nonsense", 0)]
+    public async Task Incidents_can_be_filtered_by_technique(string technique, int expected)
+    {
+        using var client = await PanelClient.SetUpAdministratorAsync(Server);
+        await ReportFailuresAsync(0, 10);
+
+        var found = await client.GetAsync($"/api/incidents?technique={technique}");
+
+        Assert.Equal(expected, found.GetProperty("total").GetInt32());
+    }
+
+    [Fact]
     public async Task The_live_page_lists_what_was_noticed_last_first()
     {
         using var client = await PanelClient.SetUpAdministratorAsync(Server);

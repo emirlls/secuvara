@@ -47,13 +47,15 @@ public interface IIncidentReader
 /// <param name="Page">Starts at one.</param>
 /// <param name="PageSize">The number of incidents on a page.</param>
 /// <param name="Assignee">The name of the user who takes care of them, or null for all.</param>
+/// <param name="RuleIds">Leaves out incidents that satisfied none of these rules, or null for all.</param>
 public sealed record IncidentQuery(
     IReadOnlyCollection<IncidentStatus> Statuses,
     Severity MinimumSeverity,
     string? Source,
     int Page,
     int PageSize,
-    string? Assignee = null);
+    string? Assignee = null,
+    IReadOnlyCollection<string>? RuleIds = null);
 
 public sealed record IncidentPage(IReadOnlyList<IncidentSummary> Incidents, int Total);
 
@@ -69,7 +71,13 @@ public sealed record RecentAlert(Alert Alert, Pentest? Pentest);
 /// <param name="Incident">The incident itself.</param>
 /// <param name="RuleIds">Most serious first.</param>
 /// <param name="Pentest">The authorized test it belongs to, or null for a real attack.</param>
-public sealed record IncidentSummary(Incident Incident, IReadOnlyList<string> RuleIds, Pentest? Pentest);
+public sealed record IncidentSummary(Incident Incident, IReadOnlyList<string> RuleIds, Pentest? Pentest)
+{
+    public bool IsFalseAlarm => Incident.Status == IncidentStatus.FalsePositive;
+
+    /// <summary>Whether it is neither a false alarm nor part of an authorized test.</summary>
+    public bool IsAttack => !IsFalseAlarm && Pentest is null;
+}
 
 /// <param name="Source">The log where the attack left its traces.</param>
 /// <param name="Host">The machine that was attacked.</param>
