@@ -141,6 +141,43 @@ foreach ($attempt in 1..60) {
 if (-not $found) { Invoke-Secuvara 0 block, list | Write-Host; Fail 'The firewall does not know the block' }
 Expect 'blocked address' ($found | Get-NetFirewallAddressFilter).RemoteAddress '203.0.113.7'
 Expect 'rule' "$($found.Direction) $($found.Action) $($found.Enabled)" 'Inbound Block True'
+
+# Nobody decides about this one. The failed logins are real and come from an address that this
+# machine has for a moment. The sensor reads about them later, because own addresses are never blocked.
+Invoke-Secuvara 0 config, set, blocking.automatic, on
+$attacker = '203.0.113.50'
+Stop-Service SecuvaraSensor
+New-NetIPAddress -InterfaceIndex 1 -IPAddress $attacker -PrefixLength 32 -PolicyStore ActiveStore | Out-Null
+try {
+    foreach ($attempt in 1..20) {
+        if ((Get-NetIPAddress -IPAddress $attacker).AddressState -eq 'Preferred') { break }
+        Start-Sleep -Milliseconds 500
+    }
+    foreach ($attempt in 1..10) {
+        cmd.exe /c "net use \\$attacker\IPC`$ wrong-$attempt /user:nobody-here <nul >nul 2>nul"
+    }
+} finally {
+    Remove-NetIPAddress -IPAddress $attacker -Confirm:$false
+}
+Start-Service SecuvaraSensor
+foreach ($attempt in 1..60) {
+    $found = Get-NetFirewallRule -DisplayName $rule -ErrorAction SilentlyContinue
+    if ($found -and ($found | Get-NetFirewallAddressFilter).RemoteAddress -contains $attacker) { break }
+    Start-Sleep -Seconds 1
+}
+$blocks = Invoke-Secuvara 0 block, list | Out-String
+if (-not $found -or ($found | Get-NetFirewallAddressFilter).RemoteAddress -notcontains $attacker) {
+    Get-WinEvent -FilterHashtable @{ LogName = 'Security'; Id = 4625; StartTime = $started } -MaxEvents 3 -ErrorAction SilentlyContinue |
+        ForEach-Object { ([xml]$_.ToXml()).Event.EventData.Data | Where-Object Name -in 'TargetUserName', 'LogonType', 'IpAddress' } |
+        ForEach-Object { "$($_.Name)=$($_.'#text')" } | Write-Host
+    Invoke-Secuvara 0 incidents, list | Write-Host
+    Write-Host $blocks
+    Fail 'The attack was not blocked automatically'
+}
+if ($blocks -notmatch 'rule:AUTH-001') { Write-Host $blocks; Fail 'The list does not say which rule blocked the attack' }
+Invoke-Secuvara 0 config, set, blocking.automatic, off
+Invoke-Secuvara 0 block, remove, $attacker
+
 Invoke-Secuvara 0 block, disable
 if (Get-NetFirewallRule -DisplayName $rule -ErrorAction SilentlyContinue) { Fail 'The block stayed after disabling' }
 Invoke-Secuvara 0 block, remove, 203.0.113.7
