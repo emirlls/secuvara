@@ -6,6 +6,7 @@ import { axisOf, roundUp } from './components/scale';
 import { isWatched } from './coverage';
 import { type Language, languages, translate } from './i18n';
 import { exceptionLink, Finding } from './pages/Incident';
+import { stateOf } from './pages/AttackMap';
 import { countOf, without } from './pages/Live';
 
 const placeholders = (text: string) => [...text.matchAll(/\{\w+\}/g)].map(([name]) => name).sort();
@@ -121,4 +122,14 @@ test('an exception starts with what the finding is about', () => {
   expect(exceptionLink(alert, '10.0.0.5')).toBe('/rules?rule=HOST-002&source=10.0.0.5');
   expect(exceptionLink(alert, null)).toBe('/rules?rule=HOST-002&user=CORP%5Cdeploy');
   expect(exceptionLink({ ...alert, evidence: null }, null)).toBe('/rules?rule=HOST-002');
+});
+
+test.each([
+  ['on', [true, true]],
+  ['partly', [true, false]],
+  ['off', [false]],
+])('a technique is %s when its rules are %j', (expected, rules) => {
+  const technique = { id: 'T1078', name: 'Valid Accounts', incidents: 0 };
+
+  expect(stateOf({ ...technique, rules: rules.map((isEnabled, index) => ({ id: `${index}`, title: '', isEnabled })) })).toBe(expected);
 });

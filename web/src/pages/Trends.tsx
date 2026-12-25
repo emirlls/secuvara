@@ -4,11 +4,11 @@ import { BarList } from '../components/BarList';
 import { ColumnChart } from '../components/ColumnChart';
 import { Load } from '../components/Feedback';
 import { Perimeter } from '../components/Perimeter';
+import { PeriodSwitch } from '../components/PeriodSwitch';
 import { Tile, Tiles } from '../components/Tiles';
 import { useTexts } from '../i18n';
 import { Link } from '../router';
 
-const periods = [7, 30, 90];
 const maxLabels = 7;
 
 export function TrendsPage() {
@@ -24,13 +24,7 @@ export function TrendsPage() {
           <h1>{t('trends.title')}</h1>
           <p>{t('trends.intro')}</p>
         </div>
-        <div className="switch" role="group" aria-label={t('trends.period')}>
-          {periods.map((count) => (
-            <button key={count} type="button" aria-pressed={count === days} onClick={() => setDays(count)}>
-              {t('trends.days', { count })}
-            </button>
-          ))}
-        </div>
+        <PeriodSwitch days={days} onChange={setDays} />
       </header>
       <Load from={trends}>{(data) => <Content trends={data} />}</Load>
     </>

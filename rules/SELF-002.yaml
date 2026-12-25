@@ -8,4 +8,4 @@ severity: critical
 confidence: high
 stage: persistence
 outcome: unknown
-mitre: [T1070.001]
+mitre: [T1685.005]

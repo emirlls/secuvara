@@ -50,20 +50,20 @@ public sealed record TrendReport
         var byDay = found.ToLookup(summary => DayOf(summary.Incident.FirstSeenAtUtc, zone));
         var period = DaysUntil(today, days);
         var all = period.SelectMany(day => byDay[day]).ToList();
-        var attacks = all.Where(IsReal).Select(summary => summary.Incident).ToList();
+        var attacks = all.Where(summary => summary.IsAttack).Select(summary => summary.Incident).ToList();
         var sources = Count(attacks.Select(incident => incident.SourceIp).OfType<string>());
 
         return new TrendReport
         {
             Days = [.. period.Select(day => CountDay(day, byDay[day]))],
             Incidents = attacks.Count,
-            PreviousIncidents = DaysUntil(today.AddDays(-days), days).Sum(day => byDay[day].Count(IsReal)),
+            PreviousIncidents = DaysUntil(today.AddDays(-days), days).Sum(day => byDay[day].Count(summary => summary.IsAttack)),
             Inside = attacks.Count(IsInside),
-            FalseAlarms = all.Count(IsFalseAlarm),
-            AuthorizedTests = all.Count(summary => !IsFalseAlarm(summary) && summary.Pentest is not null),
+            FalseAlarms = all.Count(summary => summary.IsFalseAlarm),
+            AuthorizedTests = all.Count(summary => !summary.IsFalseAlarm && summary.Pentest is not null),
             SourceCount = sources.Count,
             Stages = CountStages(attacks.CountBy(incident => incident.Stage)),
-            Rules = [.. Count(all.Where(IsReal).SelectMany(summary => summary.RuleIds)).Take(MaxListed)],
+            Rules = [.. Count(all.Where(summary => summary.IsAttack).SelectMany(summary => summary.RuleIds)).Take(MaxListed)],
             Sources = [.. sources.Take(MaxListed)],
             Hosts = [.. Count(attacks.SelectMany(incident => incident.Hosts)).Take(MaxListed)],
         };
@@ -78,7 +78,7 @@ public sealed record TrendReport
 
     private static DayCount CountDay(DateOnly day, IEnumerable<IncidentSummary> found)
     {
-        var attacks = found.Where(IsReal).ToList();
+        var attacks = found.Where(summary => summary.IsAttack).ToList();
         var inside = attacks.Count(summary => IsInside(summary.Incident));
         return new DayCount(day, attacks.Count - inside, inside);
     }
@@ -88,10 +88,6 @@ public sealed record TrendReport
 
     private static DateOnly DayOf(DateTimeOffset time, TimeZoneInfo zone) =>
         DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(time, zone).DateTime);
-
-    private static bool IsReal(IncidentSummary summary) => !IsFalseAlarm(summary) && summary.Pentest is null;
-
-    private static bool IsFalseAlarm(IncidentSummary summary) => summary.Incident.Status == IncidentStatus.FalsePositive;
 
     private static bool IsInside(Incident incident) => incident.Stage >= AttackStage.Access;
 

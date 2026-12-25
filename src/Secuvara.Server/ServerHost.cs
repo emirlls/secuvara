@@ -81,6 +81,7 @@ internal static class ServerHost
         builder.Services.AddSingleton<WebhookDelivery>();
         builder.Services.AddSingleton<SettingsAdministration>();
         builder.Services.AddSingleton<RuleAdministration>();
+        builder.Services.AddSingleton<AttackMap>();
         builder.Services.AddScoped<IncidentHandling>();
         builder.Services.AddSingleton<Pentests>();
         builder.Services.AddSingleton<PentestReport>();

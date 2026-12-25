@@ -8,4 +8,4 @@ severity: high
 confidence: high
 stage: impact
 outcome: unknown
-mitre: [T1562.001]
+mitre: [T1685]

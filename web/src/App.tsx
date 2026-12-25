@@ -5,6 +5,7 @@ import { Load } from './components/Feedback';
 import { Icon, type IconName } from './components/Icon';
 import { type Language, LanguageContext, type TextKey, useTexts } from './i18n';
 import { AccountPage } from './pages/Account';
+import { AttackMapPage } from './pages/AttackMap';
 import { AuditPage } from './pages/Audit';
 import { CoveragePage } from './pages/Coverage';
 import { IncidentPage } from './pages/Incident';
@@ -52,6 +53,7 @@ const menu: { title: TextKey; pages: Page[] }[] = [
     pages: [
       { path: '/reports', title: 'nav.reports', icon: 'reports', permission: 'viewIncidents', content: <ReportsPage /> },
       { path: '/pentests', title: 'nav.pentests', icon: 'pentests', permission: 'viewIncidents', content: <PentestsPage /> },
+      { path: '/attack-map', title: 'nav.attackMap', icon: 'attackMap', permission: 'viewIncidents', content: <AttackMapPage /> },
       { path: '/rules', title: 'nav.rules', icon: 'rules', permission: 'viewIncidents', content: <RulesPage /> },
     ],
   },

@@ -36,6 +36,7 @@ internal static class IncidentEndpoints
         bool mine = false,
         string minimumSeverity = nameof(Severity.Low),
         string? source = null,
+        string? technique = null,
         int page = 1,
         string language = "en")
     {
@@ -51,7 +52,8 @@ internal static class IncidentEndpoints
                 string.IsNullOrWhiteSpace(source) ? null : source.Trim(),
                 Math.Clamp(page, 1, MaxPage),
                 PageSize,
-                mine ? context.GetAccount().Name : null),
+                mine ? context.GetAccount().Name : null,
+                string.IsNullOrWhiteSpace(technique) ? null : rules.FindByTechnique(technique.Trim())),
             cancellationToken);
 
         return Results.Ok(new IncidentList(

@@ -27,4 +27,8 @@ public sealed class RuleCatalog(
 
     public IReadOnlyList<string> MitreTechniques(string ruleId) =>
         rules.FirstOrDefault(rule => rule.Id == ruleId)?.MitreTechniques ?? [];
+
+    /// <summary>Returns the IDs of the rules that look for a technique of MITRE ATT&amp;CK.</summary>
+    public IReadOnlyList<string> FindByTechnique(string technique) =>
+        [.. rules.Where(rule => rule.MitreTechniques.Contains(technique)).Select(rule => rule.Id)];
 }

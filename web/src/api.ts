@@ -166,6 +166,39 @@ export interface Trends {
   hosts: NamedCount[];
 }
 
+export type Tactic =
+  | 'reconnaissance'
+  | 'resourceDevelopment'
+  | 'initialAccess'
+  | 'execution'
+  | 'persistence'
+  | 'privilegeEscalation'
+  | 'stealth'
+  | 'defenseImpairment'
+  | 'credentialAccess'
+  | 'discovery'
+  | 'lateralMovement'
+  | 'collection'
+  | 'commandAndControl'
+  | 'exfiltration'
+  | 'impact';
+
+export interface AttackMap {
+  /** The version of MITRE ATT&CK. */
+  version: string;
+  /** All of them, in the order of the matrix. */
+  tactics: { tactic: Tactic; techniques: Technique[] }[];
+}
+
+/** A technique that at least one rule looks for, even if it is turned off. */
+export interface Technique {
+  id: string;
+  name: string;
+  rules: { id: string; title: string; isEnabled: boolean }[];
+  /** Without false alarms and authorized tests. */
+  incidents: number;
+}
+
 export interface Overview {
   open: { severity: Severity; count: number }[];
   failedLogins: { hour: string; count: number }[];
