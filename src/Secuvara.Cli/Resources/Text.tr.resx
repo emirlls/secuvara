@@ -612,6 +612,9 @@
   <data name="Now" xml:space="preserve">
     <value>Şimdi</value>
   </data>
+  <data name="NoWebhooks" xml:space="preserve">
+    <value>Webhook yok.</value>
+  </data>
   <data name="Outcome" xml:space="preserve">
     <value>Sonuç</value>
   </data>
@@ -1158,6 +1161,81 @@ Sırada: ağ geçidini onaylamak için "secuvara network show", her şeyi denetl
   </data>
   <data name="WeakPassword" xml:space="preserve">
     <value>Parola en az 12 karakter olmalı ve en az 5 farklı karakter içermeli.</value>
+  </data>
+  <data name="WebhookAddressPrompt" xml:space="preserve">
+    <value>Webhook adresi: </value>
+  </data>
+  <data name="WebhookDescription" xml:space="preserve">
+    <value>Olayları anında bir sohbet kanalına veya programa bildirir.</value>
+  </data>
+  <data name="WebhookFailureAddressMissing" xml:space="preserve">
+    <value>Kayıtlı adres bu makinede okunamıyor. Adresi yeniden girin.</value>
+  </data>
+  <data name="WebhookFailureCertificateRefused" xml:space="preserve">
+    <value>Karşı tarafın sertifikasına güvenilmiyor veya sertifika başka bir ada ait.</value>
+  </data>
+  <data name="WebhookFailureDemo" xml:space="preserve">
+    <value>Demo hiçbir şey göndermez.</value>
+  </data>
+  <data name="WebhookFailureRefused" xml:space="preserve">
+    <value>Karşı taraf iletiyi reddetti. Adres yanlış veya iptal edilmiş olabilir.</value>
+  </data>
+  <data name="WebhookFailureUnreachable" xml:space="preserve">
+    <value>Karşı taraf yanıt vermiyor. Adresi ve güvenlik duvarını denetleyin.</value>
+  </data>
+  <data name="WebhookImmediateDescription" xml:space="preserve">
+    <value>Bildirilecek en düşük önem derecesi.</value>
+  </data>
+  <data name="WebhookInvalid" xml:space="preserve">
+    <value>Webhook değerlerinden biri geçersiz.</value>
+  </data>
+  <data name="WebhookInvalidAddress" xml:space="preserve">
+    <value>Adres https:// ile başlamalıdır. Yalnızca aynı makinedeki bir program http:// kullanabilir.</value>
+  </data>
+  <data name="WebhookInvalidName" xml:space="preserve">
+    <value>Ad bir harf veya rakamla başlar; yalnızca harf, rakam, boşluk, nokta, tire ve alt çizgi içerir.</value>
+  </data>
+  <data name="WebhookKind" xml:space="preserve">
+    <value>Tür</value>
+  </data>
+  <data name="WebhookKindDescription" xml:space="preserve">
+    <value>İletileri alan taraf. Mattermost "slack" biçimini anlar, "generic" düz JSON gönderir.</value>
+  </data>
+  <data name="WebhookKindMissing" xml:space="preserve">
+    <value>İletileri neyin alacağını --kind ile belirtin.</value>
+  </data>
+  <data name="WebhookLastSent" xml:space="preserve">
+    <value>Son gönderim</value>
+  </data>
+  <data name="WebhookListDescription" xml:space="preserve">
+    <value>Webhookları adresleri olmadan gösterir.</value>
+  </data>
+  <data name="WebhookNameDescription" xml:space="preserve">
+    <value>Webhook adı.</value>
+  </data>
+  <data name="WebhookNewAddressDescription" xml:space="preserve">
+    <value>Yeni bir adres sorar.</value>
+  </data>
+  <data name="WebhookNotFoundFormat" xml:space="preserve">
+    <value>"{0}" adında bir webhook yok.</value>
+  </data>
+  <data name="WebhookRemoved" xml:space="preserve">
+    <value>Webhook kaldırıldı.</value>
+  </data>
+  <data name="WebhookRemoveDescription" xml:space="preserve">
+    <value>Bir webhooku ve adresini kaldırır.</value>
+  </data>
+  <data name="WebhookSetDescription" xml:space="preserve">
+    <value>Bir webhook ekler veya değiştirir. Belirtilmeyenler aynı kalır.</value>
+  </data>
+  <data name="WebhookTestDescription" xml:space="preserve">
+    <value>Hemen bir deneme iletisi gönderir.</value>
+  </data>
+  <data name="WebhookTestSent" xml:space="preserve">
+    <value>Karşı taraf iletiyi kabul etti.</value>
+  </data>
+  <data name="WebhookTooMany" xml:space="preserve">
+    <value>Zaten 20 webhook var.</value>
   </data>
   <data name="Weekly" xml:space="preserve">
     <value>haftalık</value>

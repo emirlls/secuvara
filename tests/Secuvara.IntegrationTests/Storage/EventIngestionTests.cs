@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Time.Testing;
@@ -231,6 +232,7 @@ public sealed class EventIngestionTests : IAsyncLifetime
             .AddSingleton<EventIngestion>()
             .AddSingleton<SelfTests>()
             .AddInfrastructure(_directory)
+            .AddSingleton<IDataProtectionProvider>(new EphemeralDataProtectionProvider())
             .BuildServiceProvider();
         await _services.PrepareDatabaseAsync(Token);
     }

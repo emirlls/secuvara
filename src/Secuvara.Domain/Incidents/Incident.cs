@@ -22,6 +22,9 @@ public sealed class Incident
 
     public IncidentStatus Status { get; private set; }
 
+    /// <summary>The name of the user who takes care of it, or null for nobody.</summary>
+    public string? Assignee { get; private set; }
+
     public string? SourceIp { get; private set; }
 
     /// <summary>The machines on which something happened, in the order in which it did.</summary>

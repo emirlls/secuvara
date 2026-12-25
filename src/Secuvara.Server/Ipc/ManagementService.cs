@@ -13,6 +13,7 @@ using Secuvara.Application.Sensors;
 using Secuvara.Application.Settings;
 using Secuvara.Application.Testing;
 using Secuvara.Application.Users;
+using Secuvara.Application.Webhooks;
 using Secuvara.Contracts.Ipc.V1;
 using Secuvara.Contracts.Startup;
 using Secuvara.Server.Panel;
@@ -35,6 +36,7 @@ internal sealed class ManagementService(
     NetworkMonitor network,
     MailAdministration mail,
     RecipientAdministration recipients,
+    WebhookAdministration webhooks,
     SecurityReports reports,
     Pentests pentests,
     PentestReport pentestReport,
@@ -307,6 +309,28 @@ internal sealed class ManagementService(
         await recipients.RemoveAsync(ToActor(request.SystemUser), request.Address, context.CancellationToken)
             ? new RemoveRecipientReply()
             : throw NotFound("recipient");
+
+    public override async Task<ListWebhooksReply> ListWebhooks(ListWebhooksRequest request, ServerCallContext context) =>
+        new() { Webhooks = { (await webhooks.ListAsync(context.CancellationToken)).Select(WebhookMapping.ToMessage) } };
+
+    public override async Task<SaveWebhookReply> SaveWebhook(SaveWebhookRequest request, ServerCallContext context) => new()
+    {
+        Result = WebhookMapping.ToMessage(await webhooks.SaveAsync(
+            ToActor(request.SystemUser),
+            WebhookMapping.ToValues(request.Webhook ?? new Webhook(), request.Address),
+            context.CancellationToken)),
+    };
+
+    public override async Task<RemoveWebhookReply> RemoveWebhook(RemoveWebhookRequest request, ServerCallContext context) =>
+        await webhooks.RemoveAsync(ToActor(request.SystemUser), request.Name, context.CancellationToken)
+            ? new RemoveWebhookReply()
+            : throw NotFound("webhook");
+
+    public override async Task<SendTestWebhookReply> SendTestWebhook(
+        SendTestWebhookRequest request, ServerCallContext context) =>
+        await webhooks.SendTestAsync(request.Name, context.CancellationToken) is { } result
+            ? WebhookMapping.ToMessage(result)
+            : throw NotFound("webhook");
 
     public override async Task<GenerateReportReply> GenerateReport(
         GenerateReportRequest request, ServerCallContext context) =>

@@ -1,24 +1,49 @@
 using Secuvara.Application.Access;
 using Secuvara.Application.Audit;
 using Secuvara.Application.Detection;
+using Secuvara.Application.Users;
 using Secuvara.Domain.Incidents;
 
 namespace Secuvara.Application.Incidents;
 
 /// <summary>Records what people decide about incidents.</summary>
 public sealed class IncidentHandling(
-    IIncidentActivityStore store, EventIngestion ingestion, IAuditLog auditLog, TimeProvider timeProvider)
+    IIncidentActivityStore store,
+    IUserAccounts accounts,
+    EventIngestion ingestion,
+    IAuditLog auditLog,
+    TimeProvider timeProvider)
 {
     public const int MaxNoteLength = 4000;
 
-    public async Task<HandlingResult> AddAsync(
-        Actor actor, long incidentId, IncidentStatus? status, string? note, CancellationToken cancellationToken)
-    {
-        note = string.IsNullOrWhiteSpace(note) ? null : note.Trim();
+    /// <summary>Returns the names of the users who can take care of an incident.</summary>
+    public async Task<IReadOnlyList<string>> ListAssigneesAsync(CancellationToken cancellationToken) =>
+    [
+        .. (await accounts.ListAsync(cancellationToken)).Where(CanHandle)
+            .Select(account => account.Name)
+            .Order(StringComparer.OrdinalIgnoreCase),
+    ];
 
-        if ((status is null && note is null) || note?.Length > MaxNoteLength)
+    public async Task<HandlingResult> AddAsync(
+        Actor actor, long incidentId, IncidentDecision decision, CancellationToken cancellationToken)
+    {
+        var note = string.IsNullOrWhiteSpace(decision.Note) ? null : decision.Note.Trim();
+        var assignee = decision.Assignee;
+
+        if ((decision.Status is null && note is null && assignee is null) || note?.Length > MaxNoteLength)
         {
             return HandlingResult.Invalid;
+        }
+
+        if (!string.IsNullOrEmpty(assignee))
+        {
+            if (await accounts.FindByNameAsync(assignee) is not { } account || !CanHandle(account))
+            {
+                return HandlingResult.Invalid;
+            }
+
+            // Names are found without regard to case, but compared with it later.
+            assignee = account.Name;
         }
 
         var saved = await store.TryAddAsync(
@@ -27,7 +52,8 @@ public sealed class IncidentHandling(
                 IncidentId = incidentId,
                 AtUtc = timeProvider.GetUtcNow(),
                 Author = actor.Name,
-                Status = status,
+                Status = decision.Status,
+                Assignee = assignee,
                 Note = note,
             },
             cancellationToken);
@@ -50,7 +76,15 @@ public sealed class IncidentHandling(
             cancellationToken);
         return separated;
     }
+
+    private static bool CanHandle(UserAccount account) =>
+        account.IsEnabled && RolePermissions.Allows(account.Role, Permission.HandleIncidents);
 }
+
+/// <param name="Status">The new status, or null to keep it.</param>
+/// <param name="Note">What to remember, or null for nothing.</param>
+/// <param name="Assignee">Who takes care of the incident from now on, empty for nobody, or null to keep it.</param>
+public sealed record IncidentDecision(IncidentStatus? Status = null, string? Note = null, string? Assignee = null);
 
 public enum HandlingResult
 {
@@ -62,8 +96,8 @@ public enum HandlingResult
 public interface IIncidentActivityStore
 {
     /// <summary>
-    /// Saves the activity and applies its status to the incident. Returns false when there is no
-    /// such incident.
+    /// Saves the activity and applies its status and assignee to the incident. Returns false when
+    /// there is no such incident.
     /// </summary>
     Task<bool> TryAddAsync(IncidentActivity activity, CancellationToken cancellationToken);
 }

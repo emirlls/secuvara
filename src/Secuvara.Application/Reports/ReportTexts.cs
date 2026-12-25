@@ -149,6 +149,8 @@ internal sealed partial record ReportTexts
 
     public required string TestBody { get; init; }
 
+    public required string WebhookTestBody { get; init; }
+
     /// <summary>Falls back to English.</summary>
     public static ReportTexts In(string language) => s_languages.GetValueOrDefault(language) ?? s_languages["en"];
 

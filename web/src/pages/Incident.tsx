@@ -31,6 +31,7 @@ export function IncidentPage({ id }: { id: string }) {
                 <Severity level={incident.severity} />
               </Fact>
               <Fact name={t('incidents.status')}>{t(`status.${incident.status}`)}</Fact>
+              <Fact name={t('incident.assignee')}>{incident.assignee ?? t('incident.nobody')}</Fact>
               <Fact name={t('incident.source')}>{incident.sourceIp ?? t('incident.noSource')}</Fact>
               <Fact name={t('incident.host')}>{incident.host}</Fact>
               <Fact name={t('incident.stage')}>{t(`stage.${incident.stage}`)}</Fact>
@@ -76,7 +77,13 @@ export function IncidentPage({ id }: { id: string }) {
                 <h2>{t('incident.handling')}</h2>
                 <Activities activities={activities} />
                 {can('handleIncidents') && (
-                  <Decision key={incident.status} id={incident.id} current={incident.status} onSaved={details.reload} />
+                  <Decision
+                    key={`${incident.status} ${incident.assignee}`}
+                    id={incident.id}
+                    current={incident.status}
+                    assignee={incident.assignee ?? ''}
+                    onSaved={details.reload}
+                  />
                 )}
               </section>
             </div>
@@ -220,17 +227,22 @@ function EvidenceList({ alert }: { alert: Alert }) {
 function Activities({ activities }: { activities: Activity[] }) {
   const { t, formatTime } = useTexts();
 
+  function describe({ author, status, assignee }: Activity): string {
+    const changes = [
+      status && t('incident.changedStatus', { author, status: t(`status.${status}`) }),
+      assignee !== null && (assignee ? t('incident.assigned', { author, assignee }) : t('incident.released', { author })),
+    ].filter((change) => typeof change === 'string');
+
+    return changes.join('. ') || t('incident.wroteNote', { author });
+  }
+
   return activities.length === 0 ? (
     <p className="muted">{t('incident.noActivities')}</p>
   ) : (
     <ol className="activities">
       {activities.map((activity) => (
         <li key={activity.id}>
-          <strong>
-            {activity.status
-              ? t('incident.changedStatus', { author: activity.author, status: t(`status.${activity.status}`) })
-              : t('incident.wroteNote', { author: activity.author })}
-          </strong>{' '}
+          <strong>{describe(activity)}</strong>{' '}
           <time dateTime={activity.at} className="muted">
             {formatTime(activity.at)}
           </time>
@@ -241,9 +253,19 @@ function Activities({ activities }: { activities: Activity[] }) {
   );
 }
 
-function Decision({ id, current, onSaved }: { id: number; current: Status; onSaved: () => Promise<void> }) {
+interface DecisionProps {
+  id: number;
+  current: Status;
+  /** Empty for nobody. */
+  assignee: string;
+  onSaved: () => Promise<void>;
+}
+
+function Decision({ id, current, assignee, onSaved }: DecisionProps) {
   const { t } = useTexts();
   const action = useAction();
+  const { data: names = [] } = useApi<string[]>('/incidents/assignees');
+  const [chosen, setChosen] = useState(assignee);
   const [status, setStatus] = useState(current);
   const [note, setNote] = useState('');
 
@@ -255,6 +277,7 @@ function Decision({ id, current, onSaved }: { id: number; current: Status; onSav
         void action.run(async () => {
           await send('POST', `/incidents/${id}/activities`, {
             status: status === current ? null : status,
+            assignee: chosen === assignee ? null : chosen,
             note: note || null,
           });
           setNote('');
@@ -273,13 +296,22 @@ function Decision({ id, current, onSaved }: { id: number; current: Status; onSav
           </option>
         ))}
       </Select>
+      <Select label={t('incident.assignee')} value={chosen} onChange={(event) => setChosen(event.target.value)}>
+        <option value="">{t('incident.nobody')}</option>
+        {/* Whoever takes care of it stays in the list, even without the right to do so by now. */}
+        {[...new Set([...(assignee ? [assignee] : []), ...names])].map((name) => (
+          <option key={name} value={name}>
+            {name}
+          </option>
+        ))}
+      </Select>
       <div className="field">
         <label htmlFor="note">{t('incident.note')}</label>
         <textarea
           id="note"
           rows={3}
           maxLength={4000}
-          required={status === current}
+          required={status === current && chosen === assignee}
           value={note}
           onChange={(event) => setNote(event.target.value)}
         />

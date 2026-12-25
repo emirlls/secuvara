@@ -43,6 +43,8 @@ export interface IncidentRow {
   id: number;
   title: string;
   status: Status;
+  /** The user who takes care of it, or null for nobody. */
+  assignee: string | null;
   severity: Severity;
   stage: Stage;
   outcome: Outcome;
@@ -103,6 +105,8 @@ export interface Activity {
   at: string;
   author: string;
   status: Status | null;
+  /** Who takes care of it since then, empty for nobody, or null for no change. */
+  assignee: string | null;
   note: string | null;
 }
 
@@ -173,6 +177,8 @@ export interface Overview {
   coverage: Coverage;
   /** Mails that could not be sent so far. */
   delayedMails: number;
+  /** Webhooks that could not be reached at the last attempt. */
+  failingWebhooks: number;
 }
 
 export interface NetworkDevice {
@@ -311,6 +317,22 @@ export interface Recipient {
   digest: 'never' | 'daily' | 'weekly';
   detail: DetailLevel;
 }
+
+export interface Webhook {
+  name: string;
+  kind: 'slack' | 'teams' | 'discord' | 'generic';
+  /** The part of the address that is not secret. */
+  host: string;
+  language: 'en' | 'tr';
+  immediateFrom: Severity;
+  detail: DetailLevel;
+  lastSentAt: string | null;
+  /** Null unless the last attempt failed. */
+  failure: WebhookFailure | null;
+  failureDetail: string | null;
+}
+
+export type WebhookFailure = 'addressMissing' | 'unreachable' | 'certificateRefused' | 'refused' | 'demo';
 
 export type MailFailure =
   | 'passwordMissing'

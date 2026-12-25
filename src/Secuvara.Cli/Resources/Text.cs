@@ -407,6 +407,8 @@ internal static class Text
 
     public static string Now => Get();
 
+    public static string NoWebhooks => Get();
+
     public static string Outcome => Get();
 
     public static string OutcomeAttempted => Get();
@@ -771,6 +773,56 @@ internal static class Text
 
     public static string WeakPassword => Get();
 
+    public static string WebhookAddressPrompt => Get();
+
+    public static string WebhookDescription => Get();
+
+    public static string WebhookFailureAddressMissing => Get();
+
+    public static string WebhookFailureCertificateRefused => Get();
+
+    public static string WebhookFailureDemo => Get();
+
+    public static string WebhookFailureRefused => Get();
+
+    public static string WebhookFailureUnreachable => Get();
+
+    public static string WebhookImmediateDescription => Get();
+
+    public static string WebhookInvalid => Get();
+
+    public static string WebhookInvalidAddress => Get();
+
+    public static string WebhookInvalidName => Get();
+
+    public static string WebhookKind => Get();
+
+    public static string WebhookKindDescription => Get();
+
+    public static string WebhookKindMissing => Get();
+
+    public static string WebhookLastSent => Get();
+
+    public static string WebhookListDescription => Get();
+
+    public static string WebhookNameDescription => Get();
+
+    public static string WebhookNewAddressDescription => Get();
+
+    public static string WebhookNotFoundFormat => Get();
+
+    public static string WebhookRemoved => Get();
+
+    public static string WebhookRemoveDescription => Get();
+
+    public static string WebhookSetDescription => Get();
+
+    public static string WebhookTestDescription => Get();
+
+    public static string WebhookTestSent => Get();
+
+    public static string WebhookTooMany => Get();
+
     public static string Weekly => Get();
 
     public static string YesDescription => Get();
@@ -834,6 +886,9 @@ internal static class Text
 
     public static string RecipientNotFound(string address) =>
         string.Format(CultureInfo.CurrentCulture, RecipientNotFoundFormat, address);
+
+    public static string WebhookNotFound(string name) =>
+        string.Format(CultureInfo.CurrentCulture, WebhookNotFoundFormat, name);
 
     public static string ReportSaved(string path) =>
         string.Format(CultureInfo.CurrentCulture, ReportSavedFormat, path);

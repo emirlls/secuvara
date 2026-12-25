@@ -131,5 +131,6 @@ internal sealed partial record ReportTexts
         PentestLimits = "Secuvara cannot know what it missed. This compares the list of the testers with alerts at the same time, give or take five minutes. An action that is not on the list is not counted.",
         TestSubject = "Test",
         TestBody = "Secuvara can send mail to this address.",
+        WebhookTestBody = "Secuvara can write to this channel.",
     };
 }

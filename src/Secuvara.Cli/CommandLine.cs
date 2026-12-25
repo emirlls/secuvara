@@ -30,6 +30,7 @@ internal static class CommandLine
             UserCommand.Create(endpoint, machine),
             SmtpCommand.Create(endpoint, machine.ReadSecret),
             RecipientCommand.Create(endpoint),
+            WebhookCommand.Create(endpoint, machine.ReadSecret),
             ReportCommand.Create(endpoint),
             PentestCommand.Create(endpoint),
             SelfTestCommand.Create(endpoint, machine),

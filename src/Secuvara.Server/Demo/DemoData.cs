@@ -224,6 +224,7 @@ internal sealed class DemoData(
                     IncidentId = incident.Id,
                     AtUtc = incident.LastSeenAtUtc.AddHours(3),
                     Author = DemoAccounts.All[0].Name,
+                    Assignee = DemoAccounts.All[0].Name,
                     Status = isFalseAlarm ? IncidentStatus.FalsePositive : IncidentStatus.Resolved,
                     Note = isFalseAlarm ? "Our own monitoring." : "Blocked the address in the firewall.",
                 },

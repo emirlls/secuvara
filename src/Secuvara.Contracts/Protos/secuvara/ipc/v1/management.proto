@@ -40,6 +40,10 @@ service Management {
   rpc SendTestMail (SendTestMailRequest) returns (SendTestMailReply);
   rpc SaveRecipient (SaveRecipientRequest) returns (SaveRecipientReply);
   rpc RemoveRecipient (RemoveRecipientRequest) returns (RemoveRecipientReply);
+  rpc ListWebhooks (ListWebhooksRequest) returns (ListWebhooksReply);
+  rpc SaveWebhook (SaveWebhookRequest) returns (SaveWebhookReply);
+  rpc RemoveWebhook (RemoveWebhookRequest) returns (RemoveWebhookReply);
+  rpc SendTestWebhook (SendTestWebhookRequest) returns (SendTestWebhookReply);
   rpc GenerateReport (GenerateReportRequest) returns (GenerateReportReply);
 
   rpc ListPentests (ListPentestsRequest) returns (ListPentestsReply);
@@ -563,6 +567,88 @@ message RemoveRecipientRequest {
 }
 
 message RemoveRecipientReply {}
+
+message Webhook {
+  string name = 1;
+  WebhookKind kind = 2;
+  // The part of the address that is not secret. The rest is never sent back.
+  string host = 3;
+  string language = 4;
+  // The least serious incidents to report.
+  Severity immediate_from = 5;
+  DetailLevel detail = 6;
+  // Not set when nothing was sent yet.
+  google.protobuf.Timestamp last_sent_at = 7;
+  // Not set unless the last attempt failed.
+  WebhookFailure failure = 8;
+}
+
+enum WebhookKind {
+  WEBHOOK_KIND_UNSPECIFIED = 0;
+  WEBHOOK_KIND_SLACK = 1;
+  WEBHOOK_KIND_TEAMS = 2;
+  WEBHOOK_KIND_DISCORD = 3;
+  WEBHOOK_KIND_GENERIC = 4;
+}
+
+message WebhookFailure {
+  WebhookFailureCode code = 1;
+  // The status of the answer, if there was one.
+  string detail = 2;
+}
+
+enum WebhookFailureCode {
+  WEBHOOK_FAILURE_CODE_UNSPECIFIED = 0;
+  WEBHOOK_FAILURE_CODE_ADDRESS_MISSING = 1;
+  WEBHOOK_FAILURE_CODE_UNREACHABLE = 2;
+  WEBHOOK_FAILURE_CODE_CERTIFICATE_REFUSED = 3;
+  WEBHOOK_FAILURE_CODE_REFUSED = 4;
+  // The demo never sends anything.
+  WEBHOOK_FAILURE_CODE_DEMO = 5;
+}
+
+message ListWebhooksRequest {}
+
+message ListWebhooksReply {
+  repeated Webhook webhooks = 1;
+}
+
+message SaveWebhookRequest {
+  string system_user = 1;
+  // Replaces the webhook with the same name.
+  Webhook webhook = 2;
+  // Empty to keep the address.
+  string address = 3;
+}
+
+message SaveWebhookReply {
+  SaveWebhookResult result = 1;
+}
+
+enum SaveWebhookResult {
+  SAVE_WEBHOOK_RESULT_UNSPECIFIED = 0;
+  SAVE_WEBHOOK_RESULT_SAVED = 1;
+  SAVE_WEBHOOK_RESULT_INVALID_NAME = 2;
+  SAVE_WEBHOOK_RESULT_INVALID_ADDRESS = 3;
+  SAVE_WEBHOOK_RESULT_INVALID = 4;
+  SAVE_WEBHOOK_RESULT_TOO_MANY = 5;
+}
+
+message RemoveWebhookRequest {
+  string system_user = 1;
+  string name = 2;
+}
+
+message RemoveWebhookReply {}
+
+message SendTestWebhookRequest {
+  string name = 1;
+}
+
+message SendTestWebhookReply {
+  // Only set when sending failed.
+  WebhookFailure failure = 1;
+}
 
 message GenerateReportRequest {
   string system_user = 1;

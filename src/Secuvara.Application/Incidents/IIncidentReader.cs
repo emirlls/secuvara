@@ -46,8 +46,14 @@ public interface IIncidentReader
 /// <param name="Source">Part of the source address, or null for all.</param>
 /// <param name="Page">Starts at one.</param>
 /// <param name="PageSize">The number of incidents on a page.</param>
+/// <param name="Assignee">The name of the user who takes care of them, or null for all.</param>
 public sealed record IncidentQuery(
-    IReadOnlyCollection<IncidentStatus> Statuses, Severity MinimumSeverity, string? Source, int Page, int PageSize);
+    IReadOnlyCollection<IncidentStatus> Statuses,
+    Severity MinimumSeverity,
+    string? Source,
+    int Page,
+    int PageSize,
+    string? Assignee = null);
 
 public sealed record IncidentPage(IReadOnlyList<IncidentSummary> Incidents, int Total);
 

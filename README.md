@@ -60,7 +60,7 @@ The package also contains a demo. It needs no special rights:
 
 It shows the address of its panel and a password for the account `demo`. The attacks are invented, but they go through the real rules, and new ones arrive every 30 seconds. Every page and every report says "DEMO"; a CSV file says it in its name.
 
-The demo has its own database, which is deleted when it stops. It listens on this machine only, at port 8480 or the one you write after `--demo`, and can run beside the installed server. It never sends mail. The first machine in its list has the name of this computer, but nothing on it is watched.
+The demo has its own database, which is deleted when it stops. It listens on this machine only, at port 8480 or the one you write after `--demo`, and can run beside the installed server. It never sends mail or messages. The first machine in its list has the name of this computer, but nothing on it is watched.
 
 ### Where everything is
 
@@ -82,7 +82,7 @@ secuvara backup create secuvara-backup.db
 secuvara backup restore secuvara-backup.db
 ```
 
-A backup contains everything that is stored: incidents, users, settings and the audit log. It does not contain `secuvara.json`, nor the key of the mail password, which has to be entered again on another machine, nor the key by which [other machines](#watch-other-machines) recognize the server. It does contain password hashes and the secrets of authenticator apps, so keep it in a safe place.
+A backup contains everything that is stored: incidents, users, settings and the audit log. It does not contain `secuvara.json`, nor the key of the mail password and of the webhook addresses, which have to be entered again on another machine, nor the key by which [other machines](#watch-other-machines) recognize the server. It does contain password hashes and the secrets of authenticator apps, so keep it in a safe place.
 
 Restoring asks first, restarts the server and keeps the previous data in the folder `backups` of the data directory. A file that is damaged or from a newer version is refused, and nothing changes. An old backup also brings back machines that were revoked since then, so check `secuvara sensors list` afterwards.
 
@@ -105,7 +105,7 @@ On Debian and Ubuntu, `sudo apt purge secuvara` asks the same question. Without 
 | Program | Job |
 |---|---|
 | `secuvara-sensor` | Reads the operating system's logs and network state. Runs with high privileges and opens no network port. |
-| `secuvara-server` | Detects attacks and stores incidents. Serves the web panel and sends mail. |
+| `secuvara-server` | Detects attacks and stores incidents. Serves the web panel, sends mail and notifies webhooks. |
 | `secuvara` | The command line interface. |
 
 They talk over gRPC on a named pipe (Windows) or a Unix domain socket (Linux). Only the service account and administrators or root can connect.
@@ -186,7 +186,7 @@ The other machine is now called `web-1` everywhere, and an attacker who shows up
 | `SELF-002` | The Windows security log was cleared | Critical |
 | `SELF-003` | The storage of Secuvara is almost full | Medium |
 
-The original thresholds are in [rules](rules). Alerts about the same source, account or file become one incident, which tells step by step what happened, for example a guessed password followed by a new administrator. In the panel, a finding that only looked related can be moved to its own incident.
+The original thresholds are in [rules](rules). Alerts about the same source, account or file become one incident, which tells step by step what happened, for example a guessed password followed by a new administrator. In the panel, a finding that only looked related can be moved to its own incident. An incident can be assigned to an analyst or an administrator, and the list can show only your own.
 
 When something harmless keeps being reported, make an exception instead of turning the rule off. It applies to one rule and names an address or network, a user, or a path, file or service; if it names several, all of them have to match. It needs a reason and can end by itself. A finding in the panel has a link that fills in the form. Exceptions and changed thresholds are written to the audit log, and the score card of a penetration test says when an exception may be why something was missed.
 
@@ -371,6 +371,24 @@ secuvara recipient set boss@example.com --lang en --immediate never --digest wee
 - The password is stored encrypted, is only sent to the server it was entered for, and never without encryption. Its key is in the folder `keys` of the data directory, so protect backups that contain both.
 - Mails and reports contain no log excerpts, requests or account names. They contain a link to the panel if `hostNames` is configured.
 
+### Chat and webhooks
+
+Incidents can also be sent to a channel of Slack, Mattermost, Microsoft Teams or Discord, or as JSON to a program of your own. Create an incoming webhook in the settings of the channel (in Teams with the app "Workflows"), and enter its address in the panel under "Chat and webhooks" or on the command line, which asks for it:
+
+```bash
+secuvara webhook set "Security team" --kind slack --immediate high --lang en
+secuvara webhook test "Security team"
+secuvara webhook list
+```
+
+- `--kind` is `slack` (also for Mattermost), `teams`, `discord` or `generic`. The same rules apply as for mail: once per incident, and again only if it becomes critical or continues after it was resolved. Above `mail.hourlyLimit` messages an hour, the rest is combined.
+- Whoever knows the address can write to the channel. It is stored encrypted and never shown again; the panel and the audit log only name its host. It must start with `https://`, except for a program on the same machine.
+- Messages contain no log excerpts, requests or account names. With `--detail summary`, they also leave out the address of the attacker and the rules.
+- If the other side does not answer, Secuvara tries again for two days and shows the reason in the panel. Redirects are not followed.
+- `generic` sends `schemaVersion`, `type` (`incident`, `incidents` or `test`), `title` and `incidents`, each with `id`, `title`, `severity`, `outcome`, `hosts`, `firstSeenAt`, `lastSeenAt`, `authorizedTest`, `sourceIp`, `rules` and `url`.
+
+### Reports
+
 Create a report at any time, to read (`html`) or with every incident for a spreadsheet (`csv`):
 
 ```bash
@@ -392,8 +410,8 @@ secuvara user setup-code
 | Role | May |
 |---|---|
 | Viewer | See incidents, without log excerpts |
-| Analyst | Also see evidence, change the status of incidents, write notes, approve gateways, make exceptions, enter the actions of testers and download reports |
-| Administrator | Also manage settings, rules, mail and users, let machines join and revoke them, allow penetration tests, and read the audit log. Requires an authenticator app. |
+| Analyst | Also see evidence, change the status of incidents, assign them, write notes, approve gateways, make exceptions, enter the actions of testers and download reports |
+| Administrator | Also manage settings, rules, mail, webhooks and users, let machines join and revoke them, allow penetration tests, and read the audit log. Requires an authenticator app. |
 
 The panel listens on `http://127.0.0.1:8470`. To change that, create `/etc/secuvara/secuvara.json` or `%ProgramData%\Secuvara\config\secuvara.json` and restart the server:
 
@@ -428,7 +446,7 @@ secuvara config export settings.json
 secuvara config import settings.json
 ```
 
-The import first shows what it would change and asks. If one value is wrong, nothing is changed. The file contains no passwords, and no users, recipients, exceptions or thresholds; use a [backup](#back-up-and-restore) to move everything. Changes of the mail server need its password again.
+The import first shows what it would change and asks. If one value is wrong, nothing is changed. The file contains no passwords, and no users, recipients, webhooks, exceptions or thresholds; use a [backup](#back-up-and-restore) to move everything. Changes of the mail server need its password again.
 
 ### Storage
 
@@ -520,8 +538,8 @@ dotnet ef migrations add <Name> --project src/Secuvara.Infrastructure -o Storage
 | 3 | Permission denied |
 | 4 | The server cannot be reached, or a service is not running |
 | 5 | A value is not valid |
-| 6 | There is no such incident, rule, setting, gateway, user, recipient, penetration test or machine |
-| 7 | The mail server did not accept a test mail |
+| 6 | There is no such incident, rule, setting, gateway, user, recipient, webhook, penetration test or machine |
+| 7 | The mail server or the webhook did not accept a test message |
 | 8 | Somebody did not confirm, or another self-test started |
 | 9 | The self-test was not noticed, or a trace could not be left |
 | 10 | `secuvara doctor` found a problem |

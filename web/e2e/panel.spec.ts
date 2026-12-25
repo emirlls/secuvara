@@ -127,9 +127,10 @@ test('an administrator sets up the panel, handles an attack and changes settings
     expect(await page.evaluate(() => 'attacked' in window)).toBe(false);
 
     await page.getByLabel('Status').selectOption('investigating');
+    await page.getByLabel('Assigned to').selectOption('admin');
     await page.getByLabel('Note').fill('Asked the hoster.');
     await page.getByRole('button', { name: 'Save decision' }).click();
-    await expect(page.getByText('admin set the status to Investigating')).toBeVisible();
+    await expect(page.getByText('admin set the status to Investigating. admin assigned it to admin')).toBeVisible();
     await expect(page.getByText('Asked the hoster.')).toBeVisible();
 
     await page
@@ -214,6 +215,26 @@ test('an administrator sets up the panel, handles an attack and changes settings
     await page.getByLabel('Send a test mail to').fill('ops@example.com');
     await page.getByRole('button', { name: 'Send test mail' }).click();
     await expect(page.getByText('The mail server does not answer.')).toBeVisible();
+  });
+
+  await test.step('notify a chat', async () => {
+    await page.getByRole('link', { name: 'Chat and webhooks' }).click();
+    await expect(page.getByText('There is no webhook yet.')).toBeVisible();
+    await page.getByLabel('Name', { exact: true }).fill('Security team');
+    await page.getByLabel('Address of the webhook').fill('http://chat.example.com/do-not-show-this');
+    await page.getByRole('button', { name: 'Save webhook' }).click();
+    await expect(page.getByText('The address must start with https://.')).toBeVisible();
+
+    await page.getByLabel('Address of the webhook').fill('http://127.0.0.1:1/do-not-show-this');
+    await page.getByRole('button', { name: 'Save webhook' }).click();
+    await expect(page.getByRole('cell', { name: 'Security team', exact: true })).toBeVisible();
+    await page.getByRole('button', { name: 'Edit: Security team' }).click();
+    await page.getByLabel('Receiver').selectOption('teams');
+    await page.getByRole('button', { name: 'Save webhook' }).click();
+    await expect(page.getByRole('cell', { name: 'Microsoft Teams' })).toBeVisible();
+    await page.getByRole('button', { name: 'Send test: Security team' }).click();
+    await expect(page.getByText('The other side does not answer.')).toBeVisible();
+    await expect(page.getByText('do-not-show-this')).toHaveCount(0);
   });
 
   await test.step('compare what testers did with what was detected', async () => {
@@ -306,7 +327,7 @@ test('an administrator sets up the panel, handles an attack and changes settings
       await expect(page.locator('html')).toHaveAttribute('lang', language);
       await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
 
-      for (const path of ['/', '/live', '/trends', '/incidents', '/incidents/1', '/network', '/reports', '/coverage', '/pentests', '/pentests/1', '/rules', '/mail', '/settings', '/users', '/audit', '/account']) {
+      for (const path of ['/', '/live', '/trends', '/incidents', '/incidents/1', '/network', '/reports', '/coverage', '/pentests', '/pentests/1', '/rules', '/mail', '/webhooks', '/settings', '/users', '/audit', '/account']) {
         await page.goto(path);
         await expect(page.locator('main h1')).toBeVisible();
         await expect(page.locator('main [role=alert]')).toHaveCount(0);
@@ -330,7 +351,7 @@ test('an administrator sets up the panel, handles an attack and changes settings
     await page.getByRole('link', { name: 'Kapsam' }).click();
     await expect(page.getByRole('link', { name: 'Kapsam' })).toBeHidden();
 
-    for (const path of ['/', '/live', '/trends', '/incidents', '/incidents/1', '/network', '/reports', '/coverage', '/pentests', '/pentests/1', '/rules', '/mail', '/settings', '/users', '/audit', '/account']) {
+    for (const path of ['/', '/live', '/trends', '/incidents', '/incidents/1', '/network', '/reports', '/coverage', '/pentests', '/pentests/1', '/rules', '/mail', '/webhooks', '/settings', '/users', '/audit', '/account']) {
       await page.goto(path);
       await expect(page.locator('main h1')).toBeVisible();
       await page.waitForLoadState('networkidle');
