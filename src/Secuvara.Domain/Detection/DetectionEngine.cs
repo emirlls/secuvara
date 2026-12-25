@@ -15,15 +15,20 @@ public sealed class DetectionEngine
     private readonly Dictionary<(string RuleId, string GroupKey), Alert> _activeAlerts = [];
     private readonly int _maxTrackedSources;
 
+    /// <param name="rules">The rules that are turned on.</param>
+    /// <param name="exceptions">What not to report.</param>
+    /// <param name="maxTrackedSources">Limits the memory that a flood of sources can take.</param>
+    /// <param name="isListed">Whether an address is on a threat list. By default, none is.</param>
     public DetectionEngine(
         IEnumerable<DetectionRule> rules,
         IEnumerable<RuleException>? exceptions = null,
-        int maxTrackedSources = DefaultMaxTrackedSources)
+        int maxTrackedSources = DefaultMaxTrackedSources,
+        Predicate<string?>? isListed = null)
     {
         _exceptions = (exceptions ?? []).ToLookup(
             exception => exception.RuleId, exception => new ExceptionMatcher(exception));
         _maxTrackedSources = maxTrackedSources;
-        _rules = [.. rules.Select(rule => (rule, new RuleEvaluator(rule, maxTrackedSources)))];
+        _rules = [.. rules.Select(rule => (rule, new RuleEvaluator(rule, maxTrackedSources, isListed ?? (_ => false))))];
     }
 
     /// <summary>Rebuilds the memory of the engine after a restart, without raising alerts.</summary>
@@ -90,7 +95,7 @@ public sealed class DetectionEngine
         if (_activeAlerts.TryGetValue((rule.Id, key), out var active)
             && (trigger.OccurredAtUtc - active.LastEventAtUtc).Duration() <= rule.Cooldown)
         {
-            active.Extend(trigger, isEvidence: rule.Condition is MatchCondition);
+            active.Extend(trigger, isEvidence: rule.Condition is MatchCondition or ListedCondition);
             return new DetectionResult(active, IsNew: false);
         }
 

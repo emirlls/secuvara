@@ -4,7 +4,7 @@ using Secuvara.Domain.Events;
 namespace Secuvara.Domain.Detection;
 
 /// <summary>Remembers what one rule needs to know about each source.</summary>
-internal sealed class RuleEvaluator(DetectionRule rule, int maxTrackedSources)
+internal sealed class RuleEvaluator(DetectionRule rule, int maxTrackedSources, Predicate<string?> isListed)
 {
     private readonly Dictionary<string, RecentEvents> _recent = [];
 
@@ -15,6 +15,9 @@ internal sealed class RuleEvaluator(DetectionRule rule, int maxTrackedSources)
     public Evidence? Observe(string key, SecurityEvent securityEvent) => rule.Condition switch
     {
         MatchCondition match => match.EventType == securityEvent.Type
+            ? new Evidence([securityEvent.Id], securityEvent.OccurredAtUtc)
+            : null,
+        ListedCondition listed => listed.EventType == securityEvent.Type && isListed(securityEvent.SourceIp)
             ? new Evidence([securityEvent.Id], securityEvent.OccurredAtUtc)
             : null,
         NoveltyCondition novelty => ObserveNovelty(novelty, key, securityEvent),

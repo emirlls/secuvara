@@ -162,6 +162,7 @@ The other machine is now called `web-1` everywhere, and an attacker who shows up
 | `AUTH-002` | One source tried many different accounts | High |
 | `AUTH-003` | Successful login after many failures | Critical |
 | `AUTH-004` | Successful login from a place not seen before | Medium |
+| `AUTH-005` | Successful login from an address on a [threat list](#threat-lists) | High |
 | `WEB-001` | A known scanning tool visited the website | Low |
 | `WEB-002` | One source is searching for hidden pages | Medium |
 | `WEB-003` | Attempted SQL injection | Medium |
@@ -281,6 +282,22 @@ secuvara config set web.trustedProxies "10.0.0.1, 10.0.1.0/24"
 ```
 
 Values in the query of an address are replaced before they are stored, unless they are the attack itself.
+
+### Threat lists
+
+Public lists name addresses that attacked others before. Secuvara uses none until an administrator adds one, in the panel under "Threat lists" or on the command line:
+
+```bash
+secuvara threatlist set "Spamhaus DROP" https://www.spamhaus.org/drop/drop.txt
+secuvara threatlist set "blocklist.de" https://lists.blocklist.de/lists/all.txt
+secuvara threatlist list
+```
+
+- A successful login from a listed address becomes an incident (`AUTH-005`). Attempts alone do not, because listed addresses knock on every server. An incident says when its source is on a list now.
+- Any text with one address or network per line works. Lines that say something else are skipped; if most do, the list is refused. Internal addresses such as `10.0.0.0/8` never match, even if a list contains them.
+- The whole list is downloaded once a day, so its owner does not learn who attacks you, only that this server uses the list. If that fails, the last copy stays in use and the panel says so. A list can have up to 10 MB, and there can be ten.
+- The address must start with `https://`, except for a program on the same machine, and redirects are not followed. A key in its query (`?key=...`) is not shown, but it is stored without encryption.
+- Every list has its own terms of use; some are not free for companies.
 
 ### Gateway
 
@@ -411,7 +428,7 @@ secuvara user setup-code
 |---|---|
 | Viewer | See incidents, without log excerpts |
 | Analyst | Also see evidence, change the status of incidents, assign them, write notes, approve gateways, make exceptions, enter the actions of testers and download reports |
-| Administrator | Also manage settings, rules, mail, webhooks and users, let machines join and revoke them, allow penetration tests, and read the audit log. Requires an authenticator app. |
+| Administrator | Also manage settings, rules, threat lists, mail, webhooks and users, let machines join and revoke them, allow penetration tests, and read the audit log. Requires an authenticator app. |
 
 The panel listens on `http://127.0.0.1:8470`. To change that, create `/etc/secuvara/secuvara.json` or `%ProgramData%\Secuvara\config\secuvara.json` and restart the server:
 
@@ -446,7 +463,7 @@ secuvara config export settings.json
 secuvara config import settings.json
 ```
 
-The import first shows what it would change and asks. If one value is wrong, nothing is changed. The file contains no passwords, and no users, recipients, webhooks, exceptions or thresholds; use a [backup](#back-up-and-restore) to move everything. Changes of the mail server need its password again.
+The import first shows what it would change and asks. If one value is wrong, nothing is changed. The file contains no passwords, and no users, recipients, webhooks, threat lists, exceptions or thresholds; use a [backup](#back-up-and-restore) to move everything. Changes of the mail server need its password again.
 
 ### Storage
 
@@ -471,7 +488,7 @@ The [labelled logs](tests/Secuvara.UnitTests/Detection/LabelledLogs.cs) were wri
 
 ## Privacy
 
-Addresses, account names and access logs can be personal data. Secuvara stores them only on the machine of the server, deletes them after the retention time and hides the values in the addresses of web requests. Informing employees and complying with laws such as the GDPR or KVKK is up to the company that installs it.
+Addresses, account names and access logs can be personal data. Secuvara stores them only on the machine of the server, deletes them after the retention time and hides the values in the addresses of web requests. It connects only to what an administrator enters, such as a mail server, a webhook or a threat list; threat lists are downloaded whole, so no address is ever looked up elsewhere. Informing employees and complying with laws such as the GDPR or KVKK is up to the company that installs it.
 
 ## Try it on your servers
 

@@ -29,14 +29,15 @@ public static class SourceNetwork
         return $"{Base(address, prefix)}/{prefix}";
     }
 
-    private static IPAddress Base(IPAddress address, int prefix)
+    /// <summary>Returns the first address of the network that the address belongs to.</summary>
+    internal static IPAddress Base(IPAddress address, int prefix)
     {
         var bytes = address.GetAddressBytes();
-        var wholeBytes = prefix / 8;
 
-        for (var i = wholeBytes; i < bytes.Length; i++)
+        for (var i = 0; i < bytes.Length; i++)
         {
-            bytes[i] = 0;
+            var kept = Math.Clamp(prefix - (i * 8), 0, 8);
+            bytes[i] &= (byte)(0xff << (8 - kept));
         }
 
         return new IPAddress(bytes);

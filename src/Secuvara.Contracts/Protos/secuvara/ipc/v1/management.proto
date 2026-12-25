@@ -44,6 +44,10 @@ service Management {
   rpc SaveWebhook (SaveWebhookRequest) returns (SaveWebhookReply);
   rpc RemoveWebhook (RemoveWebhookRequest) returns (RemoveWebhookReply);
   rpc SendTestWebhook (SendTestWebhookRequest) returns (SendTestWebhookReply);
+  rpc ListThreatLists (ListThreatListsRequest) returns (ListThreatListsReply);
+  rpc SaveThreatList (SaveThreatListRequest) returns (SaveThreatListReply);
+  rpc UpdateThreatList (UpdateThreatListRequest) returns (UpdateThreatListReply);
+  rpc RemoveThreatList (RemoveThreatListRequest) returns (RemoveThreatListReply);
   rpc GenerateReport (GenerateReportRequest) returns (GenerateReportReply);
 
   rpc ListPentests (ListPentestsRequest) returns (ListPentestsReply);
@@ -649,6 +653,69 @@ message SendTestWebhookReply {
   // Only set when sending failed.
   WebhookFailure failure = 1;
 }
+
+message ThreatList {
+  string name = 1;
+  // Without its query, which may contain a key.
+  string address = 2;
+  int32 entries = 3;
+  // When the copy in use was downloaded. Not set when there is none.
+  google.protobuf.Timestamp updated_at = 4;
+  // Why the last download failed, or unspecified when it did not.
+  ThreatListFailureCode failure = 5;
+  // The status of the answer, if there was one.
+  string failure_detail = 6;
+}
+
+enum ThreatListFailureCode {
+  THREAT_LIST_FAILURE_CODE_UNSPECIFIED = 0;
+  THREAT_LIST_FAILURE_CODE_UNREACHABLE = 1;
+  THREAT_LIST_FAILURE_CODE_CERTIFICATE_REFUSED = 2;
+  THREAT_LIST_FAILURE_CODE_REFUSED = 3;
+  THREAT_LIST_FAILURE_CODE_TOO_LARGE = 4;
+  THREAT_LIST_FAILURE_CODE_NOT_A_LIST = 5;
+}
+
+message ListThreatListsRequest {}
+
+message ListThreatListsReply {
+  repeated ThreatList lists = 1;
+}
+
+message SaveThreatListRequest {
+  string system_user = 1;
+  string name = 2;
+  string address = 3;
+}
+
+message SaveThreatListReply {
+  SaveThreatListResult result = 1;
+  // With how its download went. Not set unless it was saved.
+  ThreatList list = 2;
+}
+
+enum SaveThreatListResult {
+  SAVE_THREAT_LIST_RESULT_UNSPECIFIED = 0;
+  SAVE_THREAT_LIST_RESULT_SAVED = 1;
+  SAVE_THREAT_LIST_RESULT_INVALID_NAME = 2;
+  SAVE_THREAT_LIST_RESULT_INVALID_ADDRESS = 3;
+  SAVE_THREAT_LIST_RESULT_TOO_MANY = 4;
+}
+
+message UpdateThreatListRequest {
+  string name = 1;
+}
+
+message UpdateThreatListReply {
+  ThreatList list = 1;
+}
+
+message RemoveThreatListRequest {
+  string system_user = 1;
+  string name = 2;
+}
+
+message RemoveThreatListReply {}
 
 message GenerateReportRequest {
   string system_user = 1;

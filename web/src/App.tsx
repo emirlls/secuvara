@@ -19,6 +19,7 @@ import { PentestsPage } from './pages/Pentests';
 import { ReportsPage } from './pages/Reports';
 import { RulesPage } from './pages/Rules';
 import { SettingsPage } from './pages/Settings';
+import { ThreatListsPage } from './pages/ThreatLists';
 import { TrendsPage } from './pages/Trends';
 import { UsersPage } from './pages/Users';
 import { WebhooksPage } from './pages/Webhooks';
@@ -55,6 +56,7 @@ const menu: { title: TextKey; pages: Page[] }[] = [
       { path: '/pentests', title: 'nav.pentests', icon: 'pentests', permission: 'viewIncidents', content: <PentestsPage /> },
       { path: '/attack-map', title: 'nav.attackMap', icon: 'attackMap', permission: 'viewIncidents', content: <AttackMapPage /> },
       { path: '/rules', title: 'nav.rules', icon: 'rules', permission: 'viewIncidents', content: <RulesPage /> },
+      { path: '/threat-lists', title: 'nav.threatLists', icon: 'threatLists', permission: 'manageSettings', content: <ThreatListsPage /> },
     ],
   },
   {

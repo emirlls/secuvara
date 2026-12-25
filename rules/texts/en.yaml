@@ -159,6 +159,13 @@ AUTH-004:
     - Look at the address in the evidence; does the owner of the account really sign in from there?
     - Ask the owner, and if the place is unfamiliar, reset the password.
     - Look at what else this new source did with the account.
+AUTH-005:
+  title: Successful login from an address on a threat list
+  description: Somebody signed in from an address that attacked others before. The password may be stolen. The address may also belong to a shared network, such as a VPN or a mobile provider, where one customer attacks and others work.
+  advice:
+    - Ask the owner of the account whether they signed in at this time, by phone and not by mail.
+    - If not, reset the password, end the open sessions and look at what the account did since then.
+    - If the address is right, make an exception for it.
 AV-001:
   title: The antivirus found malware on the machine
   description: Microsoft Defender detected a threat. Secuvara reports it too, because other controls may have missed it. Defender usually blocks or quarantines the threat, but how it got there should still be investigated.

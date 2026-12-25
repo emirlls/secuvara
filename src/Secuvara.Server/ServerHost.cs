@@ -7,6 +7,7 @@ using Secuvara.Application.Reports;
 using Secuvara.Application.Sensors;
 using Secuvara.Application.Settings;
 using Secuvara.Application.Testing;
+using Secuvara.Application.Threats;
 using Secuvara.Application.Trends;
 using Secuvara.Application.Users;
 using Secuvara.Application.Webhooks;
@@ -65,6 +66,7 @@ internal static class ServerHost
         builder.Services.AddHostedService<StorageWorker>();
         builder.Services.AddHostedService<MailWorker>();
         builder.Services.AddHostedService<WebhookWorker>();
+        builder.Services.AddHostedService<ThreatListWorker>();
         builder.Services.AddSingleton<Retention>();
         builder.Services.AddSingleton<StorageLimit>();
         builder.Services.AddSingleton<BackupCreation>();
@@ -79,6 +81,9 @@ internal static class ServerHost
         builder.Services.AddSingleton<WebhookWriter>();
         builder.Services.AddSingleton<WebhookAdministration>();
         builder.Services.AddSingleton<WebhookDelivery>();
+        builder.Services.AddSingleton<KnownThreats>();
+        builder.Services.AddSingleton<ThreatListUpdates>();
+        builder.Services.AddSingleton<ThreatListAdministration>();
         builder.Services.AddSingleton<SettingsAdministration>();
         builder.Services.AddSingleton<RuleAdministration>();
         builder.Services.AddSingleton<AttackMap>();

@@ -3,6 +3,7 @@ using Secuvara.Application.Detection;
 using Secuvara.Application.Incidents;
 using Secuvara.Application.Mail;
 using Secuvara.Application.Sensors;
+using Secuvara.Application.Threats;
 using Secuvara.Application.Trends;
 using Secuvara.Application.Webhooks;
 using Secuvara.Domain.Detection;
@@ -28,6 +29,7 @@ internal static class OverviewEndpoints
         JoinCodes codes,
         IMailQueue mail,
         IWebhookStore webhooks,
+        IThreatListStore threatLists,
         TimeProvider timeProvider,
         CancellationToken cancellationToken,
         string language = "en")
@@ -51,13 +53,15 @@ internal static class OverviewEndpoints
             [.. latest.Incidents.Select(summary => IncidentEndpoints.ToRow(summary, rules, language))],
             SensorEndpoints.ToCoverage(directory, codes),
             (await mail.CountAsync(cancellationToken)).Delayed,
-            (await webhooks.ListAsync(cancellationToken)).Count(webhook => webhook.Failure is not null)));
+            (await webhooks.ListAsync(cancellationToken)).Count(webhook => webhook.Failure is not null),
+            (await threatLists.ListAsync(cancellationToken)).Count(list => list.Failure is not null)));
     }
 
     /// <param name="Started">How many incidents started in the last hours.</param>
     /// <param name="Stages">How far the open incidents got.</param>
     /// <param name="DelayedMails">How many mails could not be sent so far.</param>
     /// <param name="FailingWebhooks">How many webhooks could not be reached at the last attempt.</param>
+    /// <param name="FailingThreatLists">How many threat lists could not be updated at the last attempt.</param>
     private sealed record OverviewResponse(
         IReadOnlyList<SeverityCount> Open,
         IReadOnlyList<HourCount> FailedLogins,
@@ -66,7 +70,8 @@ internal static class OverviewEndpoints
         IReadOnlyList<IncidentEndpoints.IncidentRow> Latest,
         SensorEndpoints.CoverageResponse Coverage,
         int DelayedMails,
-        int FailingWebhooks);
+        int FailingWebhooks,
+        int FailingThreatLists);
 
     private sealed record SeverityCount(Severity Severity, int Count);
 

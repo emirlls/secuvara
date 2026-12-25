@@ -112,6 +112,8 @@ export interface Activity {
 
 export interface IncidentDetails {
   incident: IncidentRow;
+  /** The threat lists on which its source is now. */
+  threatLists: string[];
   alerts: Alert[];
   activities: Activity[];
   related: IncidentRow[];
@@ -212,6 +214,8 @@ export interface Overview {
   delayedMails: number;
   /** Webhooks that could not be reached at the last attempt. */
   failingWebhooks: number;
+  /** Threat lists that could not be updated at the last attempt. */
+  failingThreatLists: number;
 }
 
 export interface NetworkDevice {
@@ -349,6 +353,18 @@ export interface Recipient {
   immediateFrom: Severity | null;
   digest: 'never' | 'daily' | 'weekly';
   detail: DetailLevel;
+}
+
+export interface ThreatList {
+  name: string;
+  /** Without its query, which may contain a key. */
+  address: string;
+  entries: number;
+  /** When the copy in use was downloaded, or null when there is none. */
+  updatedAt: string | null;
+  /** Null when the last download worked. */
+  failure: 'unreachable' | 'certificateRefused' | 'refused' | 'tooLarge' | 'notAList' | null;
+  failureDetail: string | null;
 }
 
 export interface Webhook {

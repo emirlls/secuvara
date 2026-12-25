@@ -1,6 +1,7 @@
 using Secuvara.Application.Access;
 using Secuvara.Application.Detection;
 using Secuvara.Application.Incidents;
+using Secuvara.Application.Threats;
 using Secuvara.Domain.Detection;
 using Secuvara.Domain.Incidents;
 using Secuvara.Domain.Testing;
@@ -100,6 +101,7 @@ internal static class IncidentEndpoints
         HttpContext context,
         IIncidentReader incidents,
         RuleCatalog rules,
+        KnownThreats threats,
         CancellationToken cancellationToken,
         string language = "en")
     {
@@ -110,10 +112,12 @@ internal static class IncidentEndpoints
 
         var showEvidence = RolePermissions.Allows(context.GetAccount().Role, Permission.ViewEvidence);
         var events = details.Evidence.ToDictionary(e => e.Id);
+        await threats.EnsureLoadedAsync(cancellationToken);
         var mostSerious = details.Alerts.MaxBy(alert => alert.Severity)!;
 
         return Results.Ok(new IncidentView(
             ToRow(details.Incident, rules.Describe(mostSerious.RuleId, language).Title, details.Pentest),
+            threats.FindLists(details.Incident.SourceIp),
             [.. details.Alerts.Select(alert =>
             {
                 var text = rules.Describe(alert.RuleId, language);
@@ -201,8 +205,10 @@ internal static class IncidentEndpoints
         DateTimeOffset LastEventAt,
         string? Pentest);
 
+    /// <param name="ThreatLists">The threat lists on which its source is now.</param>
     private sealed record IncidentView(
         IncidentRow Incident,
+        IReadOnlyList<string> ThreatLists,
         IReadOnlyList<AlertView> Alerts,
         IReadOnlyList<ActivityView> Activities,
         IReadOnlyList<IncidentRow> Related);

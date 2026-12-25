@@ -2,6 +2,7 @@ using System.Net;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Secuvara.Application.Mail;
 using Secuvara.Application.Reports;
+using Secuvara.Application.Threats;
 using Secuvara.Application.Webhooks;
 using Secuvara.Contracts.Ipc;
 using Secuvara.Contracts.Startup;
@@ -39,6 +40,7 @@ internal static class DemoHost
         services.AddSingleton(new Edition(IsDemo: true));
         services.AddSingleton<IMailTransport, DemoMailTransport>();
         services.AddSingleton<IWebhookTransport, DemoWebhookTransport>();
+        services.AddSingleton<IThreatListSource, DemoThreatListSource>();
         services.AddSingleton(new DemoAccounts(password));
         services.AddSingleton<DemoData>();
         services.AddHostedService<DemoWorker>();

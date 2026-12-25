@@ -1,6 +1,7 @@
 using Secuvara.Application.Mail;
 using Secuvara.Application.Settings;
 using Secuvara.Application.Testing;
+using Secuvara.Application.Threats;
 using Secuvara.Application.Webhooks;
 using Secuvara.Domain.Detection;
 using Secuvara.Domain.Events;
@@ -20,6 +21,7 @@ public sealed class EventIngestion(
     IRecipientStore recipients,
     IWebhookStore webhooks,
     SelfTests selfTests,
+    KnownThreats threats,
     TimeProvider timeProvider) : IDisposable
 {
     private readonly SemaphoreSlim _lock = new(initialCount: 1);
@@ -149,6 +151,7 @@ public sealed class EventIngestion(
             return existing;
         }
 
+        await threats.EnsureLoadedAsync(cancellationToken);
         var values = (await settings.GetAsync(cancellationToken)).Values;
         _enabledRules = rules.FindEnabled(values);
         var memory = _enabledRules
@@ -158,7 +161,7 @@ public sealed class EventIngestion(
 
         var now = timeProvider.GetUtcNow();
         var history = await store.LoadHistoryAsync(sensorId, memory, now, cancellationToken);
-        var engine = new DetectionEngine(_enabledRules, values.RuleExceptions);
+        var engine = new DetectionEngine(_enabledRules, values.RuleExceptions, isListed: threats.IsListed);
 
         engine.Restore(history.Events, history.Alerts);
         await TeachKnownSourcesAsync(engine, sensorId, now, cancellationToken);

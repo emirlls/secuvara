@@ -112,6 +112,7 @@ internal static class PanelRegistration
         api.MapSelfTests();
         api.MapMail();
         api.MapWebhooks();
+        api.MapThreatLists();
         api.MapSettings();
         api.MapRules();
         api.MapUsers();

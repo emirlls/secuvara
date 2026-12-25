@@ -600,6 +600,9 @@
   <data name="NothingExcepted" xml:space="preserve">
     <value>Kaynak, kullanıcı veya hedef belirtin. Kuralı tümüyle susturmak için kapatın.</value>
   </data>
+  <data name="NoThreatLists" xml:space="preserve">
+    <value>Henüz tehdit listesi yok.</value>
+  </data>
   <data name="NotJoined" xml:space="preserve">
     <value>Bu makine başka yerdeki bir sunucuya rapor vermiyor.</value>
   </data>
@@ -1098,6 +1101,60 @@ Sırada: ağ geçidini onaylamak için "secuvara network show", her şeyi denetl
   </data>
   <data name="Then" xml:space="preserve">
     <value>Sonra</value>
+  </data>
+  <data name="ThreatListAddressDescription" xml:space="preserve">
+    <value>Listenin indirileceği adres: her satırında bir adres veya ağ olan metin.</value>
+  </data>
+  <data name="ThreatListDescription" xml:space="preserve">
+    <value>Daha önce başkalarına saldırmış adreslerin herkese açık listelerini yönetir.</value>
+  </data>
+  <data name="ThreatListEntries" xml:space="preserve">
+    <value>Kayıt</value>
+  </data>
+  <data name="ThreatListFailureNotAList" xml:space="preserve">
+    <value>Yanıt bir adres listesi değil.</value>
+  </data>
+  <data name="ThreatListFailureRefused" xml:space="preserve">
+    <value>Karşı taraf indirmeyi reddetti. Liste taşınmış olabilir.</value>
+  </data>
+  <data name="ThreatListFailureTooLarge" xml:space="preserve">
+    <value>Liste 10 MB sınırından büyük.</value>
+  </data>
+  <data name="ThreatListListDescription" xml:space="preserve">
+    <value>Tehdit listelerini ve son indirmelerin sonucunu gösterir.</value>
+  </data>
+  <data name="ThreatListNameDescription" xml:space="preserve">
+    <value>Listenin adı.</value>
+  </data>
+  <data name="ThreatListNotFoundFormat" xml:space="preserve">
+    <value>'{0}' adında bir tehdit listesi yok.</value>
+  </data>
+  <data name="ThreatListNotUpdatedFormat" xml:space="preserve">
+    <value>Liste kayıtlı ama indirilemedi. Secuvara yeniden dener. {0}</value>
+  </data>
+  <data name="ThreatListProblem" xml:space="preserve">
+    <value>Sorun</value>
+  </data>
+  <data name="ThreatListRemoved" xml:space="preserve">
+    <value>Tehdit listesi kaldırıldı.</value>
+  </data>
+  <data name="ThreatListRemoveDescription" xml:space="preserve">
+    <value>Bir tehdit listesini kaldırır.</value>
+  </data>
+  <data name="ThreatListSetDescription" xml:space="preserve">
+    <value>Tehdit listesi ekler veya adresini değiştirir ve listeyi indirir.</value>
+  </data>
+  <data name="ThreatListTooMany" xml:space="preserve">
+    <value>Zaten 10 tehdit listesi var.</value>
+  </data>
+  <data name="ThreatListUpdatedAt" xml:space="preserve">
+    <value>Güncellendi</value>
+  </data>
+  <data name="ThreatListUpdateDescription" xml:space="preserve">
+    <value>Tehdit listesini ertesi günü beklemeden şimdi indirir.</value>
+  </data>
+  <data name="ThreatListUpdatedFormat" xml:space="preserve">
+    <value>Liste kullanımda. Kayıt sayısı: {0}</value>
   </data>
   <data name="Threshold" xml:space="preserve">
     <value>Eşik</value>

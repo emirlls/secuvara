@@ -46,6 +46,8 @@ public static class AuditActions
     public const string RecipientRemoved = "recipient.removed";
     public const string WebhookSaved = "webhook.saved";
     public const string WebhookRemoved = "webhook.removed";
+    public const string ThreatListSaved = "threatList.saved";
+    public const string ThreatListRemoved = "threatList.removed";
     public const string MailPasswordChanged = "mailPassword.changed";
     public const string MailPasswordRemoved = "mailPassword.removed";
     public const string ReportExported = "report.exported";

@@ -19,6 +19,9 @@ public sealed record MatchCondition(string EventType) : RuleCondition(TimeSpan.Z
 /// </summary>
 public sealed record NoveltyCondition(string EventType, TimeSpan Learning) : RuleCondition(TimeSpan.Zero);
 
+/// <summary>An event whose source is on a threat list. Without such a list, it is never satisfied.</summary>
+public sealed record ListedCondition(string EventType) : RuleCondition(TimeSpan.Zero);
+
 /// <summary>Many events of a type, or events that differ in one field, in a short time.</summary>
 public sealed record ThresholdCondition(string EventType, int Count, TimeSpan Within, EventField? DistinctBy)
     : RuleCondition(Within)
