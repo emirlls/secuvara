@@ -13,7 +13,7 @@ public enum AttackKind
     CommandExecution = 7,
     NewAdministrator = 8,
 
-    /// <summary>A new service, scheduled task, or autorun entry.</summary>
+    /// <summary>A new service, scheduled task, autorun entry, SSH key, or another way to come back.</summary>
     Autostart = 9,
     GatewaySpoofing = 10,
     LogClearing = 11,
@@ -40,7 +40,9 @@ public static class AttackKinds
             ["HOST-004", "HOST-007", "HOST-008"],
             ["processes/webserver", "processes/commands", "eventlog/powershell"]),
         [AttackKind.NewAdministrator] = new(["HOST-001"], ["journal/accounts", "syslog/auth", "eventlog/Security"]),
-        [AttackKind.Autostart] = new(["HOST-002", "HOST-003", "HOST-006"], ["files/autostart", "files/startup", "autorun/registry", "eventlog/System"]),
+        [AttackKind.Autostart] = new(
+            ["HOST-002", "HOST-003", "HOST-006", "HOST-009", "HOST-010"],
+            ["files/autostart", "files/startup", "files/ssh-keys", "files/shells", "autorun/registry", "eventlog/System"]),
         [AttackKind.GatewaySpoofing] = new(["ARP-001", "ARP-002", "ARP-003"], ["net/"]),
         [AttackKind.LogClearing] = new(["SELF-002"], ["eventlog/Security"]),
         [AttackKind.NewSourceLogin] = new(["AUTH-004", "AUTH-005"], ["journal/sshd", "syslog/auth", "eventlog/Security"]),

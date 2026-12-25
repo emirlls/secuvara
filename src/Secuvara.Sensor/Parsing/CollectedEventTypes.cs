@@ -11,6 +11,8 @@ internal static class CollectedEventTypes
     public const string ServiceAdded = "host.service-added";
     public const string TaskAdded = "host.task-added";
     public const string AutorunAdded = "host.autorun-added";
+    public const string SshKeyAdded = "account.ssh-key-added";
+    public const string LibraryPreloaded = "host.library-preloaded";
     public const string WebServerShell = "process.web-server-shell";
     public const string SuspiciousCommand = "process.suspicious-command";
     public const string SuspiciousPowerShell = "powershell.suspicious";

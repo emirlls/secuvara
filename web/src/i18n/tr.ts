@@ -400,7 +400,7 @@ export const tr: Texts = {
   'attack.fileUpload': 'Dosya yükleme',
   'attack.commandExecution': 'Komut çalıştırma',
   'attack.newAdministrator': 'Yeni yönetici',
-  'attack.autostart': 'Yeni servis veya zamanlanmış görev',
+  'attack.autostart': 'Yeni servis, görev, SSH anahtarı veya başka bir geri dönüş yolu',
   'attack.gatewaySpoofing': 'Ağ geçidi taklidi (ARP)',
   'attack.logClearing': 'Log temizleme',
   'attack.other': 'Diğer',

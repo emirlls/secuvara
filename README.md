@@ -175,9 +175,11 @@ The other machine is now called `web-1` everywhere, and an attacker who shows up
 | `HOST-003` | A new scheduled task was created | Medium |
 | `HOST-004` | The web server started a command line | High |
 | `HOST-005` | A program appeared in an upload folder | High |
-| `HOST-006` | A program was set to run at every start (autostart) | Medium |
+| `HOST-006` | A program was set to run at every start (autostart, `.bashrc`) | Medium |
 | `HOST-007` | A trusted built-in program was used in an unusual way | High |
 | `HOST-008` | A PowerShell script with suspicious contents ran | High |
+| `HOST-009` | A new SSH key gives access to an account | Medium |
+| `HOST-010` | Every program now loads an additional library (`ld.so.preload`) | High |
 | `AV-001` | The antivirus found malware on the machine | High |
 | `AV-002` | The antivirus protection was turned off | High |
 | `ARP-001` | The gateway answers with unapproved hardware | High |
@@ -211,7 +213,7 @@ A Linux that keeps no journal, for example with `Storage=none`, is read from `/v
 
 ### Port scans and traces on the machine
 
-New administrators, services and scheduled tasks, and new scripts in upload folders are noticed without any setup. Two sources only work if the operating system writes what they need. Until then, `secuvara status` and the page "Coverage" say "Turned off".
+New administrators, services, scheduled tasks and SSH keys, and new scripts in upload folders are noticed without any setup. Two sources only work if the operating system writes what they need. Until then, `secuvara status` and the page "Coverage" say "Turned off".
 
 **Port scans** (`firewall/linux`, `firewall/windows`) are found through connections that the firewall refused. On Linux, let ufw, firewalld or your own nftables or iptables rules log them:
 
@@ -252,8 +254,12 @@ Set-ItemProperty $key -Name EnableScriptBlockLogging -Value 1
 
 Websites are expected in `/var/www`, `/srv/www`, `/srv/http` and `/usr/share/nginx/html`, or in the folders that IIS uses. For others, list all of them in `secuvara.json` as `sensor.webFolders`, for example `["/home/shop/public"]`.
 
+**Ways back in on Linux** (`files/ssh-keys`, `files/shells`) need no setup either. Every key that is added to an `authorized_keys` file is reported with its fingerprint. In files that a shell runs, such as `.bashrc` or those in `/etc/profile.d`, only commands that attackers typically use are reported, because people and packages change these files often. Every new line in `/etc/ld.so.preload`, `/etc/rc.local` and the start scripts of SSH is reported.
+
 What is not noticed:
 
+- SSH keys on Windows, and on Linux keys in other places that `AuthorizedKeysFile` in the configuration of SSH names.
+- A harmless looking command in a file like `.bashrc`, such as one that starts a program under an ordinary name.
 - Changes made directly in `/etc/passwd` or `/etc/group`, and Windows tasks in the folder `Microsoft` of the task scheduler.
 - Scripts outside of upload folders, because updates of a website look the same.
 - Ports that are open, very slow scans, and scans that are spread over many addresses. ufw logs only some of the refused connections.

@@ -77,7 +77,7 @@ internal sealed class NewFileSource(
         }
     }
 
-    private static IEnumerable<LogBatch> ToBatches(IReadOnlyList<WatchedFile> added, DateTimeOffset last, DateTimeOffset now)
+    private IEnumerable<LogBatch> ToBatches(IReadOnlyList<WatchedFile> added, DateTimeOffset last, DateTimeOffset now)
     {
         var events = added.Select(file => ToEvent(file, last, now)).ToList();
 
@@ -100,7 +100,9 @@ internal sealed class NewFileSource(
 
         foreach (var watch in watches)
         {
-            foreach (var folder in watch.Folders.Where(Directory.Exists))
+            hasFolders |= watch.FindFolders is not null;
+
+            foreach (var folder in watch.Folders.Concat(watch.FindFolders?.Invoke() ?? []).Where(Directory.Exists))
             {
                 hasFolders = true;
                 CheckAccess(folder);
@@ -138,7 +140,7 @@ internal sealed class NewFileSource(
         }
     }
 
-    private static CollectedEvent ToEvent(WatchedFile file, DateTimeOffset last, DateTimeOffset now)
+    private CollectedEvent ToEvent(WatchedFile file, DateTimeOffset last, DateTimeOffset now)
     {
         // Whoever copies a file may keep its old date. That it is new is known better.
         var added = file.Facts.AddedAtUtc;
@@ -162,12 +164,11 @@ internal sealed class NewFileSource(
         };
     }
 
-    private static string? ReadStart(string path)
+    private string? ReadStart(string path)
     {
         try
         {
-            using var reader = new StreamReader(
-                new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete));
+            using var reader = new StreamReader(facts.Open(path));
             var buffer = new char[MaxDescribedLength];
             return new string(buffer, 0, reader.ReadBlock(buffer));
         }

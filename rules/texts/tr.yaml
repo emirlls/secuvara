@@ -77,11 +77,25 @@ HOST-005:
     - Web sunucusunu, yükleme klasörlerinde hiçbir zaman betik çalıştırmayacak biçimde ayarlayın.
 HOST-006:
   title: Her açılışta çalışacak bir program eklendi
-  description: Bir program artık makine ya da kullanıcı her başladığında kendiliğinden çalışacak biçimde kaydedildi (kayıt defteri çalıştırma anahtarı ya da Başlangıç klasörü). Saldırganlar geri dönmek için yetki gerektirmeyen bu yolu sık kullanır; bazı programlar da bunu meşru olarak yapar.
+  description: Bir program artık makine ya da kullanıcı her başladığında kendiliğinden çalışacak biçimde kaydedildi (kayıt defteri çalıştırma anahtarı, Başlangıç klasörü ya da .bashrc gibi her kabuğun çalıştırdığı bir dosya). Saldırganlar geri dönmek için yetki gerektirmeyen bu yolu sık kullanır; bazı programlar da bunu meşru olarak yapar.
   advice:
     - O sırada bir yazılım kurulup kurulmadığını kontrol edin.
     - Kanıttaki komuta bakın. İndirme komutları ve okunamayan metinler şüphelidir.
     - Kimse bilmiyorsa girdiyi kaldırın ve nasıl geldiğini araştırın.
+HOST-009:
+  title: Yeni bir SSH anahtarı bir hesaba erişim veriyor
+  description: Anahtarın sahibi artık bu hesaba parolasız girebilir. Parola değişse bile anahtar çalışmaya devam eder; saldırganlar bu yüzden kendi anahtarlarını ekler. Yeni bir çalışan veya yeni bir bilgisayar en sık görülen zararsız nedendir.
+  advice:
+    - Hesabın sahibine anahtarın kendisine ait olup olmadığını sorun. "ssh-keygen -lf" bir anahtarın parmak izini gösterir; kanıttakiyle karşılaştırın.
+    - Kimse bilmiyorsa kanıttaki dosyadan satırını silin ve hesabın açık oturumlarını sonlandırın.
+    - Hesabın girişlerine ve makinede hemen öncesinde olanlara bakın.
+HOST-010:
+  title: Artık her program ek bir kitaplık yüklüyor
+  description: ld.so.preload dosyası, makinedeki her programın önce bir kitaplık yüklemesini sağlar. Buna neredeyse hiçbir yazılımın ihtiyacı yoktur; saldırganlar ise dosyaları, süreçleri ve bağlantıları böyle gizler. Bu makinedeki komutların gösterdikleri artık yanlış olabilir.
+  advice:
+    - Birinin bunu bilerek kurup kurmadığını kontrol edin; örneğin izleme veya özel bir bellek yöneticisi için.
+    - Değilse makineyi ağdan ayırın ve kendi komutlarına güvenmeyin. Diskini başka bir sistemden inceleyin.
+    - Makineyi yeniden kurmak temizlemekten güvenlidir. Üzerinde kullanılan parolaları ve anahtarları değiştirin.
 SCAN-001:
   title: Tek kaynak çok sayıda port deniyor
   description: Aynı kaynak, güvenlik duvarının hepsini reddettiği çok sayıda farklı port denedi. Saldırganlar hangi hizmetlerin olduğunu böyle öğrenir. İnternette bu sürekli olur; kendi ağınızın içinden geliyorsa ilgilenmeyi hak eder. Yalnızca güvenlik duvarının reddettikleri görülür, çok yavaş taramalar fark edilmez.

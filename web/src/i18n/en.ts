@@ -398,7 +398,7 @@ export const en = {
   'attack.fileUpload': 'File upload',
   'attack.commandExecution': 'Command execution',
   'attack.newAdministrator': 'New administrator',
-  'attack.autostart': 'New service or scheduled task',
+  'attack.autostart': 'New service, task, SSH key or other way back in',
   'attack.gatewaySpoofing': 'Gateway spoofing (ARP)',
   'attack.logClearing': 'Clearing of logs',
   'attack.other': 'Other',

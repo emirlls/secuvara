@@ -81,6 +81,12 @@ public static class SensorRegistration
         services.AddSingleton<ILogSource>(provider =>
             new NewFileSource(name, watches, new TFacts(), provider.GetRequiredService<TimeProvider>()));
 
+    internal static IServiceCollection AddLines<TFacts>(
+        this IServiceCollection services, string name, params LineWatch[] watches)
+        where TFacts : IFileFacts, new() =>
+        services.AddSingleton<ILogSource>(provider =>
+            new NewLineSource(name, watches, new TFacts(), provider.GetRequiredService<TimeProvider>()));
+
     /// <summary>Watches autorun locations, such as registry Run keys, for new entries.</summary>
     internal static IServiceCollection AddAutorun(
         this IServiceCollection services, string name, Func<IReadOnlyList<AutorunEntry>> read) =>

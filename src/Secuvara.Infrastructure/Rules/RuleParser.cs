@@ -30,6 +30,8 @@ internal static partial class RuleParser
         EventTypes.ServiceAdded,
         EventTypes.TaskAdded,
         EventTypes.AutorunAdded,
+        EventTypes.SshKeyAdded,
+        EventTypes.LibraryPreloaded,
         EventTypes.WebServerShell,
         EventTypes.ScriptUploaded,
         EventTypes.GatewayChanged,

@@ -1,0 +1,11 @@
+id: HOST-009
+version: 1
+type: match
+event: account.ssh-key-added
+groupBy: account
+cooldown: 1h
+severity: medium
+confidence: medium
+stage: persistence
+outcome: unknown
+mitre: [T1098.004]

@@ -20,6 +20,8 @@ public static class EventLinks
         EventTypes.ServiceAdded,
         EventTypes.TaskAdded,
         EventTypes.AutorunAdded,
+        EventTypes.SshKeyAdded,
+        EventTypes.LibraryPreloaded,
         EventTypes.WebServerShell,
         EventTypes.ScriptUploaded,
     ];
