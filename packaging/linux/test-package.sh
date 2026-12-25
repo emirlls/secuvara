@@ -128,6 +128,27 @@ if [ -x /usr/sbin/nft ]; then
   nft list table inet secuvara | grep -F '203.0.113.7 timeout' > /dev/null || {
     secuvara block list >&2; nft list ruleset >&2; fail "the firewall does not know the block"
   }
+
+  # Nobody decides about this one. The journal looks at the name of the program and not at its tag,
+  # and the program must still run when the journal does. /tmp may not allow programs.
+  secuvara config set blocking.automatic on
+  daemon=$(mktemp -d -p /usr/local)
+  cp /usr/bin/logger "$daemon/sshd"
+  {
+    for port in $(seq 50001 50010); do echo "Failed password for root from 203.0.113.50 port $port ssh2"; done
+    sleep 2
+  } | "$daemon/sshd" -t sshd
+  rm -r "$daemon"
+  for _ in $(seq 60); do nft list table inet secuvara | grep -F '203.0.113.50 timeout' > /dev/null && break; sleep 0.5; done
+  nft list table inet secuvara | grep -F '203.0.113.50 timeout' > /dev/null || {
+    secuvara incidents list >&2; secuvara block list >&2; fail "the attack was not blocked automatically"
+  }
+  secuvara block list | grep -F 203.0.113.50 | grep -F 'rule:AUTH-001' > /dev/null || {
+    secuvara block list >&2; fail "the list does not say which rule blocked the attack"
+  }
+  secuvara config set blocking.automatic off
+  secuvara block remove 203.0.113.50
+
   secuvara block disable
   if nft list tables | grep secuvara; then fail "the blocks stayed after disabling"; fi
   [ ! -e /etc/systemd/system/secuvara-sensor.service.d/secuvara-block.conf ] || fail "the sensor may still change the firewall"
