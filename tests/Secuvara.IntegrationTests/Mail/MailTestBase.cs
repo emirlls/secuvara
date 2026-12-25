@@ -3,6 +3,7 @@ using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Time.Testing;
 using Secuvara.Application.Access;
+using Secuvara.Application.Blocking;
 using Secuvara.Application.Detection;
 using Secuvara.Application.Incidents;
 using Secuvara.Application.Mail;
@@ -125,6 +126,7 @@ public abstract class MailTestBase : IAsyncLifetime
         var services = new ServiceCollection()
             .AddSingleton<TimeProvider>(Time)
             .AddSingleton<EventIngestion>()
+            .AddSingleton<AlertQueue>()
             .AddSingleton<SelfTests>()
             .AddSingleton<KnownThreats>()
             .AddSingleton<Pentests>()

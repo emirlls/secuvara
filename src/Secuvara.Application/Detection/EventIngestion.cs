@@ -1,3 +1,4 @@
+using Secuvara.Application.Blocking;
 using Secuvara.Application.Mail;
 using Secuvara.Application.Settings;
 using Secuvara.Application.Testing;
@@ -22,6 +23,7 @@ public sealed class EventIngestion(
     IWebhookStore webhooks,
     SelfTests selfTests,
     KnownThreats threats,
+    AlertQueue alerts,
     TimeProvider timeProvider) : IDisposable
 {
     private readonly SemaphoreSlim _lock = new(initialCount: 1);
@@ -72,8 +74,9 @@ public sealed class EventIngestion(
             var worse = changes.FindWorse();
             var notices = await CreateNoticesAsync(worse, cancellationToken);
             var webhookNotices = await CreateWebhookNoticesAsync(worse, cancellationToken);
-            await store.CommitAsync(
-                changes.ToResult(source, position, newEvents, notices, webhookNotices), cancellationToken);
+            var result = changes.ToResult(source, position, newEvents, notices, webhookNotices);
+            await store.CommitAsync(result, cancellationToken);
+            alerts.Add(result.NewAlerts);
         }
         catch (Exception exception) when (exception is not EventLimitException)
         {

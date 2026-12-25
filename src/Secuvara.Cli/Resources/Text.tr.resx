@@ -232,7 +232,7 @@
     <value>Yerine koymadan önce denetlenecek başka bir dosya.</value>
   </data>
   <data name="ConfirmBlockEnable" xml:space="preserve">
-    <value>Bu makineyi izleyen sunucu, güvenlik duvarının adresleri sınırlı süreyle reddetmesini sağlayabilecek. İç adresler hiçbir zaman reddedilmez.</value>
+    <value>Bu makineyi izleyen sunucu, güvenlik duvarının adresleri sınırlı süreyle reddetmesini sağlayabilecek: birinin engellediği adresleri ve sunucunun yöneticisi açtıysa girişlere saldıranları. İç adresler hiçbir zaman reddedilmez.</value>
   </data>
   <data name="ConfirmDeleteFormat" xml:space="preserve">
     <value>Bu işlem {0} içindeki tüm olayları, kullanıcıları, ayarları ve otomatik yedekleri siler. Geri alınamaz.</value>

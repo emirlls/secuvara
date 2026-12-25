@@ -1,6 +1,7 @@
 using Secuvara.Application.Access;
 using Secuvara.Application.Blocking;
 using Secuvara.Application.Sensors;
+using Secuvara.Application.Settings;
 using Secuvara.Domain.Sensors;
 
 namespace Secuvara.Server.Panel.Endpoints;
@@ -16,8 +17,9 @@ internal static class BlockEndpoints
     }
 
     private static async Task<IResult> ListAsync(
-        AddressBlocks blocks, SensorDirectory sensors, CancellationToken cancellationToken) =>
+        AddressBlocks blocks, SensorDirectory sensors, ISettingsStore settings, CancellationToken cancellationToken) =>
         Results.Ok(new BlockList(
+            (await settings.GetAsync(cancellationToken)).Values.BlocksAutomatically,
             [
                 .. sensors.GetMachines().Select(machine => new MachineRow(
                     machine.Name, machine.Status.State, machine.Status.Blocking?.State ?? BlockingState.NotAllowed)),
@@ -62,7 +64,8 @@ internal static class BlockEndpoints
 
     private sealed record BlockRequest(string Address, int Hours, long? IncidentId);
 
-    private sealed record BlockList(IReadOnlyList<MachineRow> Machines, IReadOnlyList<BlockRow> Blocks);
+    private sealed record BlockList(
+        bool IsAutomatic, IReadOnlyList<MachineRow> Machines, IReadOnlyList<BlockRow> Blocks);
 
     private sealed record MachineRow(string Name, SensorState Sensor, BlockingState State);
 

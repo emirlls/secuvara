@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.DataProtection;
 using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Time.Testing;
+using Secuvara.Application.Blocking;
 using Secuvara.Application.Detection;
 using Secuvara.Application.Incidents;
 using Secuvara.Application.Testing;
@@ -231,6 +232,7 @@ public sealed class EventIngestionTests : IAsyncLifetime
         _services = new ServiceCollection()
             .AddSingleton<TimeProvider>(_time)
             .AddSingleton<EventIngestion>()
+            .AddSingleton<AlertQueue>()
             .AddSingleton<SelfTests>()
             .AddSingleton<KnownThreats>()
             .AddInfrastructure(_directory)
