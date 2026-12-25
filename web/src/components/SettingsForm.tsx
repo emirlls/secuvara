@@ -133,6 +133,16 @@ function Setting({ name, allowed, value, onChange }: SettingProps) {
           ))}
         </Select>
       );
+    case 'blocking.automatic':
+      return (
+        <Select {...field}>
+          {(['off', 'on'] as const).map((state) => (
+            <option key={state} value={state}>
+              {t(`blocking.automatic.${state}`)}
+            </option>
+          ))}
+        </Select>
+      );
     case 'smtp.certificateAuthority':
       return <TextArea {...field} hint={t('settings.certificateHelp', { example: allowed })} rows={3} spellCheck={false} />;
     case 'smtp.user':

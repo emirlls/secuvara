@@ -1,9 +1,12 @@
 import { type Blocks, useApi } from '../api';
-import { BlockForm, EnableHelp, InForce, Unblock } from '../components/Blocking';
+import { BlockForm, Blocker, EnableHelp, InForce, Unblock } from '../components/Blocking';
 import { Load } from '../components/Feedback';
+import { SettingsForm } from '../components/SettingsForm';
 import { useTexts } from '../i18n';
 import { Link } from '../router';
 import { useSession } from '../session';
+
+export const isBlockingSetting = (key: string) => key.startsWith('blocking.');
 
 export function BlocksPage() {
   const { t } = useTexts();
@@ -17,6 +20,7 @@ export function BlocksPage() {
       <Load from={blocks}>
         {(data) => (
           <>
+            {data.isAutomatic && <p>{t('blocks.isAutomatic')}</p>}
             <section>
               {data.blocks.length === 0 ? (
                 <p>{t('blocks.none')}</p>
@@ -33,6 +37,13 @@ export function BlocksPage() {
               )}
               <Machines data={data} />
             </div>
+            {can('manageSettings') && (
+              <section>
+                <h2>{t('blocks.automatic')}</h2>
+                <p>{t('blocks.automaticHelp')}</p>
+                <SettingsForm includes={isBlockingSetting} onSaved={blocks.reload} />
+              </section>
+            )}
           </>
         )}
       </Load>
@@ -67,7 +78,7 @@ function BlockTable({ data, onChanged }: { data: Blocks; onChanged: () => Promis
             </td>
             <td data-label={t('blocks.until')}>{formatTime(block.expiresAt)}</td>
             <td data-label={t('blocks.by')} className="value">
-              {block.createdBy}
+              <Blocker name={block.createdBy} />
             </td>
             <td data-label={t('blocks.inForce')}>
               <InForce block={block} blocks={data} />

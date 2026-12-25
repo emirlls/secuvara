@@ -251,6 +251,19 @@ test('an administrator sets up the panel, handles an attack and changes settings
     await expect(page.getByText('do-not-show-this')).toHaveCount(0);
   });
 
+  await test.step('block attacks on logins automatically', async () => {
+    await page.getByRole('link', { name: 'Blocked addresses' }).click();
+    await page.getByLabel('Automatic blocking').selectOption('On, for attacks on logins');
+    await page.getByLabel('Length of an automatic block (hours)').fill('48');
+    await page.getByRole('button', { name: 'Save changes', exact: true }).click();
+    await expect(page.getByText('The sources of attacks on logins are blocked automatically.')).toBeVisible();
+    await page.reload();
+    await expect(page.getByLabel('Length of an automatic block (hours)')).toHaveValue('48');
+    await page.getByLabel('Automatic blocking').selectOption('Off, only people block');
+    await page.getByRole('button', { name: 'Save changes', exact: true }).click();
+    await expect(page.getByText('The sources of attacks on logins are blocked automatically.')).toHaveCount(0);
+  });
+
   // Before the attacker belongs to an authorized test, which does not count.
   await test.step('see which techniques were used', async () => {
     await page.getByRole('link', { name: 'Attack map' }).click();

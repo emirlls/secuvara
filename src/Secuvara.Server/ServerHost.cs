@@ -68,6 +68,7 @@ internal static class ServerHost
         builder.Services.AddHostedService<MailWorker>();
         builder.Services.AddHostedService<WebhookWorker>();
         builder.Services.AddHostedService<ThreatListWorker>();
+        builder.Services.AddHostedService<AutomaticBlockWorker>();
         builder.Services.AddSingleton<Retention>();
         builder.Services.AddSingleton<StorageLimit>();
         builder.Services.AddSingleton<BackupCreation>();
@@ -83,6 +84,8 @@ internal static class ServerHost
         builder.Services.AddSingleton<WebhookAdministration>();
         builder.Services.AddSingleton<WebhookDelivery>();
         builder.Services.AddSingleton<AddressBlocks>();
+        builder.Services.AddSingleton<AlertQueue>();
+        builder.Services.AddSingleton<AutomaticBlocks>();
         builder.Services.AddSingleton<KnownThreats>();
         builder.Services.AddSingleton<ThreatListUpdates>();
         builder.Services.AddSingleton<ThreatListAdministration>();

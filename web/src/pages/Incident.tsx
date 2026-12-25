@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { type Activity, type Alert, type Blocks, type IncidentDetails, type Status, send, useApi } from '../api';
-import { BlockForm, canBlock, EnableHelp, InForce, Unblock } from '../components/Blocking';
+import { BlockedUntil, BlockForm, canBlock, EnableHelp, InForce, Unblock } from '../components/Blocking';
 import { ErrorText, Load } from '../components/Feedback';
 import { Form, Select, useAction } from '../components/Form';
 import { IncidentTable } from '../components/IncidentTable';
@@ -110,7 +110,7 @@ export function exceptionLink(alert: Alert, sourceIp: string | null): string {
 
 /** Whether the source of the incident is blocked, and what can be done about it. */
 function SourceBlock({ id, address }: { id: number; address: string }) {
-  const { t, formatTime } = useTexts();
+  const { t } = useTexts();
   const { can } = useSession();
   const blocks = useApi<Blocks>('/blocks', 5);
   const block = blocks.data?.blocks.find((candidate) => candidate.address === address);
@@ -123,7 +123,7 @@ function SourceBlock({ id, address }: { id: number; address: string }) {
           block ? (
             <>
               <p>
-                {t('blocks.blockedUntil', { address, name: block.createdBy, time: formatTime(block.expiresAt) })}{' '}
+                <BlockedUntil block={block} />{' '}
                 {t('blocks.inForce')}: <InForce block={block} blocks={data} />
               </p>
               <Unblock address={address} onChanged={blocks.reload} />

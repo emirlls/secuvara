@@ -368,6 +368,8 @@ export interface BlockedAddress {
 }
 
 export interface Blocks {
+  /** Whether attacks on logins are blocked without a person. */
+  isAutomatic: boolean;
   machines: {
     name: string;
     sensor: Machine['sensor'];

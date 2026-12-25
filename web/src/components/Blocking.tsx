@@ -18,6 +18,29 @@ export function InForce({ block, blocks }: { block: BlockedAddress; blocks: Bloc
   );
 }
 
+/** The rule that a block was made by without a person, or null. */
+function findRule(name: string): string | null {
+  return /^rule:(.+)$/.exec(name)?.[1] ?? null;
+}
+
+export function Blocker({ name }: { name: string }) {
+  const { t } = useTexts();
+  const rule = findRule(name);
+
+  return rule ? t('blocks.byRule', { rule }) : name;
+}
+
+/** Tells in a sentence who blocked an address, and until when. */
+export function BlockedUntil({ block }: { block: BlockedAddress }) {
+  const { t, formatTime } = useTexts();
+  const rule = findRule(block.createdBy);
+  const values = { address: block.address, time: formatTime(block.expiresAt) };
+
+  return rule
+    ? t('blocks.blockedByRuleUntil', { rule, ...values })
+    : t('blocks.blockedUntil', { name: block.createdBy, ...values });
+}
+
 export function canBlock({ machines }: Blocks): boolean {
   return machines.some((machine) => machine.sensor === 'connected' && machine.state === 'working');
 }

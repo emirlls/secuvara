@@ -2,6 +2,8 @@ using Microsoft.EntityFrameworkCore;
 using Secuvara.Application.Audit;
 using Secuvara.Application.Blocking;
 using Secuvara.Domain.Blocking;
+using Secuvara.Domain.Events;
+using Secuvara.Domain.Incidents;
 
 namespace Secuvara.Infrastructure.Storage;
 
@@ -25,6 +27,23 @@ internal sealed class AddressBlockStore(IDbContextFactory<SecuvaraDbContext> con
         context.AuditEntries.Add(audit);
         await context.SaveChangesAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);
+    }
+
+    public async Task<bool> HasSignedInBeforeAttackAsync(
+        string address, IReadOnlyCollection<string> ruleIds, CancellationToken cancellationToken)
+    {
+        await using var context = await contextFactory.CreateDbContextAsync(cancellationToken);
+
+        var attackedAt = await context.Alerts
+            .Where(a => a.SourceIp == address && ruleIds.Contains(a.RuleId))
+            .Where(a => !context.Incidents.Any(i => i.Id == a.IncidentId && i.Status == IncidentStatus.FalsePositive))
+            .MinAsync(a => (DateTimeOffset?)a.FirstEventAtUtc, cancellationToken);
+
+        return await context.Events.AnyAsync(
+            e => e.SourceIp == address
+                && e.Type == EventTypes.AuthenticationSuccess
+                && (attackedAt == null || e.OccurredAtUtc < attackedAt),
+            cancellationToken);
     }
 
     public async Task RemoveAsync(string address, AuditEntry audit, CancellationToken cancellationToken)

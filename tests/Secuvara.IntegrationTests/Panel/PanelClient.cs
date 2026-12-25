@@ -76,6 +76,12 @@ internal sealed class PanelClient : IDisposable
         Assert.Equal(expected, response.StatusCode);
     }
 
+    public async Task ChangeSettingsAsync(Dictionary<string, string> values)
+    {
+        var version = (await GetAsync("/api/settings")).GetProperty("version").GetInt32();
+        await ExpectAsync(HttpStatusCode.NoContent, HttpMethod.Put, "/api/settings", new { version, values });
+    }
+
     public async Task<JsonElement> GetAsync(string path)
     {
         using var response = await SendAsync(HttpMethod.Get, path);

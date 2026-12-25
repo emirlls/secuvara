@@ -21,6 +21,11 @@ public sealed record PanelSettings
     /// <summary>Addresses and networks whose X-Forwarded-For header is believed.</summary>
     public IReadOnlyList<string> TrustedProxies { get; init; } = [];
 
+    /// <summary>Whether the source of an attack on logins is blocked without waiting for a person.</summary>
+    public bool BlocksAutomatically { get; init; }
+
+    public int AutomaticBlockHours { get; init; } = 24;
+
     public int MailRetentionDays { get; init; } = 90;
 
     /// <summary>The mail server, or empty when no mail is sent.</summary>

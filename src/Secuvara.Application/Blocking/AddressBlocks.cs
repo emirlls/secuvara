@@ -13,8 +13,8 @@ using Secuvara.Domain.Sensors;
 namespace Secuvara.Application.Blocking;
 
 /// <summary>
-/// Knows which addresses the machines shall refuse. Only a person decides that, and only machines
-/// whose administrator allowed it obey.
+/// Knows which addresses the machines shall refuse. A person decides that, or <see cref="AutomaticBlocks"/>
+/// if an administrator turned it on. Only machines whose administrator allowed it obey.
 /// </summary>
 public sealed class AddressBlocks(
     IAddressBlockStore store,
@@ -137,7 +137,7 @@ public sealed class AddressBlocks(
     /// <summary>Returns false when the address is not blocked.</summary>
     public async Task<bool> RemoveAsync(Actor actor, string address, CancellationToken cancellationToken)
     {
-        var text = Parse(address)?.ToString();
+        var text = Normalize(address);
 
         if ((await ListActiveAsync(cancellationToken)).FirstOrDefault(block => block.Address == text) is not { } block)
         {
@@ -153,6 +153,9 @@ public sealed class AddressBlocks(
             cancellationToken);
         return true;
     }
+
+    /// <summary>Returns the form in which the address of a block is stored, or null when it is not an address.</summary>
+    internal static string? Normalize(string address) => Parse(address)?.ToString();
 
     public void Dispose() => _lock.Dispose();
 

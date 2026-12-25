@@ -232,7 +232,7 @@
     <value>Another file to check, before it is put in place.</value>
   </data>
   <data name="ConfirmBlockEnable" xml:space="preserve">
-    <value>The server that watches this machine may then make its firewall refuse addresses, each for a limited time. Internal addresses are never refused.</value>
+    <value>The server that watches this machine may then make its firewall refuse addresses, each for a limited time: those that somebody blocks and, if an administrator of the server turned that on, those that attack logins. Internal addresses are never refused.</value>
   </data>
   <data name="ConfirmDeleteFormat" xml:space="preserve">
     <value>This deletes all incidents, users, settings and automatic backups in {0}. It cannot be undone.</value>

@@ -309,13 +309,31 @@ secuvara block add 203.0.113.7 --hours 24  # On the server, like in the panel
 secuvara block list                        # Which addresses, until when, and which machines refuse them
 ```
 
-- Nothing is blocked without a person who decides it, and every block ends by itself.
+- Nothing is blocked without a person who decides it, unless you turn on [automatic blocking](#block-attacks-on-logins-automatically). Every block ends by itself.
 - Internal addresses cannot be blocked, nor those of watched machines, their gateways, trusted proxies, exceptions and authorized tests. The sensor refuses internal addresses and that of its server as well, whatever the server says.
 - On Linux, the sensor keeps the table `inet secuvara` in nftables, beside the rules of ufw, firewalld or Docker. It needs the package `nftables`. On Windows, it keeps the inbound rule "Secuvara: blocked addresses" in the Windows firewall, which must be turned on. No other rule is touched.
 - The blocks are removed when the sensor stops and come back when it starts. `secuvara block disable` ends it on a machine.
 - Whoever controls the server can then block addresses on these machines, but nothing else. Without `block enable`, the sensor on Linux has no right to change the firewall.
 - Behind a reverse proxy or a service such as Cloudflare, connections come from the proxy, so blocking the visitor in this firewall has no effect. Block them there.
 - One address can belong to many people, for example of a mobile provider.
+
+#### Block attacks on logins automatically
+
+Whoever guesses passwords does not wait until somebody looks at the panel. An administrator can turn this on in the panel under "Blocked addresses", or on the server:
+
+```bash
+secuvara config set blocking.automatic on
+secuvara config set blocking.hours 24      # 1-720
+```
+
+- From then on, a new alert of `AUTH-001`, `AUTH-002`, `AUTH-003` or `AUTH-005` blocks its source at once on every machine that allows it, not only on the one that was attacked. Rules that you turned off or gave another threshold count as you set them.
+- Port scans and attacks on websites are left to people. The source of a scan can be forged, and the rules for websites also match search engines, and visitors whom another website sent.
+- An address is spared if somebody signed in from it before it attacked, because then a program with an outdated password is more likely. This only looks at events that are still kept (`retention.events`, 3 days by default), so make an exception for the addresses of your offices.
+- What cannot be blocked by hand is not blocked automatically either.
+- When you remove a block, the same alert does not bring it back. A later attack does.
+- Somebody who forgets a password and tries often enough is blocked too. An analyst can end the block in the panel, but not from the blocked address.
+- At most 500 addresses are blocked automatically at the same time. A joined machine in the wrong hands could invent attacks and have addresses blocked on the others, so only turn this on if you trust all of them.
+- The list shows the rule instead of a person, and the audit log records each block. The log of the server says why an address was spared.
 
 ### Gateway
 

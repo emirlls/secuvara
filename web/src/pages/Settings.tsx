@@ -2,6 +2,7 @@ import { type Settings, useApi } from '../api';
 import { Load } from '../components/Feedback';
 import { SettingsForm } from '../components/SettingsForm';
 import { useTexts } from '../i18n';
+import { isBlockingSetting } from './Blocks';
 import { isMailSetting } from './Mail';
 
 export function SettingsPage() {
@@ -13,7 +14,7 @@ export function SettingsPage() {
       <h1>{t('settings.title')}</h1>
       <section>
         <h2>{t('settings.general')}</h2>
-        <SettingsForm includes={(key) => !isMailSetting(key)} onSaved={settings.reload} />
+        <SettingsForm includes={(key) => !isMailSetting(key) && !isBlockingSetting(key)} onSaved={settings.reload} />
       </section>
       <section>
         <h2 id="storage">{t('settings.storage')}</h2>

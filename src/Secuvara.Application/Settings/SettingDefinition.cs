@@ -36,6 +36,8 @@ public sealed class SettingDefinition
 
     public static IReadOnlyList<string> SmtpSecurities { get; } = ["starttls", "tls", Unencrypted];
 
+    private static IReadOnlyList<string> Switch { get; } = ["off", "on"];
+
     public static IReadOnlyList<SettingDefinition> All { get; } =
     [
         Choice("language", Languages, s => s.Language, (s, value) => s with { Language = value }),
@@ -78,6 +80,8 @@ public sealed class SettingDefinition
             "10.0.0.1, 10.0.0.0/24",
             s => string.Join(", ", s.TrustedProxies),
             (s, value) => TrustedNetwork.ParseList(value) is { } networks ? s with { TrustedProxies = networks } : null),
+        Choice("blocking.automatic", Switch, s => Switch[s.BlocksAutomatically ? 1 : 0], (s, value) => s with { BlocksAutomatically = value == Switch[1] }),
+        Number("blocking.hours", 1, 720, s => s.AutomaticBlockHours, (s, value) => s with { AutomaticBlockHours = value }),
     ];
 
     public string Key { get; }
