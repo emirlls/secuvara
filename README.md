@@ -2,7 +2,7 @@
 
 Secuvara is a free, self-hosted security detector for small companies. It watches a Windows or Linux server for signs of an attack and explains what it found, with the evidence.
 
-> **Status: early development.** Secuvara detects password attacks, suspicious web requests and changes of the network gateway on the machine it runs on and on others that [join](#watch-other-machines). It can notify people by mail. It has not been tested on real servers for a longer time yet, so do not rely on it to protect anything.
+> **Status: early development.** Secuvara detects password attacks, logins from unfamiliar places, suspicious web requests, misuse of built-in tools and PowerShell, new administrators, services and autostart entries, antivirus alerts and tampering, and changes of the network gateway — on the machine it runs on and on others that [join](#watch-other-machines). It can notify people by mail. It has not been tested on real servers for a longer time yet, so do not rely on it to protect anything.
 
 ## Install
 
@@ -161,6 +161,7 @@ The other machine is now called `web-1` everywhere, and an attacker who shows up
 | `AUTH-001` | Many failed logins from one source | Medium |
 | `AUTH-002` | One source tried many different accounts | High |
 | `AUTH-003` | Successful login after many failures | Critical |
+| `AUTH-004` | Successful login from a place not seen before | Medium |
 | `WEB-001` | A known scanning tool visited the website | Low |
 | `WEB-002` | One source is searching for hidden pages | Medium |
 | `WEB-003` | Attempted SQL injection | Medium |
@@ -173,6 +174,11 @@ The other machine is now called `web-1` everywhere, and an attacker who shows up
 | `HOST-003` | A new scheduled task was created | Medium |
 | `HOST-004` | The web server started a command line | High |
 | `HOST-005` | A program appeared in an upload folder | High |
+| `HOST-006` | A program was set to run at every start (autostart) | Medium |
+| `HOST-007` | A trusted built-in program was used in an unusual way | High |
+| `HOST-008` | A PowerShell script with suspicious contents ran | High |
+| `AV-001` | The antivirus found malware on the machine | High |
+| `AV-002` | The antivirus protection was turned off | High |
 | `ARP-001` | The gateway answers with unapproved hardware | High |
 | `ARP-002` | Another device uses the hardware address of the gateway | High |
 | `ARP-003` | An address keeps moving between devices | Medium |
@@ -230,6 +236,18 @@ On Windows, let the Security event log contain which programs are started. This 
 ```powershell
 auditpol /set /subcategory:'{0CCE922B-69AE-11D9-BED3-505054503030}' /success:enable
 ```
+
+The same Security log also powers `HOST-007`, which flags trusted built-in tools such as `certutil`, `mshta` or `regsvr32` being misused to download files or run code. On Linux, `HOST-007` rides the same `secuvara-web` audit rule as `HOST-004`, so it needs no extra setup there.
+
+**Suspicious PowerShell** (`HOST-008`) needs PowerShell script-block logging. In PowerShell as an administrator:
+
+```powershell
+$key = "HKLM:\SOFTWARE\Policies\Microsoft\Windows\PowerShell\ScriptBlockLogging"
+New-Item $key -Force | Out-Null
+Set-ItemProperty $key -Name EnableScriptBlockLogging -Value 1
+```
+
+**Antivirus signals** (`AV-001`, `AV-002`) are read from Microsoft Defender's operational log and need no setup on a machine that uses Defender.
 
 Websites are expected in `/var/www`, `/srv/www`, `/srv/http` and `/usr/share/nginx/html`, or in the folders that IIS uses. For others, list all of them in `secuvara.json` as `sensor.webFolders`, for example `["/home/shop/public"]`.
 
