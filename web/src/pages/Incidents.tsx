@@ -5,17 +5,20 @@ import { Field } from '../components/Form';
 import { IncidentTable } from '../components/IncidentTable';
 import { SeverityFilter } from '../components/SeverityFilter';
 import { useTexts } from '../i18n';
+import { useSession } from '../session';
 
 export function IncidentsPage() {
   const { t, language } = useTexts();
+  const { can } = useSession();
   // Other pages link to the incidents of one source, whatever became of them.
   const [linkedSource] = useState(() => new URLSearchParams(window.location.search).get('source') ?? '');
   const [open, setOpen] = useState(linkedSource === '');
+  const [mine, setMine] = useState(false);
   const [minimumSeverity, setMinimumSeverity] = useState<Severity>('low');
   const [typedSource, setTypedSource] = useState(linkedSource);
   const [source, setSource] = useState(linkedSource);
   const [page, setPage] = useState(1);
-  const query = new URLSearchParams({ language, open: `${open}`, minimumSeverity, source, page: `${page}` });
+  const query = new URLSearchParams({ language, open: `${open}`, mine: `${mine}`, minimumSeverity, source, page: `${page}` });
   const incidents = useApi<IncidentList>(`/incidents?${query}`, 30);
 
   return (
@@ -40,6 +43,19 @@ export function IncidentsPage() {
           />
           {t('incidents.openOnly')}
         </label>
+        {can('handleIncidents') && (
+          <label className="check">
+            <input
+              type="checkbox"
+              checked={mine}
+              onChange={(event) => {
+                setMine(event.target.checked);
+                setPage(1);
+              }}
+            />
+            {t('incidents.mineOnly')}
+          </label>
+        )}
         <SeverityFilter
           value={minimumSeverity}
           onChange={(chosen) => {

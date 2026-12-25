@@ -60,7 +60,7 @@ public sealed class ReportTests : MailTestBase
     public async Task False_alarms_are_not_highlighted()
     {
         await AttackAsync();
-        await Get<IncidentHandling>().AddAsync(Admin, 1, IncidentStatus.FalsePositive, note: null, Token);
+        await Get<IncidentHandling>().AddAsync(Admin, 1, new IncidentDecision(IncidentStatus.FalsePositive), Token);
 
         Time.Advance(TimeSpan.FromMinutes(1));
         Assert.DoesNotContain("Most serious incidents", await WriteAsync(days: 1), StringComparison.Ordinal);

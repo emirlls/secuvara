@@ -10,10 +10,12 @@ using Secuvara.Application.Network;
 using Secuvara.Application.Sensors;
 using Secuvara.Application.Settings;
 using Secuvara.Application.Testing;
+using Secuvara.Application.Webhooks;
 using Secuvara.Infrastructure.Mail;
 using Secuvara.Infrastructure.Rules;
 using Secuvara.Infrastructure.Storage;
 using Secuvara.Infrastructure.Users;
+using Secuvara.Infrastructure.Webhooks;
 
 namespace Secuvara.Infrastructure;
 
@@ -48,6 +50,8 @@ public static class InfrastructureRegistration
         services.AddSingleton<IMailQueue, MailQueue>();
         services.AddSingleton<IMailPasswordStore, MailPasswordStore>();
         services.AddSingleton<IMailTransport, SmtpTransport>();
+        services.AddSingleton<IWebhookStore, WebhookStore>();
+        services.AddSingleton<IWebhookTransport, HttpWebhookTransport>();
         services.AddUserAccounts();
         services.AddSingleton<IRuleValidator, RuleValidator>();
         services.AddSingleton(_ => BuiltInRules.LoadCatalog());

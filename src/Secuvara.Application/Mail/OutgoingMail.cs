@@ -1,18 +1,11 @@
+using Secuvara.Domain.Notifications;
+
 namespace Secuvara.Application.Mail;
 
 /// <summary>A mail in the queue, and later in the history.</summary>
 public sealed class OutgoingMail
 {
     private const int MaxAttempts = 48;
-
-    private static readonly TimeSpan[] s_delays =
-    [
-        TimeSpan.FromMinutes(1),
-        TimeSpan.FromMinutes(5),
-        TimeSpan.FromMinutes(15),
-        TimeSpan.FromMinutes(30),
-        TimeSpan.FromHours(1),
-    ];
 
     private OutgoingMail()
     {
@@ -87,7 +80,7 @@ public sealed class OutgoingMail
         }
         else
         {
-            NextAttemptAtUtc = now + s_delays[Math.Min(Attempts, s_delays.Length) - 1];
+            NextAttemptAtUtc = now + RetryDelay.After(Attempts);
         }
     }
 }

@@ -90,7 +90,7 @@ public sealed class NotificationTests : MailTestBase
         await AddRecipientAsync("a@example.com");
         await AttackAsync();
         await RunMailAsync();
-        await Get<IncidentHandling>().AddAsync(Admin, 1, IncidentStatus.Resolved, note: null, Token);
+        await Get<IncidentHandling>().AddAsync(Admin, 1, new IncidentDecision(IncidentStatus.Resolved), Token);
 
         await IngestAsync([Event(EventTypes.AuthenticationFailure, Attacker)]);
         await RunMailAsync();

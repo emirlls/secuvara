@@ -192,6 +192,31 @@ namespace Secuvara.Infrastructure.Storage.Migrations
                     b.ToTable("PendingNotices");
                 });
 
+            modelBuilder.Entity("Secuvara.Application.Webhooks.PendingWebhookNotice", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("CreatedAtUtc")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("IncidentId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("WebhookName")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("IncidentId");
+
+                    b.HasIndex("WebhookName");
+
+                    b.ToTable("PendingWebhookNotices");
+                });
+
             modelBuilder.Entity("Secuvara.Domain.Detection.Alert", b =>
                 {
                     b.Property<Guid>("Id")
@@ -324,6 +349,9 @@ namespace Secuvara.Infrastructure.Storage.Migrations
                     b.Property<long>("Id")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("Assignee")
+                        .HasColumnType("TEXT");
+
                     b.Property<long>("FirstSeenAtUtc")
                         .HasColumnType("INTEGER");
 
@@ -369,6 +397,9 @@ namespace Secuvara.Infrastructure.Storage.Migrations
                     b.Property<long>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
+
+                    b.Property<string>("Assignee")
+                        .HasColumnType("TEXT");
 
                     b.Property<long>("AtUtc")
                         .HasColumnType("INTEGER");
@@ -489,6 +520,48 @@ namespace Secuvara.Infrastructure.Storage.Migrations
                     b.HasKey("Address");
 
                     b.ToTable("Recipients");
+                });
+
+            modelBuilder.Entity("Secuvara.Domain.Notifications.Webhook", b =>
+                {
+                    b.Property<string>("Name")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Attempts")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Detail")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("Failure")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("FailureDetail")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Host")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("ImmediateFrom")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Kind")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Language")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<long?>("LastSentAtUtc")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("NextAttemptAtUtc")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Name");
+
+                    b.ToTable("Webhooks");
                 });
 
             modelBuilder.Entity("Secuvara.Domain.Sensors.JoinedSensor", b =>
@@ -767,6 +840,21 @@ namespace Secuvara.Infrastructure.Storage.Migrations
                     b.HasOne("Secuvara.Domain.Notifications.Recipient", null)
                         .WithMany()
                         .HasForeignKey("RecipientAddress")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Secuvara.Application.Webhooks.PendingWebhookNotice", b =>
+                {
+                    b.HasOne("Secuvara.Domain.Incidents.Incident", null)
+                        .WithMany()
+                        .HasForeignKey("IncidentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Secuvara.Domain.Notifications.Webhook", null)
+                        .WithMany()
+                        .HasForeignKey("WebhookName")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });

@@ -22,15 +22,9 @@ public sealed record Recipient
     /// <summary>The end of what digests have covered so far.</summary>
     public required DateTimeOffset DigestedUntilUtc { get; init; }
 
-    /// <summary>
-    /// Decides whether to tell the recipient at once. More alerts in an incident they know about are
-    /// not worth another mail, unless it becomes critical.
-    /// </summary>
-    /// <param name="severity">How serious the incident is now.</param>
-    /// <param name="before">How serious it was before, or null when it was opened or opened again.</param>
+    /// <inheritdoc cref="NoticePolicy.IsWorthNotice"/>
     public bool WantsNotice(Severity severity, Severity? before) =>
-        severity >= ImmediateFrom
-        && (before is null || before < ImmediateFrom || (severity == Severity.Critical && before < Severity.Critical));
+        NoticePolicy.IsWorthNotice(ImmediateFrom, severity, before);
 }
 
 // Stored, so do not renumber.

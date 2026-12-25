@@ -20,6 +20,7 @@ import { RulesPage } from './pages/Rules';
 import { SettingsPage } from './pages/Settings';
 import { TrendsPage } from './pages/Trends';
 import { UsersPage } from './pages/Users';
+import { WebhooksPage } from './pages/Webhooks';
 import { Brand, RequiredMfaPage, SetupPage, SignInPage } from './pages/Welcome';
 import { Link, navigate, usePath } from './router';
 import { SessionContext, useSession } from './session';
@@ -58,6 +59,7 @@ const menu: { title: TextKey; pages: Page[] }[] = [
     title: 'nav.managing',
     pages: [
       { path: '/mail', title: 'nav.mail', icon: 'mail', permission: 'manageSettings', content: <MailPage /> },
+      { path: '/webhooks', title: 'nav.webhooks', icon: 'webhooks', permission: 'manageSettings', content: <WebhooksPage /> },
       { path: '/settings', title: 'nav.settings', icon: 'settings', permission: 'manageSettings', content: <SettingsPage /> },
       { path: '/users', title: 'nav.users', icon: 'users', permission: 'manageUsers', content: <UsersPage /> },
       { path: '/audit', title: 'nav.audit', icon: 'audit', permission: 'viewAudit', content: <AuditPage /> },

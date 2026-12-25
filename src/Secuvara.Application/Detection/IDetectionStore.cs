@@ -1,4 +1,5 @@
 using Secuvara.Application.Mail;
+using Secuvara.Application.Webhooks;
 using Secuvara.Domain.Detection;
 using Secuvara.Domain.Events;
 using Secuvara.Domain.Incidents;
@@ -52,6 +53,7 @@ public interface IDetectionStore
 public sealed record DetectionHistory(IReadOnlyList<SecurityEvent> Events, IReadOnlyList<Alert> Alerts);
 
 /// <param name="Notices">Who must hear about the incidents.</param>
+/// <param name="WebhookNotices">Which webhooks must hear about them.</param>
 /// <param name="Position">How far the source has been read, or null when it has no position.</param>
 public sealed record IngestionResult(
     EventSource Source,
@@ -61,4 +63,5 @@ public sealed record IngestionResult(
     IReadOnlyCollection<Alert> ChangedAlerts,
     IReadOnlyCollection<Incident> NewIncidents,
     IReadOnlyCollection<Incident> ChangedIncidents,
-    IReadOnlyCollection<PendingNotice> Notices);
+    IReadOnlyCollection<PendingNotice> Notices,
+    IReadOnlyCollection<PendingWebhookNotice> WebhookNotices);

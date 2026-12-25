@@ -131,5 +131,6 @@ internal sealed partial record ReportTexts
         PentestLimits = "Secuvara neyi kaçırdığını kendiliğinden bilemez. Bu karne, test ekibinin listesini aynı andaki alarmlarla beş dakikalık payla karşılaştırır. Listede olmayan eylem sayılmaz.",
         TestSubject = "Deneme",
         TestBody = "Secuvara bu adrese posta gönderebiliyor.",
+        WebhookTestBody = "Secuvara bu kanala yazabiliyor.",
     };
 }

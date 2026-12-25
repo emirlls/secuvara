@@ -34,6 +34,11 @@ internal sealed class IncidentReader(IDbContextFactory<SecuvaraDbContext> contex
             matching = matching.Where(i => i.SourceIp != null && i.SourceIp.Contains(query.Source));
         }
 
+        if (query.Assignee is not null)
+        {
+            matching = matching.Where(i => i.Assignee == query.Assignee);
+        }
+
         return new IncidentPage(
             await SummarizeAsync(
                 context, matching, (query.Page - 1) * query.PageSize, query.PageSize, cancellationToken),

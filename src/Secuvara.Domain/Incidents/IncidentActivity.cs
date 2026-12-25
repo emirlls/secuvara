@@ -11,8 +11,11 @@ public sealed record IncidentActivity
 
     public required string Author { get; init; }
 
-    /// <summary>The new status, or null when only a note was written.</summary>
+    /// <summary>The new status, or null when it stayed the same.</summary>
     public IncidentStatus? Status { get; init; }
+
+    /// <summary>Who takes care of the incident now, empty for nobody, or null when that stayed the same.</summary>
+    public string? Assignee { get; init; }
 
     public string? Note { get; init; }
 }

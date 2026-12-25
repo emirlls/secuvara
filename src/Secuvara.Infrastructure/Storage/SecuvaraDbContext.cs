@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using Secuvara.Application.Audit;
 using Secuvara.Application.Mail;
+using Secuvara.Application.Webhooks;
 using Secuvara.Domain.Detection;
 using Secuvara.Domain.Events;
 using Secuvara.Domain.Incidents;
@@ -42,6 +43,10 @@ internal sealed class SecuvaraDbContext(DbContextOptions<SecuvaraDbContext> opti
     public DbSet<PendingNotice> PendingNotices => Set<PendingNotice>();
 
     public DbSet<OutgoingMail> Mails => Set<OutgoingMail>();
+
+    public DbSet<Webhook> Webhooks => Set<Webhook>();
+
+    public DbSet<PendingWebhookNotice> PendingWebhookNotices => Set<PendingWebhookNotice>();
 
     public DbSet<ProtectedSecret> Secrets => Set<ProtectedSecret>();
 
@@ -110,6 +115,13 @@ internal sealed class SecuvaraDbContext(DbContextOptions<SecuvaraDbContext> opti
         modelBuilder.Entity<PendingNotice>(entity =>
         {
             entity.HasOne<Recipient>().WithMany().HasForeignKey(n => n.RecipientAddress).OnDelete(DeleteBehavior.Cascade);
+            entity.HasOne<Incident>().WithMany().HasForeignKey(n => n.IncidentId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<Webhook>().HasKey(w => w.Name);
+        modelBuilder.Entity<PendingWebhookNotice>(entity =>
+        {
+            entity.HasOne<Webhook>().WithMany().HasForeignKey(n => n.WebhookName).OnDelete(DeleteBehavior.Cascade);
             entity.HasOne<Incident>().WithMany().HasForeignKey(n => n.IncidentId).OnDelete(DeleteBehavior.Cascade);
         });
 

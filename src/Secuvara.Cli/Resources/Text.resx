@@ -612,6 +612,9 @@
   <data name="Now" xml:space="preserve">
     <value>Now</value>
   </data>
+  <data name="NoWebhooks" xml:space="preserve">
+    <value>There are no webhooks.</value>
+  </data>
   <data name="Outcome" xml:space="preserve">
     <value>Outcome</value>
   </data>
@@ -1158,6 +1161,81 @@ Next: "secuvara network show" to approve the gateway, and "secuvara doctor" to c
   </data>
   <data name="WeakPassword" xml:space="preserve">
     <value>The password needs at least 12 characters, 5 of them different.</value>
+  </data>
+  <data name="WebhookAddressPrompt" xml:space="preserve">
+    <value>Address of the webhook: </value>
+  </data>
+  <data name="WebhookDescription" xml:space="preserve">
+    <value>Notify a chat or a program about incidents at once.</value>
+  </data>
+  <data name="WebhookFailureAddressMissing" xml:space="preserve">
+    <value>The stored address cannot be read on this machine. Enter it again.</value>
+  </data>
+  <data name="WebhookFailureCertificateRefused" xml:space="preserve">
+    <value>The certificate of the other side is not trusted or belongs to another name.</value>
+  </data>
+  <data name="WebhookFailureDemo" xml:space="preserve">
+    <value>The demo sends nothing.</value>
+  </data>
+  <data name="WebhookFailureRefused" xml:space="preserve">
+    <value>The other side refused the message. The address may be wrong or withdrawn.</value>
+  </data>
+  <data name="WebhookFailureUnreachable" xml:space="preserve">
+    <value>The other side does not answer. Check the address and the firewall.</value>
+  </data>
+  <data name="WebhookImmediateDescription" xml:space="preserve">
+    <value>The least serious incidents to report.</value>
+  </data>
+  <data name="WebhookInvalid" xml:space="preserve">
+    <value>A value of the webhook is invalid.</value>
+  </data>
+  <data name="WebhookInvalidAddress" xml:space="preserve">
+    <value>The address must start with https://. Only a program on the same machine may use http://.</value>
+  </data>
+  <data name="WebhookInvalidName" xml:space="preserve">
+    <value>A name starts with a letter or digit and contains only letters, digits, spaces, dots, hyphens and underscores.</value>
+  </data>
+  <data name="WebhookKind" xml:space="preserve">
+    <value>Kind</value>
+  </data>
+  <data name="WebhookKindDescription" xml:space="preserve">
+    <value>What receives the messages. Mattermost understands "slack", and "generic" is plain JSON.</value>
+  </data>
+  <data name="WebhookKindMissing" xml:space="preserve">
+    <value>Say with --kind what receives the messages.</value>
+  </data>
+  <data name="WebhookLastSent" xml:space="preserve">
+    <value>Last sent</value>
+  </data>
+  <data name="WebhookListDescription" xml:space="preserve">
+    <value>Show the webhooks, without their addresses.</value>
+  </data>
+  <data name="WebhookNameDescription" xml:space="preserve">
+    <value>Name of the webhook.</value>
+  </data>
+  <data name="WebhookNewAddressDescription" xml:space="preserve">
+    <value>Ask for a new address.</value>
+  </data>
+  <data name="WebhookNotFoundFormat" xml:space="preserve">
+    <value>There is no webhook "{0}".</value>
+  </data>
+  <data name="WebhookRemoved" xml:space="preserve">
+    <value>The webhook was removed.</value>
+  </data>
+  <data name="WebhookRemoveDescription" xml:space="preserve">
+    <value>Remove a webhook and its address.</value>
+  </data>
+  <data name="WebhookSetDescription" xml:space="preserve">
+    <value>Add or change a webhook. What is not mentioned stays.</value>
+  </data>
+  <data name="WebhookTestDescription" xml:space="preserve">
+    <value>Send a test message now.</value>
+  </data>
+  <data name="WebhookTestSent" xml:space="preserve">
+    <value>The other side accepted the message.</value>
+  </data>
+  <data name="WebhookTooMany" xml:space="preserve">
+    <value>There are already 20 webhooks.</value>
   </data>
   <data name="Weekly" xml:space="preserve">
     <value>weekly</value>

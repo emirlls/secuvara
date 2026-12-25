@@ -4,6 +4,7 @@ using Secuvara.Application.Incidents;
 using Secuvara.Application.Mail;
 using Secuvara.Application.Sensors;
 using Secuvara.Application.Trends;
+using Secuvara.Application.Webhooks;
 using Secuvara.Domain.Detection;
 using Secuvara.Domain.Incidents;
 using Secuvara.Server.Sensors;
@@ -26,6 +27,7 @@ internal static class OverviewEndpoints
         SensorDirectory directory,
         JoinCodes codes,
         IMailQueue mail,
+        IWebhookStore webhooks,
         TimeProvider timeProvider,
         CancellationToken cancellationToken,
         string language = "en")
@@ -48,12 +50,14 @@ internal static class OverviewEndpoints
             TrendReport.CountStages(await incidents.CountOpenByStageAsync(cancellationToken)),
             [.. latest.Incidents.Select(summary => IncidentEndpoints.ToRow(summary, rules, language))],
             SensorEndpoints.ToCoverage(directory, codes),
-            (await mail.CountAsync(cancellationToken)).Delayed));
+            (await mail.CountAsync(cancellationToken)).Delayed,
+            (await webhooks.ListAsync(cancellationToken)).Count(webhook => webhook.Failure is not null)));
     }
 
     /// <param name="Started">How many incidents started in the last hours.</param>
     /// <param name="Stages">How far the open incidents got.</param>
     /// <param name="DelayedMails">How many mails could not be sent so far.</param>
+    /// <param name="FailingWebhooks">How many webhooks could not be reached at the last attempt.</param>
     private sealed record OverviewResponse(
         IReadOnlyList<SeverityCount> Open,
         IReadOnlyList<HourCount> FailedLogins,
@@ -61,7 +65,8 @@ internal static class OverviewEndpoints
         IReadOnlyDictionary<AttackStage, int> Stages,
         IReadOnlyList<IncidentEndpoints.IncidentRow> Latest,
         SensorEndpoints.CoverageResponse Coverage,
-        int DelayedMails);
+        int DelayedMails,
+        int FailingWebhooks);
 
     private sealed record SeverityCount(Severity Severity, int Count);
 

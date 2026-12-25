@@ -18,15 +18,13 @@ public sealed class MailWriter(RuleCatalog rules, PanelLink panel, SecurityRepor
         var texts = ReportTexts.In(recipient.Language);
         var incident = summary.Incident;
         var found = summary.RuleIds.Select(rule => rules.Describe(rule, recipient.Language)).ToList();
-        var subject = $"{texts.Severities[incident.Severity]}: {found[0].Title}";
-
-        if (summary.Pentest is not null)
-        {
-            subject = $"{texts.AuthorizedTest}, {subject}";
-        }
+        var subject = IncidentFacts.CreateTitle(texts, rules, summary, recipient.Language);
 
         return ToContent($"{subject} ({incident.HostText})", new Document(subject, recipient.Language, [
-            CreateFacts(texts, recipient.Detail, summary),
+            new Table([], [
+                .. IncidentFacts.Create(texts, rules, summary, recipient.Detail, timeProvider.LocalTimeZone)
+                    .Select(fact => new[] { fact.Name, fact.Value }),
+            ]),
             new Heading(texts.WhatHappened),
             .. found.Select(rule => new Paragraph(
                 found.Count == 1 || rule.Description.Length == 0 ? rule.Description : $"{rule.Title}. {rule.Description}")),
@@ -70,34 +68,6 @@ public sealed class MailWriter(RuleCatalog rules, PanelLink panel, SecurityRepor
     {
         var texts = ReportTexts.In(language);
         return ToContent(texts.TestSubject, new Document(texts.TestSubject, language, [new Paragraph(texts.TestBody)]));
-    }
-
-    private Table CreateFacts(ReportTexts texts, DetailLevel detail, IncidentSummary summary)
-    {
-        var incident = summary.Incident;
-        var zone = timeProvider.LocalTimeZone;
-        List<IReadOnlyList<string>> facts =
-        [
-            [texts.Severity, texts.Severities[incident.Severity]],
-            [texts.Outcome, texts.Outcomes[incident.Outcome]],
-            [texts.Host, string.Join(", ", incident.Hosts)],
-            [texts.FirstSeen, texts.FormatTime(incident.FirstSeenAtUtc, zone)],
-            [texts.LastSeen, texts.FormatTime(incident.LastSeenAtUtc, zone)],
-        ];
-
-        if (summary.Pentest is { } pentest)
-        {
-            facts.Insert(0, [texts.AuthorizedTest, pentest.Name]);
-        }
-
-        if (detail == DetailLevel.Technical)
-        {
-            facts.Add([texts.Source, incident.SourceIp ?? texts.UnknownSource]);
-            facts.Add([texts.Rules, string.Join(", ", summary.RuleIds)]);
-            facts.Add(["MITRE ATT&CK", string.Join(", ", summary.RuleIds.SelectMany(rules.MitreTechniques).Distinct())]);
-        }
-
-        return new Table([], [.. facts.Where(fact => fact[1].Length > 0)]);
     }
 
     private Paragraph CreateFooter(ReportTexts texts) =>

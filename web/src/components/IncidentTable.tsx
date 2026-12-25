@@ -28,7 +28,10 @@ export function IncidentTable({ incidents }: { incidents: IncidentRow[] }) {
               {incident.pentest !== null && <div className="muted">{t('incident.pentest')}: {incident.pentest}</div>}
             </td>
             <td className="value source">{incident.sourceIp ?? incident.host}</td>
-            <td>{t(`status.${incident.status}`)}</td>
+            <td>
+              {t(`status.${incident.status}`)}
+              {incident.assignee !== null && <div className="muted value">{incident.assignee}</div>}
+            </td>
             <td>
               <time dateTime={incident.lastSeenAt}>{formatTime(incident.lastSeenAt)}</time>
             </td>

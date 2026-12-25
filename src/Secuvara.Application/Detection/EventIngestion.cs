@@ -1,6 +1,7 @@
 using Secuvara.Application.Mail;
 using Secuvara.Application.Settings;
 using Secuvara.Application.Testing;
+using Secuvara.Application.Webhooks;
 using Secuvara.Domain.Detection;
 using Secuvara.Domain.Events;
 using Secuvara.Domain.Incidents;
@@ -17,6 +18,7 @@ public sealed class EventIngestion(
     RuleCatalog rules,
     ISettingsStore settings,
     IRecipientStore recipients,
+    IWebhookStore webhooks,
     SelfTests selfTests,
     TimeProvider timeProvider) : IDisposable
 {
@@ -65,8 +67,11 @@ public sealed class EventIngestion(
                 }
             }
 
-            var notices = await CreateNoticesAsync(changes, cancellationToken);
-            await store.CommitAsync(changes.ToResult(source, position, newEvents, notices), cancellationToken);
+            var worse = changes.FindWorse();
+            var notices = await CreateNoticesAsync(worse, cancellationToken);
+            var webhookNotices = await CreateWebhookNoticesAsync(worse, cancellationToken);
+            await store.CommitAsync(
+                changes.ToResult(source, position, newEvents, notices, webhookNotices), cancellationToken);
         }
         catch (Exception exception) when (exception is not EventLimitException)
         {
@@ -221,10 +226,8 @@ public sealed class EventIngestion(
     }
 
     private async Task<IReadOnlyCollection<PendingNotice>> CreateNoticesAsync(
-        Changes changes, CancellationToken cancellationToken)
+        IReadOnlyList<(Incident Incident, Severity? Before)> worse, CancellationToken cancellationToken)
     {
-        var worse = changes.FindWorse();
-
         if (worse.Count == 0)
         {
             return [];
@@ -236,6 +239,30 @@ public sealed class EventIngestion(
                from change in worse
                where recipient.WantsNotice(change.Incident.Severity, change.Before)
                select new PendingNotice { RecipientAddress = recipient.Address, IncidentId = change.Incident.Id },
+        ];
+    }
+
+    private async Task<IReadOnlyCollection<PendingWebhookNotice>> CreateWebhookNoticesAsync(
+        IReadOnlyList<(Incident Incident, Severity? Before)> worse, CancellationToken cancellationToken)
+    {
+        if (worse.Count == 0)
+        {
+            return [];
+        }
+
+        var now = timeProvider.GetUtcNow();
+
+        return
+        [
+            .. from webhook in await webhooks.ListAsync(cancellationToken)
+               from change in worse
+               where webhook.WantsNotice(change.Incident.Severity, change.Before)
+               select new PendingWebhookNotice
+               {
+                   WebhookName = webhook.Name,
+                   IncidentId = change.Incident.Id,
+                   CreatedAtUtc = now,
+               },
         ];
     }
 
@@ -293,8 +320,17 @@ public sealed class EventIngestion(
             EventSource source,
             string? position,
             IReadOnlyCollection<SecurityEvent> events,
-            IReadOnlyCollection<PendingNotice> notices) =>
-            new(source, position, events, _newAlerts, _changedAlerts, _newIncidents, _changedIncidents.Keys, notices);
+            IReadOnlyCollection<PendingNotice> notices,
+            IReadOnlyCollection<PendingWebhookNotice> webhookNotices) => new(
+                source,
+                position,
+                events,
+                _newAlerts,
+                _changedAlerts,
+                _newIncidents,
+                _changedIncidents.Keys,
+                notices,
+                webhookNotices);
 
         private void Include(Alert alert, Incident incident)
         {

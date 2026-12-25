@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Secuvara.Application.Detection;
 using Secuvara.Application.Mail;
+using Secuvara.Application.Webhooks;
 using Secuvara.Domain.Detection;
 using Secuvara.Domain.Events;
 using Secuvara.Domain.Incidents;
@@ -120,7 +121,9 @@ internal sealed class DetectionStore(IDbContextFactory<SecuvaraDbContext> contex
         await using var context = await contextFactory.CreateDbContextAsync(cancellationToken);
 
         context.Incidents.Add(separated);
-        context.Incidents.Update(remaining).Property(i => i.Status).IsModified = false;
+        var entry = context.Incidents.Update(remaining);
+        entry.Property(i => i.Status).IsModified = false;
+        entry.Property(i => i.Assignee).IsModified = false;
         context.Alerts.Update(alert);
         await context.SaveChangesAsync(cancellationToken);
     }
@@ -134,15 +137,17 @@ internal sealed class DetectionStore(IDbContextFactory<SecuvaraDbContext> contex
         context.Incidents.AddRange(result.NewIncidents);
         context.Incidents.UpdateRange(result.ChangedIncidents);
 
-        // Somebody may have changed the status since the incident was read.
+        // Somebody may have changed the status or the assignee since the incident was read.
         foreach (var incident in result.ChangedIncidents)
         {
             context.Entry(incident).Property(i => i.Status).IsModified = incident.IsReopened;
+            context.Entry(incident).Property(i => i.Assignee).IsModified = false;
         }
 
         context.Alerts.AddRange(result.NewAlerts);
         context.Alerts.UpdateRange(result.ChangedAlerts);
         await AddNoticesAsync(context, result.Notices, cancellationToken);
+        await AddNoticesAsync(context, result.WebhookNotices, cancellationToken);
         await SavePositionAsync(context, result, cancellationToken);
         await context.SaveChangesAsync(cancellationToken);
 
@@ -229,6 +234,19 @@ internal sealed class DetectionStore(IDbContextFactory<SecuvaraDbContext> contex
         // Somebody may have removed a recipient since. That must not keep the incident from being saved.
         var addresses = await context.Recipients.Select(r => r.Address).ToListAsync(cancellationToken);
         context.PendingNotices.AddRange(notices.Where(notice => addresses.Contains(notice.RecipientAddress)));
+    }
+
+    private static async Task AddNoticesAsync(
+        SecuvaraDbContext context, IReadOnlyCollection<PendingWebhookNotice> notices, CancellationToken cancellationToken)
+    {
+        if (notices.Count == 0)
+        {
+            return;
+        }
+
+        // The same is true for webhooks.
+        var names = await context.Webhooks.Select(w => w.Name).ToListAsync(cancellationToken);
+        context.PendingWebhookNotices.AddRange(notices.Where(notice => names.Contains(notice.WebhookName)));
     }
 
     private static async Task SavePositionAsync(

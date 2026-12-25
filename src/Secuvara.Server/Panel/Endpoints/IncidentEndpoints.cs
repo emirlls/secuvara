@@ -16,6 +16,7 @@ internal static class IncidentEndpoints
     public static void MapIncidents(this IEndpointRouteBuilder api)
     {
         api.MapGet("/incidents", ListAsync).Require(Permission.ViewIncidents);
+        api.MapGet("/incidents/assignees", ListAssigneesAsync).Require(Permission.HandleIncidents);
         api.MapGet("/alerts", ListAlertsAsync).Require(Permission.ViewIncidents);
         api.MapGet("/incidents/{id:long}", GetAsync).Require(Permission.ViewIncidents);
         api.MapPost("/incidents/{id:long}/alerts/{alertId:guid}/separate", SeparateAsync)
@@ -27,10 +28,12 @@ internal static class IncidentEndpoints
         summary.Incident, rules.Describe(summary.RuleIds[0], language).Title, summary.Pentest);
 
     private static async Task<IResult> ListAsync(
+        HttpContext context,
         IIncidentReader incidents,
         RuleCatalog rules,
         CancellationToken cancellationToken,
         bool open = true,
+        bool mine = false,
         string minimumSeverity = nameof(Severity.Low),
         string? source = null,
         int page = 1,
@@ -47,12 +50,17 @@ internal static class IncidentEndpoints
                 severity,
                 string.IsNullOrWhiteSpace(source) ? null : source.Trim(),
                 Math.Clamp(page, 1, MaxPage),
-                PageSize),
+                PageSize,
+                mine ? context.GetAccount().Name : null),
             cancellationToken);
 
         return Results.Ok(new IncidentList(
             [.. found.Incidents.Select(summary => ToRow(summary, rules, language))], found.Total, PageSize));
     }
+
+    private static async Task<IResult> ListAssigneesAsync(
+        IncidentHandling handling, CancellationToken cancellationToken) =>
+        Results.Ok(await handling.ListAssigneesAsync(cancellationToken));
 
     private static async Task<IResult> ListAlertsAsync(
         IIncidentReader incidents,
@@ -126,7 +134,7 @@ internal static class IncidentEndpoints
                             new EvidenceView(e.OccurredAtUtc, e.Type, e.Source, e.User, e.Excerpt))]
                         : null);
             })],
-            [.. details.Activities.Select(a => new ActivityView(a.Id, a.AtUtc, a.Author, a.Status, a.Note))],
+            [.. details.Activities.Select(a => new ActivityView(a.Id, a.AtUtc, a.Author, a.Status, a.Assignee, a.Note))],
             [.. details.Related.Select(summary => ToRow(summary, rules, language))]));
     }
 
@@ -138,11 +146,11 @@ internal static class IncidentEndpoints
 
     private static async Task<IResult> AddActivityAsync(
         long id,
-        ActivityRequest request,
+        IncidentDecision request,
         HttpContext context,
         IncidentHandling handling,
         CancellationToken cancellationToken) =>
-        await handling.AddAsync(context.GetActor(), id, request.Status, request.Note, cancellationToken) switch
+        await handling.AddAsync(context.GetActor(), id, request, cancellationToken) switch
         {
             HandlingResult.Saved => Results.NoContent(),
             HandlingResult.NotFound => Results.NotFound(),
@@ -153,6 +161,7 @@ internal static class IncidentEndpoints
         incident.Id,
         title,
         incident.Status,
+        incident.Assignee,
         incident.Severity,
         incident.Stage,
         incident.Outcome,
@@ -162,11 +171,13 @@ internal static class IncidentEndpoints
         incident.LastSeenAtUtc,
         pentest?.Name);
 
+    /// <param name="Assignee">The user who takes care of it, or null for nobody.</param>
     /// <param name="Pentest">The name of the authorized test it belongs to, or null for a real attack.</param>
     internal sealed record IncidentRow(
         long Id,
         string Title,
         IncidentStatus Status,
+        string? Assignee,
         Severity Severity,
         AttackStage Stage,
         AttackOutcome Outcome,
@@ -214,10 +225,9 @@ internal static class IncidentEndpoints
     private sealed record EvidenceView(
         DateTimeOffset OccurredAt, string Type, string Source, string? User, string? Excerpt);
 
+    /// <param name="Assignee">Who takes care of the incident since then, empty for nobody, or null for no change.</param>
     private sealed record ActivityView(
-        long Id, DateTimeOffset At, string Author, IncidentStatus? Status, string? Note);
+        long Id, DateTimeOffset At, string Author, IncidentStatus? Status, string? Assignee, string? Note);
 
     private sealed record SeparatedIncident(long Id);
-
-    private sealed record ActivityRequest(IncidentStatus? Status = null, string? Note = null);
 }

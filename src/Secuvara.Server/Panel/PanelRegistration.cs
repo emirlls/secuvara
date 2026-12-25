@@ -110,6 +110,7 @@ internal static class PanelRegistration
         api.MapPentests();
         api.MapSelfTests();
         api.MapMail();
+        api.MapWebhooks();
         api.MapSettings();
         api.MapRules();
         api.MapUsers();

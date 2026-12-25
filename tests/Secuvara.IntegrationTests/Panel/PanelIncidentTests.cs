@@ -92,6 +92,71 @@ public sealed class PanelIncidentTests : PanelTestBase
     }
 
     [Fact]
+    public async Task An_incident_is_assigned_to_somebody_and_released_again()
+    {
+        using var administrator = await PanelClient.SetUpAdministratorAsync(Server);
+        using var analyst = await administrator.CreateUserAsync(Server, "alice", UserRole.Analyst);
+        await ReportFailuresAsync(0, 10);
+        Assert.Null(Assignee(await analyst.GetAsync("/api/incidents/1")));
+
+        await ActAsync(administrator, new { assignee = "ALICE", note = "Please have a look." });
+
+        Assert.Equal("alice", Assignee(await analyst.GetAsync("/api/incidents/1")));
+        Assert.Equal(1, await CountMineAsync(analyst));
+        Assert.Equal(0, await CountMineAsync(administrator));
+
+        await ActAsync(analyst, new { assignee = "" });
+
+        var details = await analyst.GetAsync("/api/incidents/1");
+        Assert.Null(Assignee(details));
+        Assert.Equal("new", Status(details));
+        Assert.Equal(
+            [("admin", "alice"), ("alice", "")],
+            details.GetProperty("activities").EnumerateArray()
+                .Select(a => (a.GetProperty("author").GetString(), a.GetProperty("assignee").GetString())));
+    }
+
+    [Fact]
+    public async Task Incidents_are_only_assigned_to_people_who_can_handle_them()
+    {
+        using var administrator = await PanelClient.SetUpAdministratorAsync(Server);
+        using var viewer = await administrator.CreateUserAsync(Server, "viewer", UserRole.Viewer);
+        using var former = await administrator.CreateUserAsync(Server, "former", UserRole.Analyst);
+        using var alice = await administrator.CreateUserAsync(Server, "alice", UserRole.Analyst);
+        await administrator.ExpectAsync(
+            HttpStatusCode.NoContent,
+            HttpMethod.Put,
+            $"/api/users/{await administrator.FindUserIdAsync("former")}/enabled",
+            new { isEnabled = false });
+        await ReportFailuresAsync(0, 10);
+
+        foreach (var assignee in new[] { "viewer", "former", "nobody" })
+        {
+            await administrator.ExpectAsync(
+                HttpStatusCode.BadRequest, HttpMethod.Post, "/api/incidents/1/activities", new { assignee });
+        }
+
+        Assert.Equal(
+            ["admin", "alice"],
+            (await alice.GetAsync("/api/incidents/assignees")).EnumerateArray().Select(name => name.GetString()));
+        await viewer.ExpectAsync(HttpStatusCode.Forbidden, HttpMethod.Get, "/api/incidents/assignees");
+    }
+
+    [Theory]
+    [InlineData("investigating")]
+    [InlineData("resolved")]
+    public async Task An_attack_that_continues_stays_with_whoever_handles_it(string status)
+    {
+        using var client = await PanelClient.SetUpAdministratorAsync(Server);
+        await ReportFailuresAsync(0, 10);
+        await ActAsync(client, new { status, assignee = "admin" });
+
+        await ReportFailuresAsync(10, 1);
+
+        Assert.Equal("admin", Assignee(await client.GetAsync("/api/incidents/1")));
+    }
+
+    [Fact]
     public async Task Incidents_can_be_filtered_and_paged()
     {
         using var client = await PanelClient.SetUpAdministratorAsync(Server);
@@ -243,6 +308,12 @@ public sealed class PanelIncidentTests : PanelTestBase
 
     private static string? Status(JsonElement details) =>
         details.GetProperty("incident").GetProperty("status").GetString();
+
+    private static string? Assignee(JsonElement details) =>
+        details.GetProperty("incident").GetProperty("assignee").GetString();
+
+    private static async Task<int> CountMineAsync(PanelClient client) =>
+        (await client.GetAsync("/api/incidents?mine=true")).GetProperty("total").GetInt32();
 
     private static IEnumerable<string?> Sources(JsonElement alerts) =>
         alerts.EnumerateArray().Select(alert => alert.GetProperty("sourceIp").GetString());

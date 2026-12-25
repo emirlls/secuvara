@@ -10,6 +10,7 @@ using Secuvara.Application.Reports;
 using Secuvara.Application.Sensors;
 using Secuvara.Application.Settings;
 using Secuvara.Application.Testing;
+using Secuvara.Application.Webhooks;
 using Secuvara.Domain.Detection;
 using Secuvara.Domain.Events;
 using Secuvara.Domain.Notifications;
@@ -136,6 +137,9 @@ public abstract class MailTestBase : IAsyncLifetime
             .AddSingleton<MailAdministration>()
             .AddSingleton<MailDelivery>()
             .AddSingleton<RecipientAdministration>()
+            .AddSingleton<WebhookWriter>()
+            .AddSingleton<WebhookAdministration>()
+            .AddSingleton<WebhookDelivery>()
             .AddSingleton(new PanelLink(new Uri("https://secuvara.example.com:8470")))
             .AddInfrastructure(_directory);
         services.AddDataProtection().PersistKeysToFileSystem(new DirectoryInfo(Path.Combine(_directory, "keys")));
