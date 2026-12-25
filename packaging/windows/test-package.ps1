@@ -127,6 +127,25 @@ sc.exe delete SecuvaraTest | Out-Null
 net.exe user mallory /delete | Out-Null
 Remove-Item $uploads -Recurse -Force
 
+Step 'Block an address'
+$rule = 'Secuvara: blocked addresses'
+Set-NetFirewallProfile -All -Enabled True
+Invoke-Secuvara 0 block, add, 203.0.113.7, --hours, 1
+if (Get-NetFirewallRule -DisplayName $rule -ErrorAction SilentlyContinue) { Fail 'Blocked without being allowed' }
+Invoke-Secuvara 0 block, enable, --yes
+foreach ($attempt in 1..60) {
+    $found = Get-NetFirewallRule -DisplayName $rule -ErrorAction SilentlyContinue
+    if ($found) { break }
+    Start-Sleep -Milliseconds 500
+}
+if (-not $found) { Invoke-Secuvara 0 block, list | Write-Host; Fail 'The firewall does not know the block' }
+Expect 'blocked address' ($found | Get-NetFirewallAddressFilter).RemoteAddress '203.0.113.7'
+Expect 'rule' "$($found.Direction) $($found.Action) $($found.Enabled)" 'Inbound Block True'
+Invoke-Secuvara 0 block, disable
+if (Get-NetFirewallRule -DisplayName $rule -ErrorAction SilentlyContinue) { Fail 'The block stayed after disabling' }
+Invoke-Secuvara 0 block, remove, 203.0.113.7
+Wait-Status "Connected (v$firstVersion)"
+
 Step 'Back up and restore'
 Invoke-Secuvara 0 config, set, retention.incidents, 90
 Invoke-Secuvara 0 config, set, smtp.host, mail.example.com

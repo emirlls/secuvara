@@ -51,6 +51,7 @@ var ownTasks = Path.Combine(tasks, "Microsoft") + Path.DirectorySeparatorChar;
 
 builder.Services.AddWindowsService(options => options.ServiceName = ServiceNames.WindowsSensor);
 builder.Services.AddSensor(createChannel);
+builder.Services.AddBlocking<WindowsAddressFirewall>();
 builder.Services.AddSingleton<ILogSource>(services => new EventLogSource(
     "eventlog/Security",
     "Security",

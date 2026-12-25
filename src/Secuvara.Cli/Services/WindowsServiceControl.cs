@@ -38,6 +38,14 @@ internal sealed class WindowsServiceControl : IServiceControl
     {
     }
 
+    public void AllowBlocking(string service)
+    {
+    }
+
+    public void DenyBlocking(string service)
+    {
+    }
+
     private static void Change(string service, ServiceControllerStatus wanted, Action<ServiceController> change)
     {
         if (!Environment.IsPrivilegedProcess)

@@ -7,12 +7,14 @@ namespace Secuvara.Application.Sensors;
 /// <param name="LastSeenAtUtc">When it reported last.</param>
 /// <param name="Sources">As last reported, so they are out of date while the sensor is lost.</param>
 /// <param name="ClockDifference">How far its clock is ahead of the clock of the server.</param>
+/// <param name="Blocking">What it does about blocked addresses, or null before it reported.</param>
 public sealed record SensorStatus(
     SensorState State,
     SoftwareVersion? Version,
     DateTimeOffset? LastSeenAtUtc,
     IReadOnlyList<SourceHealth> Sources,
-    TimeSpan ClockDifference = default)
+    TimeSpan ClockDifference = default,
+    SensorBlocking? Blocking = null)
 {
     private static readonly TimeSpan s_clockTolerance = TimeSpan.FromMinutes(1);
 

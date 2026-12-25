@@ -52,8 +52,30 @@ test('the demo is labelled on every page', async ({ page }) => {
   await page.getByRole('button', { name: 'Sign in' }).click();
   await expect(page.getByRole('navigation')).toBeVisible();
 
+  await test.step('block the source of an incident', async () => {
+    page.on('dialog', (dialog) => void dialog.accept());
+    await page.goto(`http://127.0.0.1:${port}/incidents`);
+    await page.getByLabel('Source').fill('203.0.113.77');
+    await page.locator('main tbody tr', { hasText: '203.0.113.77' }).getByRole('link').first().click();
+    await page.getByRole('button', { name: 'Block', exact: true }).click();
+    await expect(page.getByText('demo blocked 203.0.113.77 until')).toBeVisible();
+    // The machines answer with their next heartbeat.
+    await expect(page.getByText('db-1, office-1, web-1')).toBeVisible({ timeout: 20_000 });
+
+    if (process.env.SCREENSHOTS) {
+      await page.screenshot({ path: `${process.env.SCREENSHOTS}/demo-blocked.png`, fullPage: true });
+    }
+
+    await page.getByRole('link', { name: 'Blocked addresses' }).click();
+    await page.getByRole('button', { name: 'Unblock: 203.0.113.77' }).click();
+    await expect(page.getByRole('button', { name: 'Unblock: 203.0.113.77' })).toHaveCount(0);
+    await page.getByLabel('Address').fill('10.0.0.5');
+    await page.getByRole('button', { name: 'Block', exact: true }).click();
+    await expect(page.getByText('This address belongs to an internal network.')).toBeVisible();
+  });
+
   for (const [width, path] of [
-    ...['/', '/live', '/trends', '/incidents', '/network', '/coverage', '/pentests/1', '/reports', '/rules'].map((path) => [1280, path] as const),
+    ...['/', '/live', '/trends', '/incidents', '/network', '/coverage', '/pentests/1', '/reports', '/rules', '/blocks'].map((path) => [1280, path] as const),
     ...['/', '/live'].map((path) => [360, path] as const),
   ]) {
     await page.setViewportSize({ width, height: 800 });

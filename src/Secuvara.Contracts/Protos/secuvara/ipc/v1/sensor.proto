@@ -42,11 +42,33 @@ message HeartbeatRequest {
   repeated SourceStatus sources = 2;
   // Shows whether the clocks of both machines agree.
   google.protobuf.Timestamp sent_at = 3;
+  BlockingState blocking = 4;
+  // What the firewall of the machine refuses because the server asked for it.
+  repeated string blocked_addresses = 5;
+}
+
+// Whether a machine refuses the addresses that somebody blocked. Not set by older sensors.
+enum BlockingState {
+  BLOCKING_STATE_UNSPECIFIED = 0;
+  // No administrator of the machine allowed it.
+  BLOCKING_STATE_TURNED_OFF = 1;
+  BLOCKING_STATE_WORKING = 2;
+  // There is no firewall, or it is turned off.
+  BLOCKING_STATE_NO_FIREWALL = 3;
+  BLOCKING_STATE_FAILED = 4;
 }
 
 message HeartbeatReply {
   // How long the sensor should wait before the next heartbeat.
   google.protobuf.Duration next_heartbeat_in = 1;
+  // Everything that the machine shall refuse. What is missing here is not refused any more.
+  repeated Block blocks = 2;
+}
+
+message Block {
+  string address = 1;
+  // Not a time, because the clocks of both machines may differ.
+  google.protobuf.Duration remaining = 2;
 }
 
 message SourceStatus {

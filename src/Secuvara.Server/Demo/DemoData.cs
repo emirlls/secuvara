@@ -1,5 +1,6 @@
 using Secuvara.Application.Access;
 using Secuvara.Application.Audit;
+using Secuvara.Application.Blocking;
 using Secuvara.Application.Detection;
 using Secuvara.Application.Incidents;
 using Secuvara.Application.Network;
@@ -32,6 +33,7 @@ internal sealed class DemoData(
     IIncidentActivityStore activities,
     Pentests pentests,
     ThreatListAdministration threatLists,
+    AddressBlocks blocks,
     TimeProvider timeProvider)
 {
     private const int Days = 60;
@@ -52,7 +54,7 @@ internal sealed class DemoData(
 
         await CreateAccountsAsync(cancellationToken);
         await JoinMachinesAsync(now.AddDays(-Days), cancellationToken);
-        ReportHeartbeats(_machines);
+        await ReportHeartbeatsAsync(_machines, cancellationToken);
         await threatLists.SaveAsync(
             s_administrator, DemoThreatListSource.Name, DemoThreatListSource.Address, cancellationToken);
 
@@ -65,10 +67,19 @@ internal sealed class DemoData(
         await ObserveNetworkAsync(cancellationToken);
         await AllowPentestAsync(pentestAt, cancellationToken);
         await HandleIncidentsAsync(now, cancellationToken);
+        await blocks.AddAsync(
+            new Actor(DemoAccounts.All[0].Name),
+            "198.51.100.23",
+            TimeSpan.FromDays(1),
+            incidentId: null,
+            askedFrom: null,
+            cancellationToken);
+        await ReportHeartbeatsAsync(cancellationToken);
     }
 
     /// <summary>Lets all sensors answer but the one that got lost.</summary>
-    public void ReportHeartbeats() => ReportHeartbeats(_machines.Where(machine => machine.Name != DemoMachine.Backup));
+    public Task ReportHeartbeatsAsync(CancellationToken cancellationToken) => ReportHeartbeatsAsync(
+        _machines.Where(machine => machine.Name != DemoMachine.Backup), cancellationToken);
 
     /// <summary>Invents an attack that has just taken place.</summary>
     public Task AttackAsync(CancellationToken cancellationToken) =>
@@ -105,16 +116,23 @@ internal sealed class DemoData(
         await sensors.LoadAsync(cancellationToken);
     }
 
-    private void ReportHeartbeats(IEnumerable<DemoMachine> machines)
+    private async Task ReportHeartbeatsAsync(IEnumerable<DemoMachine> machines, CancellationToken cancellationToken)
     {
         if (!SoftwareVersion.TryParse(server.Version, out var version))
         {
             throw new InvalidOperationException($"'{server.Version}' is not a version.");
         }
 
+        var refused = (await blocks.ListActiveAsync(cancellationToken)).Select(block => block.Address).ToList();
+
         foreach (var machine in machines)
         {
-            monitor.RecordHeartbeat(machine.Id, version, machine.Sources, timeProvider.GetUtcNow());
+            monitor.RecordHeartbeat(
+                machine.Id,
+                version,
+                machine.Sources,
+                timeProvider.GetUtcNow(),
+                machine.CanBlock ? new SensorBlocking(BlockingState.Working, refused) : null);
         }
     }
 

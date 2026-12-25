@@ -22,7 +22,7 @@ internal sealed partial class DemoWorker(DemoData data, TimeProvider timeProvide
         {
             try
             {
-                data.ReportHeartbeats();
+                await data.ReportHeartbeatsAsync(stoppingToken);
 
                 if (beat % HeartbeatsPerAttack == 0)
                 {

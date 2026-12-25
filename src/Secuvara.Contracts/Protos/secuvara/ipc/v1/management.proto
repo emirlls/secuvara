@@ -48,6 +48,9 @@ service Management {
   rpc SaveThreatList (SaveThreatListRequest) returns (SaveThreatListReply);
   rpc UpdateThreatList (UpdateThreatListRequest) returns (UpdateThreatListReply);
   rpc RemoveThreatList (RemoveThreatListRequest) returns (RemoveThreatListReply);
+  rpc ListBlocks (ListBlocksRequest) returns (ListBlocksReply);
+  rpc AddBlock (AddBlockRequest) returns (AddBlockReply);
+  rpc RemoveBlock (RemoveBlockRequest) returns (RemoveBlockReply);
   rpc GenerateReport (GenerateReportRequest) returns (GenerateReportReply);
 
   rpc ListPentests (ListPentestsRequest) returns (ListPentestsReply);
@@ -716,6 +719,61 @@ message RemoveThreatListRequest {
 }
 
 message RemoveThreatListReply {}
+
+message ListBlocksRequest {}
+
+message ListBlocksReply {
+  repeated BlockingMachine machines = 1;
+  repeated BlockedAddress blocks = 2;
+}
+
+message BlockingMachine {
+  string name = 1;
+  BlockingState state = 2;
+  // While it is not, nobody knows what it refuses.
+  bool is_connected = 3;
+}
+
+message BlockedAddress {
+  string address = 1;
+  string created_by = 2;
+  google.protobuf.Timestamp expires_at = 3;
+  // The machines that refuse it right now.
+  repeated string machines = 4;
+}
+
+message AddBlockRequest {
+  string system_user = 1;
+  string address = 2;
+  int32 hours = 3;
+}
+
+message AddBlockReply {
+  AddBlockResult result = 1;
+  // Whether there is any machine that obeys.
+  bool has_machines = 2;
+}
+
+enum AddBlockResult {
+  ADD_BLOCK_RESULT_UNSPECIFIED = 0;
+  ADD_BLOCK_RESULT_ADDED = 1;
+  ADD_BLOCK_RESULT_INVALID_ADDRESS = 2;
+  ADD_BLOCK_RESULT_INVALID_DURATION = 3;
+  // The address belongs to the own network.
+  ADD_BLOCK_RESULT_INTERNAL = 4;
+  // The address belongs to a machine that is watched or to its gateway.
+  ADD_BLOCK_RESULT_OWN = 5;
+  // The address belongs to a trusted proxy, an exception or an authorized test.
+  ADD_BLOCK_RESULT_TRUSTED = 6;
+  ADD_BLOCK_RESULT_TOO_MANY = 7;
+}
+
+message RemoveBlockRequest {
+  string system_user = 1;
+  string address = 2;
+}
+
+message RemoveBlockReply {}
 
 message GenerateReportRequest {
   string system_user = 1;

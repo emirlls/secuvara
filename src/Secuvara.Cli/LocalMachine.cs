@@ -12,6 +12,7 @@ namespace Secuvara.Cli;
 /// <param name="Services">The services of Secuvara.</param>
 /// <param name="DataDirectory">Where the server keeps its data.</param>
 /// <param name="ConnectionFile">Exists when this machine is watched by a server elsewhere.</param>
+/// <param name="BlockingConsentFile">Exists when the sensor of this machine may block addresses.</param>
 /// <param name="StartupFile">What the programs read before they start.</param>
 /// <param name="IsInteractive">Whether a person types, who can make mistakes.</param>
 /// <param name="LeaveTraces">Leaves harmless traces with this mark for a self-test.</param>
@@ -21,6 +22,7 @@ internal sealed record LocalMachine(
     IServiceControl Services,
     string DataDirectory,
     string ConnectionFile,
+    string BlockingConsentFile,
     string StartupFile,
     bool IsInteractive,
     Func<string, CancellationToken, Task<IReadOnlyList<SelfTestTrace>>> LeaveTraces)
@@ -31,6 +33,7 @@ internal sealed record LocalMachine(
         OperatingSystem.IsWindows() ? new WindowsServiceControl() : new SystemdServiceControl(),
         Contracts.DataDirectory.FromEnvironment(),
         ServerConnection.FindPath(),
+        BlockingConsent.FindPath(),
         StartupFileLocation.Find(),
         !Console.IsInputRedirected,
         SelfTestTraces.LeaveAsync);

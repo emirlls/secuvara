@@ -26,6 +26,9 @@ internal sealed record DemoMachine(long Id, string Name, IReadOnlyList<SourceHea
 
     public string WebSource => IsWindows ? "web/iis" : "web/nginx";
 
+    /// <summary>Whether somebody allowed it to block addresses. The machine of the server shows how it starts.</summary>
+    public bool CanBlock => Name is Web or Database or Office;
+
     private bool IsWindows => Sources.Any(source => source.Name == WindowsLogins);
 
     /// <summary>The machine of the server, which has the name of this computer.</summary>

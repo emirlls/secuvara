@@ -33,6 +33,7 @@ string[] webFolders = options.WebFolders ?? ["/var/www", "/srv/www", "/srv/http"
 
 builder.Services.AddSystemd();
 builder.Services.AddSensor(createChannel);
+builder.Services.AddBlocking<NftablesFirewall>();
 builder.Services.AddSwitched(_ => JournalSources.CreateLogins(), LinuxSwitches.Journal);
 builder.Services.AddSwitched(_ => JournalSources.CreateAccounts(LinuxAccounts.FindName), LinuxSwitches.Journal);
 builder.Services.AddAuthLog(LinuxSwitches.AuthLogs, LinuxSwitches.AuthLog);

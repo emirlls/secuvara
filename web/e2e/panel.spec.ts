@@ -350,7 +350,7 @@ test('an administrator sets up the panel, handles an attack and changes settings
       await expect(page.locator('html')).toHaveAttribute('lang', language);
       await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
 
-      for (const path of ['/', '/live', '/trends', '/incidents', '/incidents/1', '/network', '/reports', '/coverage', '/pentests', '/pentests/1', '/attack-map', '/rules', '/mail', '/webhooks', '/threat-lists', '/settings', '/users', '/audit', '/account']) {
+      for (const path of ['/', '/live', '/trends', '/incidents', '/incidents/1', '/network', '/reports', '/coverage', '/pentests', '/pentests/1', '/attack-map', '/rules', '/mail', '/webhooks', '/threat-lists', '/blocks', '/settings', '/users', '/audit', '/account']) {
         await page.goto(path);
         await expect(page.locator('main h1')).toBeVisible();
         await expect(page.locator('main [role=alert]')).toHaveCount(0);
@@ -374,7 +374,7 @@ test('an administrator sets up the panel, handles an attack and changes settings
     await page.getByRole('link', { name: 'Kapsam' }).click();
     await expect(page.getByRole('link', { name: 'Kapsam' })).toBeHidden();
 
-    for (const path of ['/', '/live', '/trends', '/incidents', '/incidents/1', '/network', '/reports', '/coverage', '/pentests', '/pentests/1', '/attack-map', '/rules', '/mail', '/webhooks', '/threat-lists', '/settings', '/users', '/audit', '/account']) {
+    for (const path of ['/', '/live', '/trends', '/incidents', '/incidents/1', '/network', '/reports', '/coverage', '/pentests', '/pentests/1', '/attack-map', '/rules', '/mail', '/webhooks', '/threat-lists', '/blocks', '/settings', '/users', '/audit', '/account']) {
       await page.goto(path);
       await expect(page.locator('main h1')).toBeVisible();
       await page.waitForLoadState('networkidle');

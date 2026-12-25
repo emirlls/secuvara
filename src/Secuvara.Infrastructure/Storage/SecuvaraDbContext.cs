@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using Secuvara.Application.Audit;
 using Secuvara.Application.Mail;
 using Secuvara.Application.Webhooks;
+using Secuvara.Domain.Blocking;
 using Secuvara.Domain.Detection;
 using Secuvara.Domain.Events;
 using Secuvara.Domain.Incidents;
@@ -48,6 +49,8 @@ internal sealed class SecuvaraDbContext(DbContextOptions<SecuvaraDbContext> opti
     public DbSet<Webhook> Webhooks => Set<Webhook>();
 
     public DbSet<PendingWebhookNotice> PendingWebhookNotices => Set<PendingWebhookNotice>();
+
+    public DbSet<AddressBlock> AddressBlocks => Set<AddressBlock>();
 
     public DbSet<ThreatList> ThreatLists => Set<ThreatList>();
 
@@ -130,6 +133,7 @@ internal sealed class SecuvaraDbContext(DbContextOptions<SecuvaraDbContext> opti
             entity.HasOne<Incident>().WithMany().HasForeignKey(n => n.IncidentId).OnDelete(DeleteBehavior.Cascade);
         });
 
+        modelBuilder.Entity<AddressBlock>().HasKey(b => b.Address);
         modelBuilder.Entity<ThreatList>().HasKey(l => l.Name);
         modelBuilder.Entity<ThreatListContent>(entity =>
         {

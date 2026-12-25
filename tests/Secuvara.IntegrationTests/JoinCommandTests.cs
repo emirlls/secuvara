@@ -212,5 +212,9 @@ public sealed class JoinCommandTests : IAsyncLifetime
         public void AllowConnection(string service, string host) => Changes.Add($"allow {service} {host}");
 
         public void DenyConnections(string service) => Changes.Add($"deny {service}");
+
+        public void AllowBlocking(string service) => Changes.Add($"allow blocking {service}");
+
+        public void DenyBlocking(string service) => Changes.Add($"deny blocking {service}");
     }
 }

@@ -24,6 +24,7 @@ internal static class CommandLine
             DoctorCommand.Create(endpoint, machine),
             IncidentsCommand.Create(endpoint),
             NetworkCommand.Create(endpoint),
+            BlockCommand.Create(endpoint, machine),
             SensorsCommand.Create(endpoint, machine),
             RulesCommand.Create(endpoint),
             ConfigCommand.Create(endpoint, machine),

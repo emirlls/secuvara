@@ -84,6 +84,96 @@
   <data name="BackupSavedFormat" xml:space="preserve">
     <value>{0} olarak kaydedildi. Dosya hesapları ve kanıtları içerir, güvenli bir yerde saklayın.</value>
   </data>
+  <data name="BlockAddDescription" xml:space="preserve">
+    <value>Bir adresi izin veren her makinede engeller.</value>
+  </data>
+  <data name="BlockAdded" xml:space="preserve">
+    <value>Adres engellendi. "secuvara block list" nerede geçerli olduğunu gösterir; genellikle birkaç saniye sürer.</value>
+  </data>
+  <data name="BlockAddedNowhere" xml:space="preserve">
+    <value>Engel kaydedildi ama henüz hiçbir makine buna izin vermiyor. Adresi reddetmesi gereken her makinede "secuvara block enable" çalıştırın.</value>
+  </data>
+  <data name="BlockAddressDescription" xml:space="preserve">
+    <value>Tek bir IPv4 veya IPv6 adresi.</value>
+  </data>
+  <data name="BlockBy" xml:space="preserve">
+    <value>Engelleyen</value>
+  </data>
+  <data name="BlockDescription" xml:space="preserve">
+    <value>Saldırgan adreslerini güvenlik duvarında engeller.</value>
+  </data>
+  <data name="BlockDisabled" xml:space="preserve">
+    <value>Bu makine artık adres engellemiyor.</value>
+  </data>
+  <data name="BlockDisableDescription" xml:space="preserve">
+    <value>Bu makinede adres engellemeyi kapatır ve engelleri kaldırır.</value>
+  </data>
+  <data name="BlockEnabled" xml:space="preserve">
+    <value>Bu makine artık engellenen adresleri reddeder.</value>
+  </data>
+  <data name="BlockEnableDescription" xml:space="preserve">
+    <value>Bu makinedeki sensörün güvenlik duvarında adres engellemesine izin verir.</value>
+  </data>
+  <data name="BlockHoursDescriptionFormat" xml:space="preserve">
+    <value>Kaç saat engelleneceği, 1 ile {0} arası.</value>
+  </data>
+  <data name="BlockInForce" xml:space="preserve">
+    <value>Geçerli olduğu yer</value>
+  </data>
+  <data name="BlockInternal" xml:space="preserve">
+    <value>Bu adres iç ağa ait. Engellemek kendi makinelerinizin bağlantısını kesebilir.</value>
+  </data>
+  <data name="BlockInvalidAddress" xml:space="preserve">
+    <value>Bu, 203.0.113.7 gibi tek bir adres değil.</value>
+  </data>
+  <data name="BlockListDescription" xml:space="preserve">
+    <value>Engellenen adresleri ve hangi makinelerin reddettiğini gösterir.</value>
+  </data>
+  <data name="BlockMachine" xml:space="preserve">
+    <value>Makine</value>
+  </data>
+  <data name="BlockNotFoundFormat" xml:space="preserve">
+    <value>'{0}' engelli değil.</value>
+  </data>
+  <data name="BlockNowhere" xml:space="preserve">
+    <value>henüz hiçbir yerde</value>
+  </data>
+  <data name="BlockOwn" xml:space="preserve">
+    <value>Bu adres makinelerinizden birine veya bir ağ geçidine ait.</value>
+  </data>
+  <data name="BlockRemoved" xml:space="preserve">
+    <value>Adres artık engelli değil.</value>
+  </data>
+  <data name="BlockRemoveDescription" xml:space="preserve">
+    <value>Bir engeli süresi dolmadan kaldırır.</value>
+  </data>
+  <data name="BlockState" xml:space="preserve">
+    <value>Engelleme</value>
+  </data>
+  <data name="BlockStateFailed" xml:space="preserve">
+    <value>Başarısız, sensörün günlüğüne bakın</value>
+  </data>
+  <data name="BlockStateLost" xml:space="preserve">
+    <value>Bilinmiyor, sensör bağlı değil</value>
+  </data>
+  <data name="BlockStateNoFirewall" xml:space="preserve">
+    <value>Güvenlik duvarı yok veya kapalı</value>
+  </data>
+  <data name="BlockStateTurnedOff" xml:space="preserve">
+    <value>Bu makinede izin verilmemiş</value>
+  </data>
+  <data name="BlockStateWorking" xml:space="preserve">
+    <value>Çalışıyor</value>
+  </data>
+  <data name="BlockTooMany" xml:space="preserve">
+    <value>Zaten 1000 adres engelli.</value>
+  </data>
+  <data name="BlockTrusted" xml:space="preserve">
+    <value>Bu adres güvenilen bir proxy sunucusuna, bir istisnaya veya izinli bir sızma testine ait.</value>
+  </data>
+  <data name="BlockUntil" xml:space="preserve">
+    <value>Bitiş</value>
+  </data>
   <data name="Canceled" xml:space="preserve">
     <value>Vazgeçildi. Hiçbir şey değişmedi.</value>
   </data>
@@ -140,6 +230,9 @@
   </data>
   <data name="ConfigValidateFileDescription" xml:space="preserve">
     <value>Yerine koymadan önce denetlenecek başka bir dosya.</value>
+  </data>
+  <data name="ConfirmBlockEnable" xml:space="preserve">
+    <value>Bu makineyi izleyen sunucu, güvenlik duvarının adresleri sınırlı süreyle reddetmesini sağlayabilecek. İç adresler hiçbir zaman reddedilmez.</value>
   </data>
   <data name="ConfirmDeleteFormat" xml:space="preserve">
     <value>Bu işlem {0} içindeki tüm olayları, kullanıcıları, ayarları ve otomatik yedekleri siler. Geri alınamaz.</value>
@@ -566,6 +659,9 @@
   </data>
   <data name="NoAdministrator" xml:space="preserve">
     <value>Henüz yönetici yok. Çalıştırın: secuvara setup</value>
+  </data>
+  <data name="NoBlocks" xml:space="preserve">
+    <value>Engellenen adres yok.</value>
   </data>
   <data name="NobodyAnswers" xml:space="preserve">
     <value>Soruları yanıtlayan yok. Bunun yerine --config ile bir dosya verin.</value>

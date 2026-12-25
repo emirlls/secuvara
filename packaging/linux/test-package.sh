@@ -118,6 +118,25 @@ for id in $(seq 9); do secuvara incidents show "$id" 2>/dev/null || true; done |
 rm -rf /etc/systemd/system/secuvara-test.service /etc/cron.d/secuvara-test /var/www/shop
 userdel --remove mallory 2>/dev/null
 
+step "Block an address"
+expect "rights of the sensor" "$(systemctl show --property CapabilityBoundingSet secuvara-sensor | grep -c cap_net_admin || true)" 0
+if [ -x /usr/sbin/nft ]; then
+  secuvara block add 203.0.113.7 --hours 1
+  if nft list tables | grep secuvara; then fail "blocked without being allowed"; fi
+  secuvara block enable --yes
+  for _ in $(seq 60); do secuvara block list | grep -F "$(hostname)" | grep -F 203.0.113.7 > /dev/null && break; sleep 0.5; done
+  nft list table inet secuvara | grep -F '203.0.113.7 timeout' > /dev/null || {
+    secuvara block list >&2; nft list ruleset >&2; fail "the firewall does not know the block"
+  }
+  secuvara block disable
+  if nft list tables | grep secuvara; then fail "the blocks stayed after disabling"; fi
+  [ ! -e /etc/systemd/system/secuvara-sensor.service.d/secuvara-block.conf ] || fail "the sensor may still change the firewall"
+  secuvara block remove 203.0.113.7
+  wait_for "Connected (v$first_version)"
+else
+  echo "Skipped blocking: nftables is not installed"
+fi
+
 step "Back up and restore"
 secuvara config set retention.incidents 90
 secuvara config set smtp.host mail.example.com

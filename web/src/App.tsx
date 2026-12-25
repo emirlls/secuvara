@@ -7,6 +7,7 @@ import { type Language, LanguageContext, type TextKey, useTexts } from './i18n';
 import { AccountPage } from './pages/Account';
 import { AttackMapPage } from './pages/AttackMap';
 import { AuditPage } from './pages/Audit';
+import { BlocksPage } from './pages/Blocks';
 import { CoveragePage } from './pages/Coverage';
 import { IncidentPage } from './pages/Incident';
 import { IncidentsPage } from './pages/Incidents';
@@ -43,6 +44,7 @@ const menu: { title: TextKey; pages: Page[] }[] = [
     pages: [
       { path: '/', title: 'nav.overview', icon: 'overview', permission: 'viewIncidents', content: <OverviewPage /> },
       { path: '/incidents', title: 'nav.incidents', icon: 'incidents', permission: 'viewIncidents', content: <IncidentsPage /> },
+      { path: '/blocks', title: 'nav.blocks', icon: 'blocks', permission: 'viewIncidents', content: <BlocksPage /> },
       { path: '/live', title: 'nav.live', icon: 'live', permission: 'viewIncidents', content: <LivePage /> },
       { path: '/trends', title: 'nav.trends', icon: 'trends', permission: 'viewIncidents', content: <TrendsPage /> },
       { path: '/network', title: 'nav.network', icon: 'network', permission: 'viewIncidents', content: <NetworkPage /> },
