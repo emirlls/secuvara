@@ -10,6 +10,7 @@ using Secuvara.Application.Reports;
 using Secuvara.Application.Sensors;
 using Secuvara.Application.Settings;
 using Secuvara.Application.Testing;
+using Secuvara.Application.Threats;
 using Secuvara.Application.Webhooks;
 using Secuvara.Domain.Detection;
 using Secuvara.Domain.Events;
@@ -125,6 +126,7 @@ public abstract class MailTestBase : IAsyncLifetime
             .AddSingleton<TimeProvider>(Time)
             .AddSingleton<EventIngestion>()
             .AddSingleton<SelfTests>()
+            .AddSingleton<KnownThreats>()
             .AddSingleton<Pentests>()
             .AddSingleton<SensorMonitor>()
             .AddSingleton<SensorDirectory>()

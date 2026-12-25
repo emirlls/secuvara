@@ -159,6 +159,13 @@ AUTH-004:
     - Kanıttaki adrese bakın; hesabın sahibi gerçekten oradan mı giriyor?
     - Sahibine sorun; tanımadığı bir yerse parolayı sıfırlayın.
     - Bu yeni kaynağın o hesapla başka neler yaptığına bakın.
+AUTH-005:
+  title: Tehdit listesindeki bir adresten başarılı giriş
+  description: Daha önce başkalarına saldırmış bir adresten oturum açıldı. Parola çalınmış olabilir. Adres, bir müşterinin saldırdığı, diğerlerinin çalıştığı VPN veya mobil operatör gibi ortak bir ağa da ait olabilir.
+  advice:
+    - Hesabın sahibine bu saatte giriş yapıp yapmadığını e-postayla değil, telefonla sorun.
+    - Yapmadıysa parolayı sıfırlayın, açık oturumları kapatın ve hesabın o andan beri neler yaptığına bakın.
+    - Adres doğruysa onun için bir istisna ekleyin.
 AV-001:
   title: Antivirüs makinede zararlı yazılım buldu
   description: Microsoft Defender bir tehdit tespit etti. Secuvara bunu, diğer kontroller kaçırmış olabileceğinden size de bildirir. Çoğu zaman Defender tehdidi engeller ya da karantinaya alır, ama kaynağının nasıl geldiği araştırılmalıdır.

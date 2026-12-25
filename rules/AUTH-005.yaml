@@ -1,0 +1,11 @@
+id: AUTH-005
+version: 1
+type: listed
+event: auth.success
+groupBy: source
+cooldown: 1h
+severity: high
+confidence: medium
+stage: access
+outcome: likelySucceeded
+mitre: [T1078]

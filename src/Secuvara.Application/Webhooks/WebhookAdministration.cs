@@ -11,7 +11,6 @@ public sealed class WebhookAdministration(
     IWebhookStore store, IWebhookTransport transport, TimeProvider timeProvider)
 {
     private const int MaxWebhooks = 20;
-    private const int MaxNameLength = 63;
 
     public Task<IReadOnlyList<Webhook>> ListAsync(CancellationToken cancellationToken) => store.ListAsync(cancellationToken);
 
@@ -20,7 +19,7 @@ public sealed class WebhookAdministration(
     {
         var name = values.Name.Trim();
 
-        if (!IsValidName(name))
+        if (!RemoteEndpoint.IsValidName(name))
         {
             return WebhookError.InvalidName;
         }
@@ -36,7 +35,7 @@ public sealed class WebhookAdministration(
         var existing = await store.ListAsync(cancellationToken);
         var before = Find(existing, name);
         var keepsAddress = string.IsNullOrWhiteSpace(values.Address);
-        var address = keepsAddress ? null : WebhookAddresses.Parse(values.Address!);
+        var address = keepsAddress ? null : RemoteEndpoint.ParseAddress(values.Address!);
 
         if (address is null && (before is null || !keepsAddress))
         {
@@ -116,12 +115,6 @@ public sealed class WebhookAdministration(
 
     private static Webhook? Find(IReadOnlyList<Webhook> webhooks, string name) =>
         webhooks.FirstOrDefault(webhook => string.Equals(webhook.Name, name.Trim(), StringComparison.OrdinalIgnoreCase));
-
-    // The name is part of an address of the panel.
-    private static bool IsValidName(string name) =>
-        name.Length is > 0 and <= MaxNameLength
-        && char.IsLetterOrDigit(name[0])
-        && name.All(c => char.IsLetterOrDigit(c) || c is ' ' or '-' or '_' or '.');
 
     private static string Describe(Webhook webhook) =>
         $"{webhook.Kind}, {webhook.Host}, {webhook.Language}, {webhook.ImmediateFrom}, {webhook.Detail}";

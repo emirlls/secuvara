@@ -43,7 +43,7 @@ public static class AttackKinds
         [AttackKind.Autostart] = new(["HOST-002", "HOST-003", "HOST-006"], ["files/autostart", "files/startup", "autorun/registry", "eventlog/System"]),
         [AttackKind.GatewaySpoofing] = new(["ARP-001", "ARP-002", "ARP-003"], ["net/"]),
         [AttackKind.LogClearing] = new(["SELF-002"], ["eventlog/Security"]),
-        [AttackKind.NewSourceLogin] = new(["AUTH-004"], ["journal/sshd", "syslog/auth", "eventlog/Security"]),
+        [AttackKind.NewSourceLogin] = new(["AUTH-004", "AUTH-005"], ["journal/sshd", "syslog/auth", "eventlog/Security"]),
         [AttackKind.Other] = new([], []),
     };
 

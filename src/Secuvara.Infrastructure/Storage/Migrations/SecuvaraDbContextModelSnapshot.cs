@@ -284,6 +284,38 @@ namespace Secuvara.Infrastructure.Storage.Migrations
                     b.ToTable("Alerts");
                 });
 
+            modelBuilder.Entity("Secuvara.Domain.Detection.ThreatList", b =>
+                {
+                    b.Property<string>("Name")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Address")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Attempts")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Entries")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("Failure")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("FailureDetail")
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("NextAttemptAtUtc")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long?>("UpdatedAtUtc")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Name");
+
+                    b.ToTable("ThreatLists");
+                });
+
             modelBuilder.Entity("Secuvara.Domain.Events.SecurityEvent", b =>
                 {
                     b.Property<Guid>("Id")
@@ -721,6 +753,20 @@ namespace Secuvara.Infrastructure.Storage.Migrations
                     b.ToTable("Positions");
                 });
 
+            modelBuilder.Entity("Secuvara.Infrastructure.Threats.ThreatListContent", b =>
+                {
+                    b.Property<string>("Name")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Name");
+
+                    b.ToTable("ThreatListContents");
+                });
+
             modelBuilder.Entity("Secuvara.Infrastructure.Users.PanelUser", b =>
                 {
                     b.Property<Guid>("Id")
@@ -946,6 +992,15 @@ namespace Secuvara.Infrastructure.Storage.Migrations
                         .IsRequired();
 
                     b.Navigation("Website")
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Secuvara.Infrastructure.Threats.ThreatListContent", b =>
+                {
+                    b.HasOne("Secuvara.Domain.Detection.ThreatList", null)
+                        .WithOne()
+                        .HasForeignKey("Secuvara.Infrastructure.Threats.ThreatListContent", "Name")
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 #pragma warning restore 612, 618

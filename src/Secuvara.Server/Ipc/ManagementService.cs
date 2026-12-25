@@ -12,6 +12,7 @@ using Secuvara.Application.Reports;
 using Secuvara.Application.Sensors;
 using Secuvara.Application.Settings;
 using Secuvara.Application.Testing;
+using Secuvara.Application.Threats;
 using Secuvara.Application.Users;
 using Secuvara.Application.Webhooks;
 using Secuvara.Contracts.Ipc.V1;
@@ -37,6 +38,7 @@ internal sealed class ManagementService(
     MailAdministration mail,
     RecipientAdministration recipients,
     WebhookAdministration webhooks,
+    ThreatListAdministration threatLists,
     SecurityReports reports,
     Pentests pentests,
     PentestReport pentestReport,
@@ -331,6 +333,26 @@ internal sealed class ManagementService(
         await webhooks.SendTestAsync(request.Name, context.CancellationToken) is { } result
             ? WebhookMapping.ToMessage(result)
             : throw NotFound("webhook");
+
+    public override async Task<ListThreatListsReply> ListThreatLists(
+        ListThreatListsRequest request, ServerCallContext context) =>
+        new() { Lists = { (await threatLists.ListAsync(context.CancellationToken)).Select(ThreatListMapping.ToMessage) } };
+
+    public override async Task<SaveThreatListReply> SaveThreatList(
+        SaveThreatListRequest request, ServerCallContext context) => ThreatListMapping.ToMessage(await threatLists.SaveAsync(
+            ToActor(request.SystemUser), request.Name, request.Address, context.CancellationToken));
+
+    public override async Task<UpdateThreatListReply> UpdateThreatList(
+        UpdateThreatListRequest request, ServerCallContext context) =>
+        await threatLists.UpdateAsync(request.Name, context.CancellationToken) is { } list
+            ? new UpdateThreatListReply { List = ThreatListMapping.ToMessage(list) }
+            : throw NotFound("threat list");
+
+    public override async Task<RemoveThreatListReply> RemoveThreatList(
+        RemoveThreatListRequest request, ServerCallContext context) =>
+        await threatLists.RemoveAsync(ToActor(request.SystemUser), request.Name, context.CancellationToken)
+            ? new RemoveThreatListReply()
+            : throw NotFound("threat list");
 
     public override async Task<GenerateReportReply> GenerateReport(
         GenerateReportRequest request, ServerCallContext context) =>

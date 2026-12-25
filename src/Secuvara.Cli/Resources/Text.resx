@@ -600,6 +600,9 @@
   <data name="NothingExcepted" xml:space="preserve">
     <value>Name a source, a user or a target. To silence the whole rule, turn it off.</value>
   </data>
+  <data name="NoThreatLists" xml:space="preserve">
+    <value>There is no threat list yet.</value>
+  </data>
   <data name="NotJoined" xml:space="preserve">
     <value>This machine does not report to a server elsewhere.</value>
   </data>
@@ -1098,6 +1101,60 @@ Next: "secuvara network show" to approve the gateway, and "secuvara doctor" to c
   </data>
   <data name="Then" xml:space="preserve">
     <value>Then</value>
+  </data>
+  <data name="ThreatListAddressDescription" xml:space="preserve">
+    <value>Where to download the list: text with one address or network per line.</value>
+  </data>
+  <data name="ThreatListDescription" xml:space="preserve">
+    <value>Manage public lists of addresses that attacked others before.</value>
+  </data>
+  <data name="ThreatListEntries" xml:space="preserve">
+    <value>Entries</value>
+  </data>
+  <data name="ThreatListFailureNotAList" xml:space="preserve">
+    <value>The answer is not a list of addresses.</value>
+  </data>
+  <data name="ThreatListFailureRefused" xml:space="preserve">
+    <value>The other side refused the download. The list may have moved.</value>
+  </data>
+  <data name="ThreatListFailureTooLarge" xml:space="preserve">
+    <value>The list is larger than 10 MB.</value>
+  </data>
+  <data name="ThreatListListDescription" xml:space="preserve">
+    <value>Show the threat lists and how their last download went.</value>
+  </data>
+  <data name="ThreatListNameDescription" xml:space="preserve">
+    <value>The name of the list.</value>
+  </data>
+  <data name="ThreatListNotFoundFormat" xml:space="preserve">
+    <value>There is no threat list named '{0}'.</value>
+  </data>
+  <data name="ThreatListNotUpdatedFormat" xml:space="preserve">
+    <value>The list is stored but could not be downloaded. Secuvara tries again. {0}</value>
+  </data>
+  <data name="ThreatListProblem" xml:space="preserve">
+    <value>Problem</value>
+  </data>
+  <data name="ThreatListRemoved" xml:space="preserve">
+    <value>The threat list was removed.</value>
+  </data>
+  <data name="ThreatListRemoveDescription" xml:space="preserve">
+    <value>Remove a threat list.</value>
+  </data>
+  <data name="ThreatListSetDescription" xml:space="preserve">
+    <value>Add a threat list, or give it another address, and download it.</value>
+  </data>
+  <data name="ThreatListTooMany" xml:space="preserve">
+    <value>There are already 10 threat lists.</value>
+  </data>
+  <data name="ThreatListUpdatedAt" xml:space="preserve">
+    <value>Updated</value>
+  </data>
+  <data name="ThreatListUpdateDescription" xml:space="preserve">
+    <value>Download a threat list now instead of waiting for the next day.</value>
+  </data>
+  <data name="ThreatListUpdatedFormat" xml:space="preserve">
+    <value>The list is in use. Entries: {0}</value>
   </data>
   <data name="Threshold" xml:space="preserve">
     <value>Threshold</value>

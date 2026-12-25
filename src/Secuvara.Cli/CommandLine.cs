@@ -31,6 +31,7 @@ internal static class CommandLine
             SmtpCommand.Create(endpoint, machine.ReadSecret),
             RecipientCommand.Create(endpoint),
             WebhookCommand.Create(endpoint, machine.ReadSecret),
+            ThreatListCommand.Create(endpoint),
             ReportCommand.Create(endpoint),
             PentestCommand.Create(endpoint),
             SelfTestCommand.Create(endpoint, machine),

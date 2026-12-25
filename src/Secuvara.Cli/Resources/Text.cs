@@ -399,6 +399,8 @@ internal static class Text
 
     public static string NothingExcepted => Get();
 
+    public static string NoThreatLists => Get();
+
     public static string NotJoined => Get();
 
     public static string NotListening => Get();
@@ -731,6 +733,42 @@ internal static class Text
 
     public static string Then => Get();
 
+    public static string ThreatListAddressDescription => Get();
+
+    public static string ThreatListDescription => Get();
+
+    public static string ThreatListEntries => Get();
+
+    public static string ThreatListFailureNotAList => Get();
+
+    public static string ThreatListFailureRefused => Get();
+
+    public static string ThreatListFailureTooLarge => Get();
+
+    public static string ThreatListListDescription => Get();
+
+    public static string ThreatListNameDescription => Get();
+
+    public static string ThreatListNotFoundFormat => Get();
+
+    public static string ThreatListNotUpdatedFormat => Get();
+
+    public static string ThreatListProblem => Get();
+
+    public static string ThreatListRemoved => Get();
+
+    public static string ThreatListRemoveDescription => Get();
+
+    public static string ThreatListSetDescription => Get();
+
+    public static string ThreatListTooMany => Get();
+
+    public static string ThreatListUpdatedAt => Get();
+
+    public static string ThreatListUpdateDescription => Get();
+
+    public static string ThreatListUpdatedFormat => Get();
+
     public static string Threshold => Get();
 
     public static string TooManyExceptions => Get();
@@ -1009,6 +1047,15 @@ internal static class Text
 
     public static string StorageUsed(double used, double limit) =>
         string.Format(CultureInfo.CurrentCulture, StorageUsedFormat, used, limit);
+
+    public static string ThreatListNotFound(string name) =>
+        string.Format(CultureInfo.CurrentCulture, ThreatListNotFoundFormat, name);
+
+    public static string ThreatListNotUpdated(string reason) =>
+        string.Format(CultureInfo.CurrentCulture, ThreatListNotUpdatedFormat, reason);
+
+    public static string ThreatListUpdated(int entries) =>
+        string.Format(CultureInfo.CurrentCulture, ThreatListUpdatedFormat, entries);
 
     public static string UnknownSchemaVersion(string path, int version) =>
         string.Format(CultureInfo.CurrentCulture, UnknownSchemaVersionFormat, path, version);

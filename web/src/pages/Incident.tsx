@@ -22,7 +22,7 @@ export function IncidentPage({ id }: { id: string }) {
         <Link href="/incidents">{t('incident.back')}</Link>
       </p>
       <Load from={details}>
-        {({ incident, alerts, activities, related }) => (
+        {({ incident, threatLists, alerts, activities, related }) => (
           <>
             <h1>{incident.title}</h1>
             {incident.pentest !== null && <p>{t('incident.pentestHelp', { name: incident.pentest })}</p>}
@@ -32,7 +32,12 @@ export function IncidentPage({ id }: { id: string }) {
               </Fact>
               <Fact name={t('incidents.status')}>{t(`status.${incident.status}`)}</Fact>
               <Fact name={t('incident.assignee')}>{incident.assignee ?? t('incident.nobody')}</Fact>
-              <Fact name={t('incident.source')}>{incident.sourceIp ?? t('incident.noSource')}</Fact>
+              <Fact name={t('incident.source')}>
+                {incident.sourceIp ?? t('incident.noSource')}
+                {threatLists.length > 0 && (
+                  <div className="warning">{t('incident.threatLists', { names: threatLists.join(', ') })}</div>
+                )}
+              </Fact>
               <Fact name={t('incident.host')}>{incident.host}</Fact>
               <Fact name={t('incident.stage')}>{t(`stage.${incident.stage}`)}</Fact>
               <Fact name={t('incident.outcome')}>{t(`outcome.${incident.outcome}`)}</Fact>

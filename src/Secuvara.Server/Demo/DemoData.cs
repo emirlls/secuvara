@@ -6,6 +6,7 @@ using Secuvara.Application.Network;
 using Secuvara.Application.Reports;
 using Secuvara.Application.Sensors;
 using Secuvara.Application.Testing;
+using Secuvara.Application.Threats;
 using Secuvara.Application.Users;
 using Secuvara.Domain.Incidents;
 using Secuvara.Domain.Notifications;
@@ -30,6 +31,7 @@ internal sealed class DemoData(
     IIncidentReader incidents,
     IIncidentActivityStore activities,
     Pentests pentests,
+    ThreatListAdministration threatLists,
     TimeProvider timeProvider)
 {
     private const int Days = 60;
@@ -51,6 +53,8 @@ internal sealed class DemoData(
         await CreateAccountsAsync(cancellationToken);
         await JoinMachinesAsync(now.AddDays(-Days), cancellationToken);
         ReportHeartbeats(_machines);
+        await threatLists.SaveAsync(
+            s_administrator, DemoThreatListSource.Name, DemoThreatListSource.Address, cancellationToken);
 
         // The rules expect events in the order in which they happened.
         foreach (var batch in InventPast(now).Concat(InventPentest(pentestAt)).OrderBy(batch => batch.StartedAt))

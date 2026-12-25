@@ -9,6 +9,7 @@ const paths = {
   pentests: 'M10 3a7 7 0 1 0 0 14a7 7 0 1 0 0-14zM10 7a3 3 0 1 0 0 6a3 3 0 1 0 0-6zM10 1v3M10 16v3M1 10h3M16 10h3',
   attackMap: 'M3 3h4v4H3zM8 3h4v4H8zM13 3h4v4h-4zM3 8h4v4H3zM8 8h4v4H8zM3 13h4v4H3z',
   rules: 'M3 6h6M13 6h4M11 4v4M3 14h2M9 14h8M7 12v4',
+  threatLists: 'M10 2.5l6.5 2.5v5c0 3.8-2.7 6.4-6.5 7.5c-3.8-1.1-6.5-3.7-6.5-7.5v-5zM7 8h6M7 11h6',
   mail: 'M2.5 4.5h15v11h-15zM2.5 5.5l7.5 5.5 7.5-5.5',
   webhooks: 'M2.5 3.5h15v10h-8l-4 3.5v-3.5h-3zM6.5 7h7M6.5 10h4.5',
   settings: 'M10 7a3 3 0 1 0 0 6a3 3 0 1 0 0-6zM10 2v2.5M10 15.5V18M2 10h2.5M15.5 10H18M4.3 4.3l1.8 1.8M13.9 13.9l1.8 1.8M4.3 15.7l1.8-1.8M13.9 6.1l1.8-1.8',

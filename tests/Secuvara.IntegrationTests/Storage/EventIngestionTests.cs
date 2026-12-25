@@ -5,6 +5,7 @@ using Microsoft.Extensions.Time.Testing;
 using Secuvara.Application.Detection;
 using Secuvara.Application.Incidents;
 using Secuvara.Application.Testing;
+using Secuvara.Application.Threats;
 using Secuvara.Domain.Detection;
 using Secuvara.Domain.Events;
 using Secuvara.Infrastructure;
@@ -231,6 +232,7 @@ public sealed class EventIngestionTests : IAsyncLifetime
             .AddSingleton<TimeProvider>(_time)
             .AddSingleton<EventIngestion>()
             .AddSingleton<SelfTests>()
+            .AddSingleton<KnownThreats>()
             .AddInfrastructure(_directory)
             .AddSingleton<IDataProtectionProvider>(new EphemeralDataProtectionProvider())
             .BuildServiceProvider();

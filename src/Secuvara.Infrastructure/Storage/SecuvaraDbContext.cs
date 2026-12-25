@@ -12,6 +12,7 @@ using Secuvara.Domain.Network;
 using Secuvara.Domain.Notifications;
 using Secuvara.Domain.Sensors;
 using Secuvara.Domain.Testing;
+using Secuvara.Infrastructure.Threats;
 using Secuvara.Infrastructure.Users;
 
 namespace Secuvara.Infrastructure.Storage;
@@ -47,6 +48,10 @@ internal sealed class SecuvaraDbContext(DbContextOptions<SecuvaraDbContext> opti
     public DbSet<Webhook> Webhooks => Set<Webhook>();
 
     public DbSet<PendingWebhookNotice> PendingWebhookNotices => Set<PendingWebhookNotice>();
+
+    public DbSet<ThreatList> ThreatLists => Set<ThreatList>();
+
+    public DbSet<ThreatListContent> ThreatListContents => Set<ThreatListContent>();
 
     public DbSet<ProtectedSecret> Secrets => Set<ProtectedSecret>();
 
@@ -123,6 +128,13 @@ internal sealed class SecuvaraDbContext(DbContextOptions<SecuvaraDbContext> opti
         {
             entity.HasOne<Webhook>().WithMany().HasForeignKey(n => n.WebhookName).OnDelete(DeleteBehavior.Cascade);
             entity.HasOne<Incident>().WithMany().HasForeignKey(n => n.IncidentId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<ThreatList>().HasKey(l => l.Name);
+        modelBuilder.Entity<ThreatListContent>(entity =>
+        {
+            entity.HasKey(c => c.Name);
+            entity.HasOne<ThreatList>().WithOne().HasForeignKey<ThreatListContent>(c => c.Name).OnDelete(DeleteBehavior.Cascade);
         });
 
         modelBuilder.Entity<OutgoingMail>(entity =>
