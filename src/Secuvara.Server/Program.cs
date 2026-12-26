@@ -24,6 +24,7 @@ try
 {
     await using var app = ServerHost.Create(
         IpcEndpoint.FromEnvironment(), DataDirectory.FromEnvironment(), StartupFile.Load(), args);
+    app.FailAfterCrash();
     await app.RunAsync();
     return 0;
 }

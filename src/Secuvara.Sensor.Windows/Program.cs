@@ -102,5 +102,7 @@ builder.Services.AddAutorun("autorun/registry", WindowsRegistryAutorun.Read);
 builder.Services.AddNetwork<IpHelperNeighborTable>();
 builder.Services.AddIisLogs("web/iis", options.WebLogs.Iis ?? WebLogOptions.DefaultIis);
 
-await builder.Build().RunAsync();
+using var host = builder.Build();
+host.FailAfterCrash();
+await host.RunAsync();
 return 0;
