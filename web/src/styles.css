@@ -1007,6 +1007,11 @@ section > .stacking tr:last-child td,
   margin-top: 1rem;
 }
 
+/* Short words such as a severity must not be cut to make room for the other columns. */
+.report td:first-child {
+  overflow-wrap: break-word;
+}
+
 .report ul {
   padding-inline-start: 1.4rem;
 }
