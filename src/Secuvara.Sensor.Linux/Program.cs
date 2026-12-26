@@ -49,5 +49,7 @@ builder.Services.AddNetwork<ProcNeighborTable>();
 builder.Services.AddCombinedLogs("web/nginx", options.WebLogs.Nginx ?? WebLogOptions.DefaultNginx);
 builder.Services.AddCombinedLogs("web/apache", options.WebLogs.Apache ?? WebLogOptions.DefaultApache);
 
-await builder.Build().RunAsync();
+using var host = builder.Build();
+host.FailAfterCrash();
+await host.RunAsync();
 return 0;
