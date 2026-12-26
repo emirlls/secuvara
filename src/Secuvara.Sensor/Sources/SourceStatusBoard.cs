@@ -16,7 +16,8 @@ internal sealed class SourceStatusBoard
         return changed;
     }
 
+    // Without the copy, sorting fails when a source reports for the first time at that moment.
     public IEnumerable<SourceStatus> GetAll() =>
-        _states.OrderBy(pair => pair.Key, StringComparer.Ordinal)
+        _states.ToArray().OrderBy(pair => pair.Key, StringComparer.Ordinal)
             .Select(pair => new SourceStatus { Name = pair.Key, State = pair.Value });
 }
