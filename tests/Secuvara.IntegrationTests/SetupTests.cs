@@ -63,7 +63,7 @@ public sealed class SetupTests : IAsyncLifetime
     public async Task The_questions_start_the_server_and_set_everything_up()
     {
         _isInteractive = true;
-        Answer("tr", "admin", "mail.example.com", "alerts", "", "", "alerts@example.com", "boss@example.com");
+        Answer("tr", "admin", "", "mail.example.com", "alerts", "", "", "alerts@example.com", "boss@example.com");
         Type(Password, Password, "mail secret", "mail secret");
 
         await RunAsync(ExitCode.Success, "setup");
@@ -71,6 +71,7 @@ public sealed class SetupTests : IAsyncLifetime
         Assert.Equal([$"start {ServiceNames.Server}", $"start {ServiceNames.Sensor}"], _services.Changes);
         var settings = await GetSettingsAsync();
         Assert.Equal(("tr", "mail.example.com", 587), (settings.Language, settings.SmtpHost, settings.SmtpPort));
+        Assert.True(settings.ChecksForUpdates);
         Assert.Contains("http://localhost:8470", _output.ToString(), StringComparison.Ordinal);
         await RunAsync(ExitCode.Success, "smtp", "status");
         Assert.Matches(@"Password\s+stored", _output.ToString());
@@ -85,12 +86,13 @@ public sealed class SetupTests : IAsyncLifetime
     public async Task A_question_is_asked_again_after_a_wrong_answer()
     {
         _isInteractive = true;
-        Answer("xx", "en", "admin", "admin", "admin", "");
+        Answer("xx", "en", "admin", "admin", "admin", "maybe", "off", "");
         Type("short", "short", Password, "something else", Password, Password);
 
         await RunAsync(ExitCode.Success, "setup");
 
         var errors = _error.ToString();
+        Assert.False((await GetSettingsAsync()).ChecksForUpdates);
         Assert.Contains("'language' does not accept this value", errors, StringComparison.Ordinal);
         Assert.Contains("at least 12 characters", errors, StringComparison.Ordinal);
         Assert.Contains("two passwords are different", errors, StringComparison.Ordinal);

@@ -5,9 +5,11 @@ using Secuvara.Application.Mail;
 using Secuvara.Application.Sensors;
 using Secuvara.Application.Threats;
 using Secuvara.Application.Trends;
+using Secuvara.Application.Updates;
 using Secuvara.Application.Webhooks;
 using Secuvara.Domain.Detection;
 using Secuvara.Domain.Incidents;
+using Secuvara.Server.Devices;
 using Secuvara.Server.Sensors;
 
 namespace Secuvara.Server.Panel.Endpoints;
@@ -27,9 +29,11 @@ internal static class OverviewEndpoints
         RuleCatalog rules,
         SensorDirectory directory,
         JoinCodes codes,
+        DeviceDirectory devices,
         IMailQueue mail,
         IWebhookStore webhooks,
         IThreatListStore threatLists,
+        UpdateCheck updates,
         TimeProvider timeProvider,
         CancellationToken cancellationToken,
         string language = "en")
@@ -51,10 +55,11 @@ internal static class OverviewEndpoints
             await incidents.CountStartedAsync(now.AddHours(-Hours), cancellationToken),
             TrendReport.CountStages(await incidents.CountOpenByStageAsync(cancellationToken)),
             [.. latest.Incidents.Select(summary => IncidentEndpoints.ToRow(summary, rules, language))],
-            SensorEndpoints.ToCoverage(directory, codes),
+            SensorEndpoints.ToCoverage(directory, codes, devices),
             (await mail.CountAsync(cancellationToken)).Delayed,
             (await webhooks.ListAsync(cancellationToken)).Count(webhook => webhook.Failure is not null),
-            (await threatLists.ListAsync(cancellationToken)).Count(list => list.Failure is not null)));
+            (await threatLists.ListAsync(cancellationToken)).Count(list => list.Failure is not null),
+            updates.Newer is { } newer ? new NewVersion(newer.ToString(), UpdateCheck.Page) : null));
     }
 
     /// <param name="Started">How many incidents started in the last hours.</param>
@@ -62,6 +67,7 @@ internal static class OverviewEndpoints
     /// <param name="DelayedMails">How many mails could not be sent so far.</param>
     /// <param name="FailingWebhooks">How many webhooks could not be reached at the last attempt.</param>
     /// <param name="FailingThreatLists">How many threat lists could not be updated at the last attempt.</param>
+    /// <param name="NewVersion">Null when none is known.</param>
     private sealed record OverviewResponse(
         IReadOnlyList<SeverityCount> Open,
         IReadOnlyList<HourCount> FailedLogins,
@@ -71,7 +77,10 @@ internal static class OverviewEndpoints
         SensorEndpoints.CoverageResponse Coverage,
         int DelayedMails,
         int FailingWebhooks,
-        int FailingThreatLists);
+        int FailingThreatLists,
+        NewVersion? NewVersion);
+
+    private sealed record NewVersion(string Version, Uri Page);
 
     private sealed record SeverityCount(Severity Severity, int Count);
 

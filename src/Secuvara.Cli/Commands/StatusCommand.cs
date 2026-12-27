@@ -52,10 +52,14 @@ internal static class StatusCommand
 
         return string.Join(Environment.NewLine, [
             $"{Text.Server.PadRight(width)}{Text.ServerRunning} (v{status.Server.Version}, {started})",
+            .. status.Server.HasNewerVersion
+                ? [$"{new string(' ', width)}{Text.NewerVersion(status.Server.NewerVersion, status.Server.ReleasesPage)}"]
+                : Array.Empty<string>(),
             $"{Text.Sensor.PadRight(width)}{Describe(status.Sensor)}",
             .. sources,
             $"{Text.Storage.PadRight(width)}{Describe(status.Storage)}",
             .. status.Joined.Select(joined => $"{joined.Name}: {Describe(joined.Status)}"),
+            .. status.Devices.Select(device => $"{device.Name} ({device.Address}): {Describe(device)}"),
         ]);
     }
 
@@ -74,6 +78,11 @@ internal static class StatusCommand
             ? $"{state}, {Text.ClockWrong((int)difference.ToTimeSpan().TotalSeconds)}"
             : state;
     }
+
+    private static string Describe(DeviceStatus device) =>
+        !device.IsListening ? Text.DeviceNotListening
+        : device.LastMessageAt is { } time ? Text.DeviceLastMessage(LocalTime.Format(time))
+        : Text.DeviceSilent;
 
     public static string Describe(StorageStatus storage) =>
         Text.StorageUsed(ToGigabytes(storage.UsedBytes), ToGigabytes(storage.LimitBytes));

@@ -33,11 +33,13 @@ public static class AttackTechniques
 
     public static IReadOnlyList<AttackTechnique> All { get; } =
     [
+        new("T1003.001", "LSASS Memory", [AttackTactic.CredentialAccess]),
         new("T1046", "Network Service Discovery", [AttackTactic.Discovery]),
         new("T1053", "Scheduled Task/Job",
             [AttackTactic.Execution, AttackTactic.Persistence, AttackTactic.PrivilegeEscalation]),
         new("T1059", "Command and Scripting Interpreter", [AttackTactic.Execution]),
         new("T1059.001", "PowerShell", [AttackTactic.Execution]),
+        new("T1071", "Application Layer Protocol", [AttackTactic.CommandAndControl]),
         new("T1078", "Valid Accounts",
             [AttackTactic.InitialAccess, AttackTactic.Persistence, AttackTactic.PrivilegeEscalation, AttackTactic.Stealth]),
         new("T1098", "Account Manipulation", [AttackTactic.Persistence, AttackTactic.PrivilegeEscalation]),
@@ -50,6 +52,8 @@ public static class AttackTechniques
         new("T1218", "System Binary Proxy Execution", [AttackTactic.Stealth]),
         new("T1505.003", "Web Shell", [AttackTactic.Persistence]),
         new("T1543", "Create or Modify System Process", [AttackTactic.Persistence, AttackTactic.PrivilegeEscalation]),
+        new("T1546.003", "Windows Management Instrumentation Event Subscription",
+            [AttackTactic.Persistence, AttackTactic.PrivilegeEscalation]),
         new("T1546.004", "Unix Shell Configuration Modification",
             [AttackTactic.Persistence, AttackTactic.PrivilegeEscalation]),
         new("T1547", "Boot or Logon Autostart Execution", [AttackTactic.Persistence, AttackTactic.PrivilegeEscalation]),

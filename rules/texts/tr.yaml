@@ -208,3 +208,24 @@ HOST-008:
     - Kanıttaki betik parçasına bakın; ne yapmaya çalışıyor?
     - Betiğin nereden geldiğini ve kimin çalıştırdığını araştırın.
     - Tanımadığınız bir şeyse makineyi izole edip inceleyin.
+HOST-011:
+  title: Bir program Windows'un belleğindeki parolaları okudu
+  description: Bir program LSASS sürecini, oturumu açık olan herkesin parolasını ve biletini okuyabileceği biçimde açtı. Saldırganlar bunu diğer makinelere geçmek için yapar. Antivirüs, izleme ve destek araçları da aynısını yapabilir.
+  advice:
+    - Kanıttaki programa bakın. Antivirüsünüz ya da izleme aracınızsa yolu için bir istisna ekleyin.
+    - Kimse tanımıyorsa makineyi ağdan ayırın ve programın bir kopyasını saklayın.
+    - Bu makinede oturumu açık olan herkesin parolasını değiştirin; önce yöneticilerinkini.
+HOST-012:
+  title: Windows'a kendiliğinden komut çalıştırması söylendi
+  description: Kalıcı bir WMI aboneliği kuruldu. Windows artık belirli bir şey olduğunda, örneğin her açılıştan birkaç dakika sonra, bir komut ya da betik çalıştırıyor. Bu, ne görev zamanlayıcıda ne de hizmetler arasında görünür; saldırganlar geri dönebilmek için bu yüzden kullanır. Bazı yönetim araçları da kullanır.
+  advice:
+    - Kanıttaki komuta bakın ve makineyi yönetenlere bunun bir yönetim aracına ait olup olmadığını sorun.
+    - Kimse tanımıyorsa kaldırın. Yönetici PowerShell'inde "Get-CimInstance -Namespace root/subscription -ClassName __EventConsumer" gösterir, "Remove-CimInstance" siler.
+    - Nasıl geldiğini araştırın. Bunu yalnızca yöneticiler yapabilir; bir yönetici hesabı ele geçirilmiş olabilir.
+NET-001:
+  title: Bir program tehdit listesindeki bir adrese bağlandı
+  description: Bu makinedeki bir program, daha önce başkalarına saldırmış bir adrese bağlantı açtı. Emirlerini oradan alan bir zararlı yazılım olabilir. Adres, bir müşterinin saldırdığı, diğerlerinin sıradan siteler çalıştırdığı bir barındırma firması gibi ortak bir hizmete de ait olabilir.
+  advice:
+    - Kanıttaki programa bakın. Bir tarayıcı, geçici klasördeki bir programdan daha az şüphelidir.
+    - Programı kimse tanımıyorsa makineyi ağdan ayırıp inceleyin.
+    - Bağlantı isteniyorsa adres için bir istisna ekleyin.

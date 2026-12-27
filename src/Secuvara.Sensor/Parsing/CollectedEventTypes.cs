@@ -13,6 +13,9 @@ internal static class CollectedEventTypes
     public const string AutorunAdded = "host.autorun-added";
     public const string SshKeyAdded = "account.ssh-key-added";
     public const string LibraryPreloaded = "host.library-preloaded";
+    public const string WmiConsumerAdded = "host.wmi-consumer-added";
+    public const string CredentialsRead = "process.credentials-read";
+    public const string ConnectionOpened = "net.opened";
     public const string WebServerShell = "process.web-server-shell";
     public const string SuspiciousCommand = "process.suspicious-command";
     public const string SuspiciousPowerShell = "powershell.suspicious";

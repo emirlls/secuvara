@@ -5,15 +5,6 @@ public static class WindowsProcessEventParser
 {
     public const int ProcessCreated = 4688;
 
-    private static readonly string[] s_webServers =
-        ["w3wp.exe", "httpd.exe", "nginx.exe", "php-cgi.exe", "tomcat9.exe", "tomcat10.exe", "tomcat11.exe"];
-
-    private static readonly string[] s_shells =
-    [
-        "cmd.exe", "powershell.exe", "pwsh.exe", "wscript.exe", "cscript.exe", "mshta.exe", "certutil.exe",
-        "bitsadmin.exe", "whoami.exe", "net.exe",
-    ];
-
     public static CollectedEvent? Parse(string xml)
     {
         var record = WindowsEventRecord.Parse(xml);
@@ -21,8 +12,7 @@ public static class WindowsProcessEventParser
         if (record.Id != ProcessCreated
             || record.Find("NewProcessName") is not { } program
             || record.Find("ParentProcessName") is not { } parent
-            || !IsOneOf(s_webServers, parent)
-            || !IsOneOf(s_shells, program))
+            || !WindowsPrograms.IsShellOfWebServer(parent, program))
         {
             return null;
         }
@@ -42,7 +32,4 @@ public static class WindowsProcessEventParser
             Target = program,
         };
     }
-
-    private static bool IsOneOf(string[] names, string path) =>
-        names.Contains(path[(path.LastIndexOf('\\') + 1)..], StringComparer.OrdinalIgnoreCase);
 }

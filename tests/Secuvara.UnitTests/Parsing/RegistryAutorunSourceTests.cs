@@ -59,6 +59,33 @@ public sealed class RegistryAutorunSourceTests
         Assert.Equal("Evil2", added.Target);
     }
 
+    // Whoever changes the command of an existing subscription does not need a new one.
+    [Fact]
+    public async Task A_changed_command_is_reported_where_that_matters()
+    {
+        _entries.AddRange([new(Run, "OneDrive", "old", null), Consumer("Backup\nTool", "backup.exe")]);
+        await using var reader = await OpenAsync();
+        _entries.Clear();
+        _entries.AddRange([new(Run, "OneDrive", "new", null), Consumer("Backup\nTool", "other.exe")]);
+
+        var changed = Assert.Single(await reader.ReadAsync());
+
+        Assert.Equal("host.wmi-consumer-added", changed.Type);
+        Assert.Contains("other.exe", changed.Excerpt, StringComparison.Ordinal);
+
+        // The line break in the name must not split the position.
+        await using var restarted = await OpenAsync(reader.Position);
+        _entries.Add(Consumer("Third", "x"));
+        Assert.Equal("Third", Assert.Single(await restarted.ReadAsync()).Target);
+    }
+
+    private static AutorunEntry Consumer(string name, string command) =>
+        new(@"root\subscription\CommandLineEventConsumer", name, command, null)
+        {
+            Type = CollectedEventTypes.WmiConsumerAdded,
+            ReportsChanges = true,
+        };
+
     private Task<Reader> OpenAsync(string? position = null) =>
         Reader.OpenAsync(
             new RegistryAutorunSource("autorun/registry", () => _entries.ToList(), TimeProvider.System)

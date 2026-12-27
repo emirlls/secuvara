@@ -48,7 +48,7 @@ public sealed class EventIngestion(
         try
         {
             var engine = await GetEngineAsync(source.SensorId, cancellationToken);
-            var newEvents = await WithoutKnownAsync(source, events, cancellationToken);
+            var newEvents = await WithoutKnownAsync(source, [.. events.Where(IsRemarkable)], cancellationToken);
 
             // A self-test takes place on this machine only. Traces from another one were copied.
             if (source.SensorId == JoinedSensor.LocalId)
@@ -187,6 +187,11 @@ public sealed class EventIngestion(
         var since = now - novelty.Max(condition => condition.Learning);
         engine.LearnSources(await store.LoadKnownLoginSourcesAsync(sensorId, types, since, cancellationToken));
     }
+
+    // Which addresses a machine connects to is nobody's business, unless one is known for attacks.
+    // The threat lists are loaded together with the engine.
+    private bool IsRemarkable(SecurityEvent securityEvent) =>
+        securityEvent.Type != EventTypes.ConnectionOpened || threats.IsListed(securityEvent.SourceIp);
 
     // The sensor repeats a batch when the answer to it got lost.
     private async Task<IReadOnlyList<SecurityEvent>> WithoutKnownAsync(

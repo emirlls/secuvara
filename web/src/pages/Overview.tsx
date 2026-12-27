@@ -78,7 +78,7 @@ function Content({ overview }: { overview: Overview }) {
 }
 
 /** The answer to "do I have to do something?". */
-function Verdict({ overview: { open, coverage, delayedMails, failingWebhooks, failingThreatLists } }: { overview: Overview }) {
+function Verdict({ overview: { open, coverage, delayedMails, failingWebhooks, failingThreatLists, newVersion } }: { overview: Overview }) {
   const { t } = useTexts();
   const { can } = useSession();
   const count = open.reduce((sum, group) => sum + group.count, 0);
@@ -120,6 +120,14 @@ function Verdict({ overview: { open, coverage, delayedMails, failingWebhooks, fa
         <p className="warning">
           {t('overview.threatListsFailing', { count: failingThreatLists })}{' '}
           {can('manageSettings') && <Link href="/threat-lists">{t('overview.mailLink')}</Link>}
+        </p>
+      )}
+      {newVersion && (
+        <p>
+          {t('overview.newVersion', { version: newVersion.version })}{' '}
+          <a href={newVersion.page} target="_blank" rel="noreferrer">
+            {t('overview.newVersionLink')}
+          </a>
         </p>
       )}
     </header>

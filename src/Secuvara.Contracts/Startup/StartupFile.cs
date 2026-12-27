@@ -8,13 +8,18 @@ public static class StartupFile
     private const string Panel = "panel";
     private const string Sensors = "sensors";
     private const string Sensor = "sensor";
+    private const string Devices = "devices";
 
     /// <exception cref="InvalidStartupFileException">The file contains a mistake.</exception>
     public static StartupOptions Load() => Load(StartupFileLocation.Find());
 
     /// <inheritdoc cref="Load()"/>
     public static StartupOptions Load(string path) => Read(
-        path, file => new StartupOptions(Get<PanelOptions>(file, Panel), Get<SensorListenerOptions>(file, Sensors)));
+        path,
+        file => new StartupOptions(
+            Get<PanelOptions>(file, Panel),
+            Get<SensorListenerOptions>(file, Sensors),
+            Get<DeviceListenerOptions>(file, Devices)));
 
     /// <summary>Reads the section of the sensor, which the other programs do not need.</summary>
     /// <inheritdoc cref="Load()"/>
@@ -37,6 +42,7 @@ public static class StartupFile
         var options = Load(path);
         options.Panel.GetAddress();
         options.Sensors.GetAddress();
+        options.Devices.Read();
         LoadSensor(path);
 
         if (options.Panel.UsesHttps)
@@ -75,7 +81,7 @@ public static class StartupFile
 
     private static string? FindUnknownSection(string path)
     {
-        var known = new[] { Panel, Sensors, Sensor };
+        var known = new[] { Panel, Sensors, Sensor, Devices };
         var file = new ConfigurationBuilder().AddJsonFile(path).Build();
 
         return file.GetChildren().Select(section => section.Key)
@@ -85,4 +91,5 @@ public static class StartupFile
 
 /// <param name="Panel">Where the web panel listens.</param>
 /// <param name="Sensors">Where sensors on other machines connect.</param>
-public sealed record StartupOptions(PanelOptions Panel, SensorListenerOptions Sensors);
+/// <param name="Devices">Where routers and firewalls send their messages.</param>
+public sealed record StartupOptions(PanelOptions Panel, SensorListenerOptions Sensors, DeviceListenerOptions Devices);

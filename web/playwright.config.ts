@@ -17,6 +17,10 @@ process.env.SECUVARA_CONFIG = join(process.env.SECUVARA_DATA_DIRECTORY, 'missing
 process.env.SECUVARA_PANEL__PORT = `${port}`;
 process.env.SECUVARA_SENSORS__ADDRESS = '127.0.0.1';
 process.env.SECUVARA_SENSORS__PORT = `${port + 1}`;
+process.env.SECUVARA_DEVICES__ADDRESS = '127.0.0.1';
+process.env.SECUVARA_DEVICES__PORT = `${port + 2}`;
+process.env.SECUVARA_DEVICES__FROM__0__ADDRESS = '127.0.0.1';
+process.env.SECUVARA_DEVICES__FROM__0__NAME = 'router-1';
 
 export default defineConfig({
   testDir: 'e2e',

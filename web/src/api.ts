@@ -125,6 +125,17 @@ export interface Coverage {
   machines: Machine[];
   /** Whether other machines can join. */
   isListening: boolean;
+  devices: Device[];
+}
+
+/** A router or firewall that may send messages. */
+export interface Device {
+  name: string;
+  address: string;
+  /** Null when it has not sent anything since the server started. */
+  lastMessageAt: string | null;
+  /** Whether the server could open the port. */
+  canArrive: boolean;
 }
 
 export interface Machine {
@@ -217,6 +228,8 @@ export interface Overview {
   failingWebhooks: number;
   /** Threat lists that could not be updated at the last attempt. */
   failingThreatLists: number;
+  /** Null when no newer version is known. */
+  newVersion: { version: string; page: string } | null;
 }
 
 export interface NetworkDevice {

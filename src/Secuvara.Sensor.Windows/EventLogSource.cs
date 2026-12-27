@@ -43,6 +43,12 @@ internal sealed partial class EventLogSource(
     public static string PowerShellQuery { get; } =
         $"*[System[EventID={WindowsPowerShellEventParser.ScriptBlockLogged}]]";
 
+    /// <summary>Started programs, connections that a program on this machine opened, and access to the memory of others.</summary>
+    public static string SysmonQuery { get; } =
+        $"*[System[EventID={WindowsSysmonEventParser.ProcessCreated} or EventID={WindowsSysmonEventParser.ProcessOpened}]]"
+        + $" or *[System[EventID={WindowsSysmonEventParser.ConnectionOpened}]"
+        + " and EventData[Data[@Name='Initiated']='true']]";
+
     public string Name => name;
 
     public async IAsyncEnumerable<LogBatch> ReadAsync(

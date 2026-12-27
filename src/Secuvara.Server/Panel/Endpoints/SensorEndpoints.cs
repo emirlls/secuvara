@@ -1,6 +1,7 @@
 using Secuvara.Application.Access;
 using Secuvara.Application.Sensors;
 using Secuvara.Domain.Sensors;
+using Secuvara.Server.Devices;
 using Secuvara.Server.Sensors;
 
 namespace Secuvara.Server.Panel.Endpoints;
@@ -10,14 +11,18 @@ internal static class SensorEndpoints
 {
     public static void MapSensors(this IEndpointRouteBuilder api)
     {
-        api.MapGet("/coverage", (SensorDirectory directory, JoinCodes codes) => ToCoverage(directory, codes))
+        api.MapGet("/coverage", (SensorDirectory directory, JoinCodes codes, DeviceDirectory devices) =>
+                ToCoverage(directory, codes, devices))
             .Require(Permission.ViewIncidents);
         api.MapPost("/sensors/join-codes", CreateCode).Require(Permission.ManageSensors);
         api.MapDelete("/sensors/{id:long}", RevokeAsync).Require(Permission.ManageSensors);
     }
 
-    public static CoverageResponse ToCoverage(SensorDirectory directory, JoinCodes codes) =>
-        new([.. directory.GetMachines().Select(ToView)], codes.IsListening);
+    public static CoverageResponse ToCoverage(
+        SensorDirectory directory, JoinCodes codes, DeviceDirectory devices) => new(
+        [.. directory.GetMachines().Select(ToView)],
+        codes.IsListening,
+        [.. devices.GetDevices().Select(d => new DeviceView(d.Name, d.Address, d.LastMessageAtUtc, devices.IsListening))]);
 
     private static IResult CreateCode(JoinCodeRequest request, HttpContext context, JoinCodes codes)
     {
@@ -55,7 +60,15 @@ internal static class SensorEndpoints
 
     /// <param name="Machines">The machine of the server first.</param>
     /// <param name="IsListening">Whether other machines can join.</param>
-    internal sealed record CoverageResponse(IReadOnlyList<MachineView> Machines, bool IsListening);
+    /// <param name="Devices">Routers and firewalls that may send messages.</param>
+    internal sealed record CoverageResponse(
+        IReadOnlyList<MachineView> Machines, bool IsListening, IReadOnlyList<DeviceView> Devices);
+
+    /// <param name="Name">What it is called in incidents.</param>
+    /// <param name="Address">Where its messages come from.</param>
+    /// <param name="LastMessageAt">Null when it has not sent anything since the server started.</param>
+    /// <param name="CanArrive">Whether the server could open the port.</param>
+    internal sealed record DeviceView(string Name, string Address, DateTimeOffset? LastMessageAt, bool CanArrive);
 
     /// <param name="ClockDifference">By how many seconds its clock is wrong. Null when it is right.</param>
     internal sealed record MachineView(

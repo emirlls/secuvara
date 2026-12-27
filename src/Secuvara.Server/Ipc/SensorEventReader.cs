@@ -121,6 +121,9 @@ internal static partial class SensorEventReader
             or EventTypes.AutorunAdded
             or EventTypes.SshKeyAdded
             or EventTypes.LibraryPreloaded
+            or EventTypes.WmiConsumerAdded
+            or EventTypes.CredentialsRead
+            or EventTypes.ConnectionOpened
             or EventTypes.WebServerShell
             or EventTypes.ThreatFound
             or EventTypes.ProtectionDisabled

@@ -2,7 +2,7 @@
 
 Secuvara is a free, self-hosted security detector for small companies. It watches a Windows or Linux server for signs of an attack and explains what it found, with the evidence.
 
-> **Status: early development.** Secuvara detects password attacks, logins from unfamiliar places, suspicious web requests, misuse of built-in tools and PowerShell, new administrators, services, autostart entries and SSH keys, antivirus alerts and tampering, and changes of the network gateway — on the machine it runs on and on others that [join](#watch-other-machines). It can notify people by mail or webhook and, if you allow it, block attacking addresses in the firewall. It has not been tested on real servers for a longer time yet, so do not rely on it to protect anything.
+> **Status: early development.** Secuvara detects password attacks, logins from unfamiliar places, suspicious web requests, misuse of built-in tools and PowerShell, new administrators, services, autostart entries and SSH keys, antivirus alerts and tampering, and changes of the network gateway — on the machine it runs on and on others that [join](#watch-other-machines). It can also read the messages of [routers and firewalls](#routers-and-firewalls). It can notify people by mail or webhook and, if you allow it, block attacking addresses in the firewall. It has not been tested on real servers for a longer time yet, so do not rely on it to protect anything.
 
 ## Install
 
@@ -25,7 +25,7 @@ msiexec /i secuvara-0.10.0-x64.msi
 Both services start by themselves, now and after every restart. In a new terminal, as an administrator or with `sudo`:
 
 ```bash
-secuvara setup               # Asks for the language, the first administrator and the mail server
+secuvara setup               # Asks for the language, the first administrator, the mail server and more
 secuvara doctor              # Checks permissions, services, logs and the configuration
 secuvara network show        # Approve the gateway if its hardware address is right, see "Gateway"
 secuvara selftest            # Is a refused login and a suspicious request noticed? See "Prove that it works"
@@ -35,7 +35,7 @@ Every answer of `secuvara setup` can be changed later, and the command can be re
 
 ```json
 {
-  "settings": { "language": "en", "smtp.host": "mail.example.com", "smtp.user": "alerts@example.com", "smtp.senderAddress": "alerts@example.com" },
+  "settings": { "language": "en", "updates.check": "on", "smtp.host": "mail.example.com", "smtp.user": "alerts@example.com", "smtp.senderAddress": "alerts@example.com" },
   "administrator": "admin",
   "recipients": ["it@example.com"]
 }
@@ -180,6 +180,9 @@ The other machine is now called `web-1` everywhere, and an attacker who shows up
 | `HOST-008` | A PowerShell script with suspicious contents ran | High |
 | `HOST-009` | A new SSH key gives access to an account | Medium |
 | `HOST-010` | Every program now loads an additional library (`ld.so.preload`) | High |
+| `HOST-011` | A program could read the passwords in memory (LSASS, needs [Sysmon](#port-scans-and-traces-on-the-machine)) | High |
+| `HOST-012` | Windows runs a command by itself when something happens (WMI subscription) | High |
+| `NET-001` | A program connected to an address on a [threat list](#threat-lists) (needs [Sysmon](#port-scans-and-traces-on-the-machine)) | High |
 | `AV-001` | The antivirus found malware on the machine | High |
 | `AV-002` | The antivirus protection was turned off | High |
 | `ARP-001` | The gateway answers with unapproved hardware | High |
@@ -252,6 +255,16 @@ Set-ItemProperty $key -Name EnableScriptBlockLogging -Value 1
 
 **Antivirus signals** (`AV-001`, `AV-002`) are read from Microsoft Defender's operational log and need no setup on a machine that uses Defender. Secuvara also checks every minute whether the real-time protection is on (`protection/defender`). If it is off for 15 minutes, `AV-002` reports it, even if that happened before Secuvara was installed. If you resolve the incident while the protection is still off, it opens again within 12 hours. If it is off on purpose, add an exception: `secuvara rules exception add AV-002 --target real-time-protection --reason "..."`. Where another antivirus protects the machine, or the Defender service does not run, `secuvara status` says "Nothing to read on this machine" for it and nothing is reported.
 
+**WMI subscriptions** (`autorun/wmi`, `HOST-012`) let Windows run a command or script by itself, without a service, task or autostart entry. New and changed ones are reported without any setup. What already exists when Secuvara starts for the first time is taken as normal.
+
+**Sysmon** (`eventlog/sysmon`) is a free tool of Microsoft that writes more into the event log than Windows does. Secuvara does not install it, but reads it when it is there:
+
+- Which program started which command, for `HOST-004` and `HOST-007`. This also finds an Office document that starts a command line, and works without the setting for the Security log above.
+- Which program opened the process that knows the passwords of everybody who is signed in (`HOST-011`). The configuration of Sysmon has to log event 10 for `lsass.exe`. Programs that do this for a good reason, such as another antivirus, need an exception.
+- Which program connected to an address on a [threat list](#threat-lists) (`NET-001`). The configuration has to log event 3. Connections to all other addresses are forgotten at once and never stored.
+
+If Sysmon is not installed, `secuvara status` says "Nothing to read on this machine". That is also what it says after somebody has removed Sysmon, and nobody is notified about that. Commands are read like those of the Security log, so with both turned on one command can be counted twice in an incident.
+
 Websites are expected in `/var/www`, `/srv/www`, `/srv/http` and `/usr/share/nginx/html`, or in the folders that IIS uses. For others, list all of them in `secuvara.json` as `sensor.webFolders`, for example `["/home/shop/public"]`.
 
 **Ways back in on Linux** (`files/ssh-keys`, `files/shells`) need no setup either. Every key that is added to an `authorized_keys` file is reported with its fingerprint. In files that a shell runs, such as `.bashrc` or those in `/etc/profile.d`, only commands that attackers typically use are reported, because people and packages change these files often. Every new line in `/etc/ld.so.preload`, `/etc/rc.local` and the start scripts of SSH is reported.
@@ -289,6 +302,42 @@ secuvara config set web.trustedProxies "10.0.0.1, 10.0.1.0/24"
 
 Values in the query of an address are replaced before they are stored, unless they are the attack itself.
 
+### Routers and firewalls
+
+Routers and firewalls see attacks that never reach a server. Most of them can send their messages to another machine (syslog over UDP), and the server can read those. Nobody can send anything until the devices are named in `secuvara.json`:
+
+```json
+{
+  "devices": {
+    "address": "10.0.0.5",
+    "port": 5514,
+    "from": [ { "address": "10.0.0.1", "name": "router" } ]
+  }
+}
+```
+
+1. `address` is the one of this server, `from` lists the devices and what they are called in incidents. `secuvara config validate` finds mistakes. Restart the server.
+2. Allow UDP port 5514 in the firewall of the server, only from these devices. Never open it to the internet.
+3. In the device, enter the address of the server and port 5514, and let its firewall rules log what they refuse.
+4. The page "Coverage" and `secuvara status` say when each device sent its last message.
+
+Refused connections count for `SCAN-001`, logins to the device for the `AUTH` rules. All other messages are thrown away.
+
+| Device | Refused connections | Logins |
+|---|---|---|
+| OpenWrt, UniFi, EdgeOS and others that use the firewall of Linux | Yes | SSH |
+| pfSense, OPNsense | Yes | SSH |
+| MikroTik | If the `log-prefix` of the rule contains drop, reject, deny or block | Yes |
+| FortiGate | Yes | Administrators |
+| Cisco IOS, ASA | Yes (access lists) | Yes (`login on-failure log`, `login on-success log` on IOS) |
+
+Known limits:
+
+- **The formats follow the documentation of the manufacturers and have not been tried with real devices yet.** If a device sends messages but nothing is found, please open an [issue](https://github.com/emirlls/secuvara/issues).
+- Syslog over UDP is neither encrypted nor signed. Whoever is in the same network can pretend to be the device and invent attacks. With [automatic blocking](#block-attacks-on-logins-automatically), that could block an innocent address, so use a network for administrators or add your own addresses to the exceptions.
+- Messages can get lost, and the ones that arrive while the server is off are. That a device has become silent is shown, but does not open an incident.
+- The time of an event is when the message arrived, because the clocks of such devices are often wrong.
+
 ### Threat lists
 
 Public lists name addresses that attacked others before. Secuvara uses none until an administrator adds one, in the panel under "Threat lists" or on the command line:
@@ -299,7 +348,7 @@ secuvara threatlist set "blocklist.de" https://lists.blocklist.de/lists/all.txt
 secuvara threatlist list
 ```
 
-- A successful login from a listed address becomes an incident (`AUTH-005`). Attempts alone do not, because listed addresses knock on every server. An incident says when its source is on a list now.
+- A successful login from a listed address becomes an incident (`AUTH-005`). Attempts alone do not, because listed addresses knock on every server. On Windows with [Sysmon](#port-scans-and-traces-on-the-machine), a connection from the machine to a listed address becomes one, too (`NET-001`). An incident says when its source is on a list now.
 - Any text with one address or network per line works. Lines that say something else are skipped; if most do, the list is refused. Internal addresses such as `10.0.0.0/8` never match, even if a list contains them.
 - The whole list is downloaded once a day, so its owner does not learn who attacks you, only that this server uses the list. If that fails, the last copy stays in use and the panel says so. A list can have up to 10 MB, and there can be ten.
 - The address must start with `https://`, except for a program on the same machine, and redirects are not followed. A key in its query (`?key=...`) is not shown, but it is stored without encryption.
@@ -507,6 +556,14 @@ secuvara config import settings.json
 
 The import first shows what it would change and asks. If one value is wrong, nothing is changed. The file contains no passwords, and no users, recipients, webhooks, threat lists, exceptions or thresholds; use a [backup](#back-up-and-restore) to move everything. Changes of the mail server need its password again.
 
+### New versions
+
+Secuvara can look once a day whether a newer version was released (`updates.check`). `secuvara setup` asks for it, and until somebody says yes, it is off. The panel and `secuvara status` then say so. Nothing is downloaded or installed. GitHub learns the address of your server and that it asks for Secuvara, but not which version it has:
+
+```bash
+secuvara config set updates.check on
+```
+
 ### Storage
 
 The database may use 5 GB (`storage.limit`). From 90 % on, Secuvara deletes the oldest events that never became part of an incident before their time is over, and warns with an incident of its own. Incidents and the audit log are never deleted for this, so the database can grow beyond the limit. The copies in the folder `backups` come on top. A database that has become large does not get smaller on the disk; the free space in it is used again.
@@ -530,7 +587,7 @@ The [labelled logs](tests/Secuvara.UnitTests/Detection/LabelledLogs.cs) were wri
 
 ## Privacy
 
-Addresses, account names and access logs can be personal data. Secuvara stores them only on the machine of the server, deletes them after the retention time and hides the values in the addresses of web requests. It connects only to what an administrator enters, such as a mail server, a webhook or a threat list; threat lists are downloaded whole, so no address is ever looked up elsewhere. Informing employees and complying with laws such as the GDPR or KVKK is up to the company that installs it.
+Addresses, account names and access logs can be personal data. Secuvara stores them only on the machine of the server, deletes them after the retention time and hides the values in the addresses of web requests. It connects only to what an administrator enters, such as a mail server, a webhook or a threat list; threat lists are downloaded whole, so no address is ever looked up elsewhere. If it is allowed to look for [new versions](#new-versions), it also asks GitHub once a day. With Sysmon, the addresses that programs connect to are only stored when they are on a threat list. Informing employees and complying with laws such as the GDPR or KVKK is up to the company that installs it.
 
 ## Try it on your servers
 

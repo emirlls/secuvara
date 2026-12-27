@@ -12,6 +12,7 @@ namespace Secuvara.Cli.Commands;
 internal static class SetupCommand
 {
     private const string Language = "language";
+    private const string UpdatesCheck = "updates.check";
     private const string SmtpHost = "smtp.host";
     private const string SmtpPort = "smtp.port";
     private const string SmtpSecurity = "smtp.security";
@@ -161,6 +162,14 @@ internal static class SetupCommand
             });
 
             await AskForAdministratorAsync(cancellationToken);
+
+            await RepeatAsync(() => SaveAsync(
+                new()
+                {
+                    // Nobody has decided yet, so the better choice is proposed.
+                    [UpdatesCheck] = Ask(Text.AskUpdates, settings.Version == 0 ? "on" : Find(settings, UpdatesCheck)),
+                },
+                cancellationToken));
 
             await output.WriteLineAsync(Text.SetupMail);
             await RepeatAsync(() => AskForMailAsync(settings, cancellationToken));

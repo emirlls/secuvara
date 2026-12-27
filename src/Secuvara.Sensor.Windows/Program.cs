@@ -92,6 +92,14 @@ builder.Services.AddSingleton<ILogSource>(services => new EventLogSource(
     EventLogSource.PowerShellQuery,
     WindowsPowerShellEventParser.Parse,
     services.GetRequiredService<ILogger<EventLogSource>>()));
+builder.Services.AddSwitched(
+    services => new EventLogSource(
+        "eventlog/sysmon",
+        WindowsSysmon.Log,
+        EventLogSource.SysmonQuery,
+        new WindowsSysmonEventParser(services.GetRequiredService<TimeProvider>()).Parse,
+        services.GetRequiredService<ILogger<EventLogSource>>()),
+    WindowsSysmon.FindState);
 builder.Services.AddWindowsFirewallLog(WindowsFirewall.LogPaths, WindowsFirewall.FindState);
 builder.Services.AddFiles<WindowsFileFacts>("files/autostart", new FileWatch(
     CollectedEventTypes.TaskAdded, [tasks], path => !path.StartsWith(ownTasks, StringComparison.OrdinalIgnoreCase), AutostartText.OfWindowsTask));
@@ -99,6 +107,7 @@ builder.Services.AddFiles<WindowsFileFacts>("files/web", FileWatch.Scripts(webFo
 builder.Services.AddFiles<WindowsFileFacts>("files/startup", new FileWatch(
     CollectedEventTypes.AutorunAdded, WindowsStartup.Folders(), _ => true, Describe: null));
 builder.Services.AddAutorun("autorun/registry", WindowsRegistryAutorun.Read);
+builder.Services.AddAutorun("autorun/wmi", WindowsWmiAutorun.Read);
 builder.Services.AddProtection("protection/defender", WindowsDefender.FindProtection);
 builder.Services.AddNetwork<IpHelperNeighborTable>();
 builder.Services.AddIisLogs("web/iis", options.WebLogs.Iis ?? WebLogOptions.DefaultIis);

@@ -1,6 +1,7 @@
 using System.Net;
 using Microsoft.Extensions.Logging;
 using Secuvara.Contracts.Ipc.V1;
+using Secuvara.Sensor.Network;
 
 namespace Secuvara.Sensor.Blocking;
 
@@ -17,16 +18,6 @@ internal sealed partial class AddressBlocking(
     // What a server in the wrong hands can do is limited here as well.
     private const int MaxBlocks = 1000;
     private static readonly TimeSpan s_maxDuration = TimeSpan.FromDays(30);
-
-    // The server refuses these too, but this machine should not depend on that.
-    private static readonly IPNetwork[] s_internal =
-    [
-        .. new[]
-        {
-            "0.0.0.0/8", "10.0.0.0/8", "100.64.0.0/10", "127.0.0.0/8", "169.254.0.0/16", "172.16.0.0/12",
-            "192.168.0.0/16", "224.0.0.0/3", "::/128", "::1/128", "fc00::/7", "fe80::/10", "ff00::/8",
-        }.Select(IPNetwork.Parse),
-    ];
 
     /// <summary>The time that a message takes makes each remaining time a little different.</summary>
     private static readonly TimeSpan s_tolerance = TimeSpan.FromMinutes(1);
@@ -67,7 +58,7 @@ internal sealed partial class AddressBlocking(
         {
             if (IPAddress.TryParse(block.Address, out var address)
                 && !address.IsIPv4MappedToIPv6
-                && !s_internal.Any(network => network.Contains(address))
+                && !InternalNetworks.Contain(address)
                 && !servers.Contains(address)
                 && block.Remaining?.ToTimeSpan() is { } remaining
                 && remaining > TimeSpan.Zero)

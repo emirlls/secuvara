@@ -16,12 +16,9 @@ internal sealed record RefusedPacket(
 /// <summary>Reduces refused packets to who tried which port. Not safe for concurrent use.</summary>
 internal sealed class BlockedConnections(TimeProvider timeProvider)
 {
-    private const int MaxRemembered = 20_000;
     private const int MaxSystemPort = 1023;
 
-    private static readonly TimeSpan s_repeatAfter = TimeSpan.FromMinutes(5);
-
-    private readonly Dictionary<(string Source, string Port), long> _reported = [];
+    private readonly Repetitions<(string Source, string Port)> _reported = new(timeProvider);
 
     /// <summary>Returns null for packets that say nothing about an attack, or nothing new.</summary>
     public CollectedEvent? ToEvent(RefusedPacket packet, DateTimeOffset time, string sourceRef)
@@ -42,7 +39,7 @@ internal sealed class BlockedConnections(TimeProvider timeProvider)
 
         var port = $"{packet.Protocol.ToLowerInvariant()}/{destinationPort}";
 
-        return IsNew($"{source}", port)
+        return _reported.IsNew(($"{source}", port))
             ? new CollectedEvent(
                 CollectedEventTypes.ConnectionBlocked,
                 time,
@@ -54,23 +51,6 @@ internal sealed class BlockedConnections(TimeProvider timeProvider)
                 Target = port,
             }
             : null;
-    }
-
-    private bool IsNew(string source, string port)
-    {
-        if (_reported.TryGetValue((source, port), out var last) && timeProvider.GetElapsedTime(last) < s_repeatAfter)
-        {
-            return false;
-        }
-
-        // Attackers can invent addresses. Forgetting only means that something is reported twice.
-        if (_reported.Count >= MaxRemembered)
-        {
-            _reported.Clear();
-        }
-
-        _reported[(source, port)] = timeProvider.GetTimestamp();
-        return true;
     }
 
     private static bool IsForEverybody(IPAddress address) =>

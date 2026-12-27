@@ -26,6 +26,9 @@ public sealed record PanelSettings
 
     public int AutomaticBlockHours { get; init; } = 24;
 
+    /// <summary>Whether to ask GitHub once a day for a newer version.</summary>
+    public bool ChecksForUpdates { get; init; }
+
     public int MailRetentionDays { get; init; } = 90;
 
     /// <summary>The mail server, or empty when no mail is sent.</summary>

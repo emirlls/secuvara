@@ -17,8 +17,6 @@ public static class WindowsCommandEventParser
             return null;
         }
 
-        var name = program[(program.LastIndexOf('\\') + 1)..];
-
         return new CollectedEvent(
             CollectedEventTypes.SuspiciousCommand,
             record.TimeUtc,
@@ -27,7 +25,7 @@ public static class WindowsCommandEventParser
             record.FindPerson("SubjectUserName"),
             $"Pattern={indicator} User={record.Find("SubjectUserName")} Command={CommandText.Mask(command)}")
         {
-            Target = name,
+            Target = WindowsPrograms.NameOf(program),
         };
     }
 }

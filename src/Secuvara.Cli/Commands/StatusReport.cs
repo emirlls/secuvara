@@ -8,7 +8,8 @@ internal sealed record StatusReport(
     StatusReport.ServerPart Server,
     StatusReport.SensorPart Sensor,
     IEnumerable<StatusReport.JoinedPart>? Joined = null,
-    StatusReport.StoragePart? Storage = null)
+    StatusReport.StoragePart? Storage = null,
+    IEnumerable<StatusReport.DevicePart>? Devices = null)
 {
     private const int CurrentSchemaVersion = 1;
 
@@ -19,10 +20,16 @@ internal sealed record StatusReport(
     public int SchemaVersion { get; } = CurrentSchemaVersion;
 
     public static StatusReport From(GetStatusReply status) => new(
-        new ServerPart("running", status.Server.Version, status.Server.StartedAt.ToDateTimeOffset()),
+        new ServerPart(
+            "running",
+            status.Server.Version,
+            status.Server.StartedAt.ToDateTimeOffset(),
+            NewerVersion: status.Server.HasNewerVersion ? status.Server.NewerVersion : null),
         ToPart(status.Sensor),
         status.Joined.Select(joined => new JoinedPart(joined.Name, ToPart(joined.Status))),
-        new StoragePart(status.Storage.UsedBytes, status.Storage.LimitBytes));
+        new StoragePart(status.Storage.UsedBytes, status.Storage.LimitBytes),
+        status.Devices.Select(device => new DevicePart(
+            device.Name, device.Address, device.IsListening, device.LastMessageAt?.ToDateTimeOffset())));
 
     /// <summary>Describes a machine that is watched by a server elsewhere.</summary>
     public static string ToJson(string server, bool isAccepted, bool isRunning) => new StatusReport(
@@ -44,7 +51,7 @@ internal sealed record StatusReport(
 
     public string ToJson() => Json.Write(this);
 
-    internal sealed record ServerPart(string State, string? Version, DateTimeOffset? StartedAtUtc, string? Address = null);
+    internal sealed record ServerPart(string State, string? Version, DateTimeOffset? StartedAtUtc, string? Address = null, string? NewerVersion = null);
 
     internal sealed record SensorPart(
         string State,
@@ -56,6 +63,9 @@ internal sealed record StatusReport(
     internal sealed record JoinedPart(string Name, SensorPart Sensor);
 
     internal sealed record StoragePart(long UsedBytes, long LimitBytes);
+
+    internal sealed record DevicePart(
+        string Name, string Address, bool CanArrive, DateTimeOffset? LastMessageAtUtc);
 
     internal sealed record SourcePart(string Name, string State);
 }
