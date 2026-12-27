@@ -84,6 +84,17 @@ message GetStatusReply {
   // The ones on other machines.
   repeated JoinedSensor joined = 3;
   StorageStatus storage = 4;
+  // Routers and firewalls whose messages the server reads.
+  repeated DeviceStatus devices = 5;
+}
+
+message DeviceStatus {
+  string name = 1;
+  string address = 2;
+  // Not set when it has not sent anything since the server started.
+  google.protobuf.Timestamp last_message_at = 3;
+  // Whether its messages can arrive at all.
+  bool is_listening = 4;
 }
 
 message StorageStatus {
@@ -101,6 +112,9 @@ message JoinedSensor {
 message ServerStatus {
   string version = 1;
   google.protobuf.Timestamp started_at = 2;
+  // Not set when no newer version is known.
+  optional string newer_version = 3;
+  string releases_page = 4;
 }
 
 message SensorStatus {

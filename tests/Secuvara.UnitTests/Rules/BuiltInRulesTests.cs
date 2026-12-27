@@ -12,7 +12,7 @@ public sealed class BuiltInRulesTests
     [Fact]
     public void All_expected_rules_are_present() =>
         Assert.Equal(
-            ["ARP-001", "ARP-002", "ARP-003", "AUTH-001", "AUTH-002", "AUTH-003", "AUTH-004", "AUTH-005", "AV-001", "AV-002", "HOST-001", "HOST-002", "HOST-003", "HOST-004", "HOST-005", "HOST-006", "HOST-007", "HOST-008", "HOST-009", "HOST-010", "SCAN-001", "SELF-001", "SELF-002", "SELF-003", "WEB-001", "WEB-002", "WEB-003", "WEB-004", "WEB-005", "WEB-006"],
+            ["ARP-001", "ARP-002", "ARP-003", "AUTH-001", "AUTH-002", "AUTH-003", "AUTH-004", "AUTH-005", "AV-001", "AV-002", "HOST-001", "HOST-002", "HOST-003", "HOST-004", "HOST-005", "HOST-006", "HOST-007", "HOST-008", "HOST-009", "HOST-010", "HOST-011", "HOST-012", "NET-001", "SCAN-001", "SELF-001", "SELF-002", "SELF-003", "WEB-001", "WEB-002", "WEB-003", "WEB-004", "WEB-005", "WEB-006"],
             s_rules.Select(rule => rule.Id).Order());
 
     [Fact]
@@ -111,6 +111,8 @@ public sealed class BuiltInRulesTests
     [InlineData(EventTypes.SshKeyAdded, "HOST-009")]
     [InlineData(EventTypes.LibraryPreloaded, "HOST-010")]
     [InlineData(EventTypes.WebServerShell, "HOST-004")]
+    [InlineData(EventTypes.CredentialsRead, "HOST-011")]
+    [InlineData(EventTypes.WmiConsumerAdded, "HOST-012")]
     [InlineData(EventTypes.ScriptUploaded, "HOST-005")]
     [InlineData(EventTypes.GatewayChanged, "ARP-001")]
     [InlineData(EventTypes.GatewayShared, "ARP-002")]
@@ -120,6 +122,17 @@ public sealed class BuiltInRulesTests
     [InlineData(EventTypes.SuspiciousPowerShell, "HOST-008")]
     public void A_single_event_is_enough(string type, string ruleId) =>
         Assert.Equal([ruleId], Detect(Create(type, 0, Attacker)));
+
+    [Fact]
+    public void Only_connections_to_listed_addresses_are_reported()
+    {
+        var engine = new DetectionEngine(s_rules, isListed: address => address == Attacker);
+
+        Assert.Empty(engine.Process(Create(EventTypes.ConnectionOpened, 0, "198.51.100.1", target: "x.exe")));
+        Assert.Equal(
+            "NET-001",
+            Assert.Single(engine.Process(Create(EventTypes.ConnectionOpened, 1, Attacker, target: "x.exe"))).Alert.RuleId);
+    }
 
     [Fact]
     public void An_address_that_keeps_changing_is_detected()

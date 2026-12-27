@@ -208,3 +208,24 @@ HOST-008:
     - Look at the piece of the script in the evidence; what is it trying to do?
     - Investigate where the script came from and who ran it.
     - If it is unfamiliar, isolate the machine and examine it.
+HOST-011:
+  title: A program read the passwords in the memory of Windows
+  description: A program opened the process LSASS in a way that lets it read the passwords and tickets of everybody who is signed in. Attackers do this to move on to other machines. Antivirus programs, monitoring tools and support tools do it too.
+  advice:
+    - Look at the program in the evidence. If it is your antivirus or monitoring, make an exception for its path.
+    - If nobody knows it, disconnect the machine from the network and keep a copy of the program.
+    - Change the passwords of everybody who was signed in to this machine, administrators first.
+HOST-012:
+  title: Windows was told to run a command by itself
+  description: Somebody set up a permanent WMI subscription. Windows now runs a command or a script whenever something happens, for example a few minutes after every start. It appears neither in the task scheduler nor among the services, which is why attackers use it to come back. Some management tools use it too.
+  advice:
+    - Look at the command in the evidence and ask whoever manages the machine whether it belongs to a management tool.
+    - If nobody knows it, remove it. In PowerShell as an administrator, "Get-CimInstance -Namespace root/subscription -ClassName __EventConsumer" shows it, and "Remove-CimInstance" deletes it.
+    - Look for how it got there. Only administrators can do this, so an administrator account may be in the wrong hands.
+NET-001:
+  title: A program connected to an address on a threat list
+  description: A program on this machine opened a connection to an address that attacked others before. It may be malware that gets its orders from there. The address may also belong to a shared service, such as a hosting provider, where one customer attacks and others run ordinary websites.
+  advice:
+    - Look at the program in the evidence. A browser is less suspicious than a program in a temporary folder.
+    - If nobody knows the program, disconnect the machine from the network and examine it.
+    - If the connection is wanted, make an exception for the address.

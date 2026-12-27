@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { type Coverage, type JoinCode, type Machine, type SelfTest, send, useApi } from '../api';
+import { type Coverage, type Device, type JoinCode, type Machine, type SelfTest, send, useApi } from '../api';
 import { ErrorText, Load } from '../components/Feedback';
 import { Field, Form, useAction } from '../components/Form';
 import { useTexts } from '../i18n';
@@ -21,13 +21,14 @@ export function CoveragePage() {
       <h1>{t('coverage.title')}</h1>
       <p>{t('coverage.intro')}</p>
       <Load from={coverage}>
-        {({ machines, isListening }) => (
+        {({ machines, isListening, devices }) => (
           <>
             <div className="columns">
               {machines.map((machine) => (
                 <MachineSection key={machine.id} machine={machine} mayManage={mayManage} onChanged={coverage.reload} />
               ))}
             </div>
+            {devices.length > 0 && <DeviceSection devices={devices} />}
             {mayManage && <AddMachine isListening={isListening} />}
           </>
         )}
@@ -90,6 +91,33 @@ function MachineSection({ machine, mayManage, onChanged }: MachineProps) {
           {t('coverage.revoke')}
         </button>
       )}
+    </section>
+  );
+}
+
+function DeviceSection({ devices }: { devices: Device[] }) {
+  const { t, formatTime } = useTexts();
+
+  return (
+    <section>
+      <h2 id="devices">{t('devices.title')}</h2>
+      <p>{t('devices.intro')}</p>
+      <ul className="rows" aria-labelledby="devices">
+        {devices.map(({ name, address, lastMessageAt, canArrive }) => (
+          <li key={name}>
+            <span className="value">
+              {name} ({address})
+            </span>
+            <span className={canArrive && lastMessageAt ? 'good' : 'warning'}>
+              {!canArrive
+                ? t('devices.notListening')
+                : lastMessageAt
+                  ? t('devices.lastMessage', { time: formatTime(lastMessageAt) })
+                  : t('devices.silent')}
+            </span>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

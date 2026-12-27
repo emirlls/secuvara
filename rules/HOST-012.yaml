@@ -1,0 +1,12 @@
+id: HOST-012
+version: 1
+type: match
+event: host.wmi-consumer-added
+# Hardly any software needs this, unlike a service or a scheduled task.
+groupBy: account
+cooldown: 1h
+severity: high
+confidence: medium
+stage: persistence
+outcome: unknown
+mitre: [T1546.003]

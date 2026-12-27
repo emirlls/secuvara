@@ -57,6 +57,9 @@
   <data name="AskRecipient" xml:space="preserve">
     <value>Who receives the mails, or nothing to skip</value>
   </data>
+  <data name="AskUpdates" xml:space="preserve">
+    <value>Look for a newer version of Secuvara once a day on GitHub? Nothing is installed (on, off)</value>
+  </data>
   <data name="AuthorizedTest" xml:space="preserve">
     <value>Authorized test</value>
   </data>
@@ -281,6 +284,15 @@
   </data>
   <data name="DetailTechnical" xml:space="preserve">
     <value>technical</value>
+  </data>
+  <data name="DeviceLastMessageFormat" xml:space="preserve">
+    <value>last message {0}</value>
+  </data>
+  <data name="DeviceNotListening" xml:space="preserve">
+    <value>Its messages cannot arrive. The log of the server says why.</value>
+  </data>
+  <data name="DeviceSilent" xml:space="preserve">
+    <value>No message since the server started</value>
   </data>
   <data name="Digest" xml:space="preserve">
     <value>Report</value>
@@ -656,6 +668,9 @@
   </data>
   <data name="Never" xml:space="preserve">
     <value>never</value>
+  </data>
+  <data name="NewerVersionFormat" xml:space="preserve">
+    <value>Version {0} is available: {1}</value>
   </data>
   <data name="NoAdministrator" xml:space="preserve">
     <value>There is no administrator yet. Run: secuvara setup</value>

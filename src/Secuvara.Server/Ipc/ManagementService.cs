@@ -14,10 +14,12 @@ using Secuvara.Application.Sensors;
 using Secuvara.Application.Settings;
 using Secuvara.Application.Testing;
 using Secuvara.Application.Threats;
+using Secuvara.Application.Updates;
 using Secuvara.Application.Users;
 using Secuvara.Application.Webhooks;
 using Secuvara.Contracts.Ipc.V1;
 using Secuvara.Contracts.Startup;
+using Secuvara.Server.Devices;
 using Secuvara.Server.Panel;
 using Secuvara.Server.Sensors;
 
@@ -26,6 +28,7 @@ namespace Secuvara.Server.Ipc;
 internal sealed class ManagementService(
     SensorDirectory directory,
     SensorAdministration sensors,
+    DeviceDirectory devices,
     JoinCodes joinCodes,
     ServerInfo server,
     PanelOptions panel,
@@ -46,6 +49,7 @@ internal sealed class ManagementService(
     PentestReport pentestReport,
     SelfTests selfTests,
     BackupCreation backups,
+    UpdateCheck updates,
     UserAdministration users,
     IUserAccounts accounts,
     TimeProvider timeProvider) : Management.ManagementBase
@@ -58,13 +62,21 @@ internal sealed class ManagementService(
         var machines = directory.GetMachines();
         var use = await storage.GetUseAsync(context.CancellationToken);
 
+        var status = new ServerStatus
+        {
+            Version = server.Version,
+            StartedAt = server.StartedAtUtc.ToTimestamp(),
+            ReleasesPage = UpdateCheck.Page.ToString(),
+        };
+
+        if (updates.Newer is { } newer)
+        {
+            status.NewerVersion = newer.ToString();
+        }
+
         return new GetStatusReply
         {
-            Server = new ServerStatus
-            {
-                Version = server.Version,
-                StartedAt = server.StartedAtUtc.ToTimestamp(),
-            },
+            Server = status,
             Sensor = MessageMapping.ToMessage(machines.Single(machine => machine.IsLocal).Status),
             Joined =
             {
@@ -73,6 +85,16 @@ internal sealed class ManagementService(
                     Name = machine.Name,
                     Status = MessageMapping.ToMessage(machine.Status),
                     JoinedAt = machine.JoinedAtUtc?.ToTimestamp(),
+                }),
+            },
+            Devices =
+            {
+                devices.GetDevices().Select(device => new Contracts.Ipc.V1.DeviceStatus
+                {
+                    Name = device.Name,
+                    Address = device.Address,
+                    LastMessageAt = device.LastMessageAtUtc?.ToTimestamp(),
+                    IsListening = devices.IsListening,
                 }),
             },
             Storage = new StorageStatus { UsedBytes = use.UsedBytes, LimitBytes = use.LimitBytes },

@@ -10,12 +10,14 @@ using Secuvara.Application.Settings;
 using Secuvara.Application.Testing;
 using Secuvara.Application.Threats;
 using Secuvara.Application.Trends;
+using Secuvara.Application.Updates;
 using Secuvara.Application.Users;
 using Secuvara.Application.Webhooks;
 using Secuvara.Contracts;
 using Secuvara.Contracts.Ipc;
 using Secuvara.Contracts.Startup;
 using Secuvara.Infrastructure;
+using Secuvara.Server.Devices;
 using Secuvara.Server.Ipc;
 using Secuvara.Server.Panel;
 using Secuvara.Server.Sensors;
@@ -69,6 +71,7 @@ internal static class ServerHost
         builder.Services.AddHostedService<WebhookWorker>();
         builder.Services.AddHostedService<ThreatListWorker>();
         builder.Services.AddHostedService<AutomaticBlockWorker>();
+        builder.Services.AddHostedService<UpdateWorker>();
         builder.Services.AddSingleton<Retention>();
         builder.Services.AddSingleton<StorageLimit>();
         builder.Services.AddSingleton<BackupCreation>();
@@ -90,6 +93,11 @@ internal static class ServerHost
         builder.Services.AddSingleton<ThreatListUpdates>();
         builder.Services.AddSingleton<ThreatListAdministration>();
         builder.Services.AddSingleton<SettingsAdministration>();
+        builder.Services.AddSingleton(provider => new UpdateCheck(
+            provider.GetRequiredService<ServerInfo>().ParseVersion(),
+            provider.GetRequiredService<IReleaseSource>(),
+            provider.GetRequiredService<ISettingsStore>(),
+            provider.GetRequiredService<TimeProvider>()));
         builder.Services.AddSingleton<RuleAdministration>();
         builder.Services.AddSingleton<AttackMap>();
         builder.Services.AddScoped<IncidentHandling>();
@@ -104,6 +112,7 @@ internal static class ServerHost
         builder.AddPanel(options.Panel, dataDirectory);
         builder.Services.AddSingleton(options.Sensors);
         builder.AddSensorListener(options.Sensors, dataDirectory);
+        builder.Services.AddDeviceListener(options.Devices);
         adapt?.Invoke(builder.Services);
 
         var app = builder.Build();

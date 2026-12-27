@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using Secuvara.Application.Mail;
 using Secuvara.Application.Reports;
 using Secuvara.Application.Threats;
+using Secuvara.Application.Updates;
 using Secuvara.Application.Webhooks;
 using Secuvara.Contracts.Ipc;
 using Secuvara.Contracts.Startup;
@@ -22,7 +23,9 @@ internal static class DemoHost
         CreateEndpoint(directory),
         Path.Combine(directory, "data"),
         new StartupOptions(
-            new PanelOptions { Address = IPAddress.Loopback.ToString(), Port = port }, new SensorListenerOptions()),
+            new PanelOptions { Address = IPAddress.Loopback.ToString(), Port = port },
+            new SensorListenerOptions(),
+            new DeviceListenerOptions()),
         args: [],
         services => Adapt(services, password));
 
@@ -41,6 +44,7 @@ internal static class DemoHost
         services.AddSingleton<IMailTransport, DemoMailTransport>();
         services.AddSingleton<IWebhookTransport, DemoWebhookTransport>();
         services.AddSingleton<IThreatListSource, DemoThreatListSource>();
+        services.AddSingleton<IReleaseSource, DemoReleaseSource>();
         services.AddSingleton(new DemoAccounts(password));
         services.AddSingleton<DemoData>();
         services.AddHostedService<DemoWorker>();

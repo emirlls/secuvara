@@ -57,6 +57,9 @@
   <data name="AskRecipient" xml:space="preserve">
     <value>Postaları alacak adres; atlamak için boş bırakın</value>
   </data>
+  <data name="AskUpdates" xml:space="preserve">
+    <value>Her gün GitHub'da yeni Secuvara sürümü aransın mı? Hiçbir şey kurulmaz (on: evet, off: hayır)</value>
+  </data>
   <data name="AuthorizedTest" xml:space="preserve">
     <value>İzinli test</value>
   </data>
@@ -281,6 +284,15 @@
   </data>
   <data name="DetailTechnical" xml:space="preserve">
     <value>teknik</value>
+  </data>
+  <data name="DeviceLastMessageFormat" xml:space="preserve">
+    <value>son mesaj {0}</value>
+  </data>
+  <data name="DeviceNotListening" xml:space="preserve">
+    <value>Mesajları ulaşamıyor. Nedeni sunucunun günlüğünde yazar.</value>
+  </data>
+  <data name="DeviceSilent" xml:space="preserve">
+    <value>Sunucu başladığından beri mesaj gelmedi</value>
   </data>
   <data name="Digest" xml:space="preserve">
     <value>Rapor</value>
@@ -656,6 +668,9 @@
   </data>
   <data name="Never" xml:space="preserve">
     <value>hiçbir zaman</value>
+  </data>
+  <data name="NewerVersionFormat" xml:space="preserve">
+    <value>{0} sürümü çıktı: {1}</value>
   </data>
   <data name="NoAdministrator" xml:space="preserve">
     <value>Henüz yönetici yok. Çalıştırın: secuvara setup</value>

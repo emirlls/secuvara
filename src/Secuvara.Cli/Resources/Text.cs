@@ -37,6 +37,8 @@ internal static class Text
 
     public static string AskRecipient => Get();
 
+    public static string AskUpdates => Get();
+
     public static string AuthorizedTest => Get();
 
     public static string BackupCreateDescription => Get();
@@ -186,6 +188,12 @@ internal static class Text
     public static string DetailSummary => Get();
 
     public static string DetailTechnical => Get();
+
+    public static string DeviceLastMessageFormat => Get();
+
+    public static string DeviceNotListening => Get();
+
+    public static string DeviceSilent => Get();
 
     public static string Digest => Get();
 
@@ -436,6 +444,8 @@ internal static class Text
     public static string NetworkShowDescription => Get();
 
     public static string Never => Get();
+
+    public static string NewerVersionFormat => Get();
 
     public static string NoAdministrator => Get();
 
@@ -938,6 +948,12 @@ internal static class Text
         string.Format(CultureInfo.CurrentCulture, GatewayNotFoundFormat, address);
 
     public static string Since(string time) => string.Format(CultureInfo.CurrentCulture, SinceFormat, time);
+
+    public static string NewerVersion(string version, string page) =>
+        string.Format(CultureInfo.CurrentCulture, NewerVersionFormat, version, page);
+
+    public static string DeviceLastMessage(string time) =>
+        string.Format(CultureInfo.CurrentCulture, DeviceLastMessageFormat, time);
 
     public static string LastSeen(string time) => string.Format(CultureInfo.CurrentCulture, LastSeenFormat, time);
 

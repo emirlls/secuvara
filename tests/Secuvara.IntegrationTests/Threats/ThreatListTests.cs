@@ -2,10 +2,12 @@ using System.Globalization;
 using System.Net;
 using System.Text.Json;
 using Google.Protobuf.WellKnownTypes;
+using Microsoft.EntityFrameworkCore;
 using Secuvara.Application.Access;
 using Secuvara.Cli;
 using Secuvara.Contracts.Ipc;
 using Secuvara.Contracts.Ipc.V1;
+using Secuvara.Infrastructure.Storage;
 using Secuvara.IntegrationTests.Panel;
 
 namespace Secuvara.IntegrationTests.Threats;
@@ -40,6 +42,29 @@ public sealed class ThreatListTests : PanelTestBase
         await ReportLoginAsync("203.0.113.7", "emma");
         Assert.Equal(1, await CountAsync(administrator));
         Assert.Equal(0, (await administrator.GetAsync("/api/incidents/1")).GetProperty("threatLists").GetArrayLength());
+    }
+
+    // Which other addresses a machine connects to is nobody's business.
+    [Fact]
+    public async Task Only_connections_to_listed_addresses_are_kept()
+    {
+        await using var publisher = await FakeListServer.StartAsync();
+        using var administrator = await PanelClient.SetUpAdministratorAsync(Server);
+        await RunAsync(ExitCode.Success, "threatlist", "set", "test", publisher.Address);
+
+        await ReportAsync("net.opened", "198.51.100.5", "browser.exe");
+        await using (var context = await Server
+            .GetService<IDbContextFactory<SecuvaraDbContext>>().CreateDbContextAsync(Token))
+        {
+            Assert.False(await context.Events.AnyAsync(Token));
+        }
+
+        await ReportAsync("net.opened", "203.0.113.6", "x.exe");
+
+        Assert.Equal(1, await CountAsync(administrator));
+        Assert.Equal(
+            "NET-001",
+            (await administrator.GetAsync("/api/incidents/1")).GetProperty("alerts")[0].GetProperty("ruleId").GetString());
     }
 
     [Fact]
@@ -113,19 +138,28 @@ public sealed class ThreatListTests : PanelTestBase
         (await client.GetAsync("/api/incidents")).GetProperty("total").GetInt32();
 
     // Each account signs in only once, because a second place would be worth an incident of its own.
-    private async Task ReportLoginAsync(string ip, string user)
+    private Task ReportLoginAsync(string ip, string user) => ReportAsync("auth.success", ip, user);
+
+    private async Task ReportAsync(string type, string ip, string name)
     {
         using var channel = IpcChannel.Create(Endpoint.Endpoint);
-        var request = new SendEventsRequest { Source = "journal/sshd", Host = "server-1", Position = user };
-        request.Events.Add(new Event
+        var request = new SendEventsRequest { Source = "journal/sshd", Host = "server-1", Position = name };
+        var message = new Event
         {
-            Type = "auth.success",
+            Type = type,
             OccurredAt = DateTime.UtcNow.ToTimestamp(),
-            SourceRef = user,
+            SourceRef = name,
             SourceIp = ip,
-            User = user,
+            User = name,
             Excerpt = "text",
-        });
+        };
+
+        if (type == "net.opened")
+        {
+            message.Target = name;
+        }
+
+        request.Events.Add(message);
         await new SensorGateway.SensorGatewayClient(channel).SendEventsAsync(request, cancellationToken: Token);
     }
 

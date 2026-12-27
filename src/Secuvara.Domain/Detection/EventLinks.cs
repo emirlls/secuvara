@@ -22,6 +22,8 @@ public static class EventLinks
         EventTypes.AutorunAdded,
         EventTypes.SshKeyAdded,
         EventTypes.LibraryPreloaded,
+        EventTypes.WmiConsumerAdded,
+        EventTypes.CredentialsRead,
         EventTypes.WebServerShell,
         EventTypes.ScriptUploaded,
     ];

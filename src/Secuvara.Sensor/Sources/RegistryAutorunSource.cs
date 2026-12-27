@@ -1,4 +1,6 @@
 using System.Runtime.CompilerServices;
+using System.Security.Cryptography;
+using System.Text;
 using Secuvara.Contracts.Ipc.V1;
 using Secuvara.Sensor.Parsing;
 
@@ -9,7 +11,13 @@ namespace Secuvara.Sensor.Sources;
 /// <param name="Name">The name of the entry.</param>
 /// <param name="Command">What it starts.</param>
 /// <param name="Owner">The account it runs for, or null for the machine.</param>
-internal sealed record AutorunEntry(string Location, string Name, string Command, string? Owner);
+internal sealed record AutorunEntry(string Location, string Name, string Command, string? Owner)
+{
+    public string Type { get; init; } = CollectedEventTypes.AutorunAdded;
+
+    /// <summary>Set where a changed command is as remarkable as a new entry.</summary>
+    public bool ReportsChanges { get; init; }
+}
 
 /// <summary>
 /// Reports programs that were added to an autorun location, such as a registry Run key. Its position
@@ -63,7 +71,7 @@ internal sealed class RegistryAutorunSource(
     }
 
     private CollectedEvent ToEvent(AutorunEntry entry) => new(
-        CollectedEventTypes.AutorunAdded,
+        entry.Type,
         timeProvider.GetUtcNow(),
         Id(entry),
         SourceIp: null,
@@ -73,7 +81,15 @@ internal sealed class RegistryAutorunSource(
         Target = entry.Name,
     };
 
-    private static string Id(AutorunEntry entry) => $@"{entry.Location}\{entry.Name}".ToLowerInvariant();
+    private static string Id(AutorunEntry entry)
+    {
+        // A name may contain anything, also what separates the entries of a position.
+        var id = $@"{entry.Location}\{entry.Name}".ReplaceLineEndings(" ").ToLowerInvariant();
+
+        return entry.ReportsChanges
+            ? $"{id}#{Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(entry.Command)))[..16]}"
+            : id;
+    }
 
     private static string ToPosition(IEnumerable<string> known) => string.Join(Separator, known);
 }

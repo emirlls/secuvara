@@ -41,6 +41,15 @@ public static class EventTypes
     /// <summary>Every program loads a library from now on, which can hide things from it.</summary>
     public const string LibraryPreloaded = "host.library-preloaded";
 
+    /// <summary>Windows will run a command whenever something happens, without any file or registry key.</summary>
+    public const string WmiConsumerAdded = "host.wmi-consumer-added";
+
+    /// <summary>A program read the memory in which Windows keeps passwords of people who are signed in.</summary>
+    public const string CredentialsRead = "process.credentials-read";
+
+    /// <summary>A program on the machine connected to an address on the internet.</summary>
+    public const string ConnectionOpened = "net.opened";
+
     /// <summary>The web server started a command line.</summary>
     public const string WebServerShell = "process.web-server-shell";
 

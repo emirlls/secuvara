@@ -19,6 +19,9 @@ internal sealed class FakeListServer : IAsyncDisposable
 
     public HttpStatusCode Status { get; set; } = HttpStatusCode.OK;
 
+    /// <summary>What the last visitor said about itself.</summary>
+    public string? LastUserAgent { get; private set; }
+
     public string Address => $"{_app.Urls.Single()}/list.txt?key={Key}";
 
     public static async Task<FakeListServer> StartAsync()
@@ -29,6 +32,7 @@ internal sealed class FakeListServer : IAsyncDisposable
         var server = new FakeListServer(builder.Build());
         server._app.Run(context =>
         {
+            server.LastUserAgent = context.Request.Headers.UserAgent;
             context.Response.StatusCode = (int)server.Status;
             context.Response.Headers.Location = "/elsewhere";
             return context.Response.WriteAsync(server.Content);

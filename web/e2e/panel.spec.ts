@@ -1,5 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import { createHmac } from 'node:crypto';
+import { createSocket } from 'node:dgram';
 import AxeBuilder from '@axe-core/playwright';
 import { type Page, expect, test } from '@playwright/test';
 
@@ -175,6 +176,18 @@ test('an administrator sets up the panel, handles an attack and changes settings
     await expect(page.getByRole('button', { name: 'Approve this hardware: 10.1.0.1, 00:00:5e:00:01:09, web-1' })).toBeVisible();
     await page.goto('/incidents/1');
     await expect(page.getByText(/server-1, web-1|web-1, server-1/)).toBeVisible();
+  });
+
+  await test.step('see when a router sent its last message', async () => {
+    const router = page.getByRole('list', { name: 'Network devices' }).getByRole('listitem');
+    await page.goto('/coverage');
+    await expect(router).toContainText('No message since the server started');
+    const socket = createSocket('udp4');
+    await new Promise((sent) => socket.send('<6>Dec 27 10:00:00 gw dnsmasq: started', 8473, '127.0.0.1', sent));
+    socket.close();
+    await page.reload();
+    await expect(router).toContainText('router-1 (127.0.0.1)');
+    await expect(router).toContainText('Last message');
   });
 
   await test.step('change settings here and on the command line', async () => {

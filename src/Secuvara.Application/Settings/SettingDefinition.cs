@@ -42,6 +42,7 @@ public sealed class SettingDefinition
     [
         Choice("language", Languages, s => s.Language, (s, value) => s with { Language = value }),
         Choice("theme", Themes, s => s.Theme, (s, value) => s with { Theme = value }),
+        Choice("updates.check", Switch, s => Switch[s.ChecksForUpdates ? 1 : 0], (s, value) => s with { ChecksForUpdates = value == Switch[1] }),
         Number("retention.events", 1, 30, s => s.EventRetentionDays, (s, value) => s with { EventRetentionDays = value }),
         Number("retention.incidents", 30, 3650, s => s.IncidentRetentionDays, (s, value) => s with { IncidentRetentionDays = value }),
         Number("retention.audit", 90, 3650, s => s.AuditRetentionDays, (s, value) => s with { AuditRetentionDays = value }),

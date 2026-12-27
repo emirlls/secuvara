@@ -133,6 +133,16 @@ function Setting({ name, allowed, value, onChange }: SettingProps) {
           ))}
         </Select>
       );
+    case 'updates.check':
+      return (
+        <Select {...field}>
+          {(['off', 'on'] as const).map((state) => (
+            <option key={state} value={state}>
+              {t(`updates.${state}`)}
+            </option>
+          ))}
+        </Select>
+      );
     case 'blocking.automatic':
       return (
         <Select {...field}>
