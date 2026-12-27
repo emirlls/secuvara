@@ -76,7 +76,7 @@ test('the demo is labelled on every page', async ({ page }) => {
 
   for (const [width, path] of [
     ...['/', '/live', '/trends', '/incidents', '/network', '/coverage', '/pentests/1', '/reports', '/rules', '/blocks'].map((path) => [1280, path] as const),
-    ...['/', '/live'].map((path) => [360, path] as const),
+    ...['/', '/live', '/reports', '/coverage'].map((path) => [360, path] as const),
   ]) {
     await page.setViewportSize({ width, height: 800 });
     await page.goto(`http://127.0.0.1:${port}${path}`);

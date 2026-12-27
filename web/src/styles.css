@@ -888,6 +888,12 @@ section > .stacking tr:last-child td,
   gap: 1rem;
 }
 
+/* A long choice must not make the page wider than a phone. */
+.filters .field,
+.filters select {
+  max-width: 100%;
+}
+
 .filters .check {
   min-height: 2.5rem;
 }

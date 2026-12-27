@@ -91,6 +91,46 @@ internal sealed class DemoAttacks(DemoMachine machine)
         Event(EventTypes.ServiceAdded, at) with { User = user, Target = name, Excerpt = $"New service {name}" },
     ]);
 
+    public DemoBatch AddKey(DateTimeOffset at, string user) => Create("files/ssh-keys",
+    [
+        Event(EventTypes.SshKeyAdded, at) with
+        {
+            User = user,
+            Target = "authorized_keys",
+            Excerpt = $"/home/{user}/.ssh/authorized_keys: ssh-ed25519 SHA256:ZkAslGjFiUHdGf/WUL8rQvkib4PTvQatUV0OUQSncCA root@kali",
+        },
+    ]);
+
+    /// <summary>Guesses a password, and takes the ones of everybody else from the memory of Windows.</summary>
+    public IReadOnlyList<DemoBatch> StealPasswords(DateTimeOffset at, string ip, string user)
+    {
+        const string Program = @"C:\Users\Public\update.exe";
+        var account = $@"OFFICE\{user}";
+
+        return
+        [
+            GuessPasswords(at, ip, user, succeeds: true),
+            Create(DemoMachine.Sysmon,
+            [
+                Event(EventTypes.ConnectionOpened, at.AddMinutes(6)) with
+                {
+                    SourceIp = ip, User = account, Target = Program, Excerpt = $"Program={Program} User={account} To={ip} Port=tcp/443",
+                },
+                Event(EventTypes.CredentialsRead, at.AddMinutes(9)) with
+                {
+                    User = account, Target = Program, Excerpt = $"Program={Program} User={account} Access=0x1010",
+                },
+            ]),
+            Create(DemoMachine.WmiAutorun,
+            [
+                Event(EventTypes.WmiConsumerAdded, at.AddMinutes(14)) with
+                {
+                    User = account, Target = "Updater", Excerpt = $@"root\subscription\CommandLineEventConsumer\Updater: {Program}",
+                },
+            ]),
+        ];
+    }
+
     private static string Text(FormattableString text) => text.ToString(CultureInfo.InvariantCulture);
 
     private static SecurityEvent FailLogin(DateTimeOffset at, string ip, string user) =>

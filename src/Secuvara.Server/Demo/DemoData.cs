@@ -13,6 +13,7 @@ using Secuvara.Domain.Incidents;
 using Secuvara.Domain.Notifications;
 using Secuvara.Domain.Sensors;
 using Secuvara.Domain.Testing;
+using Secuvara.Server.Devices;
 
 namespace Secuvara.Server.Demo;
 
@@ -34,6 +35,7 @@ internal sealed class DemoData(
     Pentests pentests,
     ThreatListAdministration threatLists,
     AddressBlocks blocks,
+    DeviceDirectory devices,
     TimeProvider timeProvider)
 {
     private const int Days = 60;
@@ -118,6 +120,8 @@ internal sealed class DemoData(
 
     private async Task ReportHeartbeatsAsync(IEnumerable<DemoMachine> machines, CancellationToken cancellationToken)
     {
+        DemoDevices.SendMessages(devices, timeProvider.GetUtcNow());
+
         if (!SoftwareVersion.TryParse(server.Version, out var version))
         {
             throw new InvalidOperationException($"'{server.Version}' is not a version.");
@@ -178,6 +182,14 @@ internal sealed class DemoData(
 
         yield return database.GuessPasswords(now.AddHours(-2), "203.0.113.77", "postgres", succeeds: true);
         yield return database.AddService(now.AddHours(-2).AddMinutes(9), "postgres", "sysupdate.service");
+        yield return database.AddKey(now.AddHours(-2).AddMinutes(12), "postgres");
+
+        foreach (var batch in new DemoAttacks(Find(DemoMachine.Office)).StealPasswords(now.AddHours(-8), "203.0.113.140", "accounting"))
+        {
+            yield return batch;
+        }
+
+        yield return DemoDevices.RefuseScan(now.AddHours(-3), "198.51.100.61");
     }
 
     private DemoBatch InventAttack(Random random, DateTimeOffset at)
