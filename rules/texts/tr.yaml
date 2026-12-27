@@ -189,7 +189,7 @@ AV-001:
     - Aynı makinede başka tehdit ya da kalıcılık izi olup olmadığını kontrol edin.
 AV-002:
   title: Antivirüs koruması kapatıldı
-  description: Microsoft Defender'ın gerçek zamanlı koruması kapatıldı. Saldırganlar fark edilmemek için savunmayı böyle devre dışı bırakır. Bir yönetici bilerek kapatmış olabilir, ama beklenmiyorsa bu ciddidir.
+  description: Microsoft Defender'ın gerçek zamanlı koruması kapatıldı. Saldırganlar fark edilmemek için savunmayı böyle devre dışı bırakır. Bir yönetici bilerek kapatmış olabilir, ama beklenmiyorsa bu ciddidir. Koruma hâlâ kapalıyken bu olayı çözüldü olarak işaretlerseniz olay yeniden açılır.
   advice:
     - Korumayı kimin ve ne zaman kapattığını kontrol edin.
     - Beklenmiyorsa korumayı hemen yeniden açın.

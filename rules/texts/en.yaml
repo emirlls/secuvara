@@ -189,7 +189,7 @@ AV-001:
     - Check whether the same machine shows other threats or persistence.
 AV-002:
   title: The antivirus protection was turned off
-  description: The real-time protection of Microsoft Defender was turned off. Attackers disable defenses this way to avoid being noticed. An administrator may have done it on purpose, but if it was not expected, this is serious.
+  description: The real-time protection of Microsoft Defender was turned off. Attackers disable defenses this way to avoid being noticed. An administrator may have done it on purpose, but if it was not expected, this is serious. If you resolve this incident while the protection is still off, it opens again.
   advice:
     - Check who turned the protection off and when.
     - If it was not expected, turn the protection back on at once.

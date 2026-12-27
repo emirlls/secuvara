@@ -3,6 +3,7 @@ namespace Secuvara.Sensor.Parsing;
 /// <summary>Finds threats and switched-off protection in the log of Microsoft Defender.</summary>
 public static class WindowsDefenderEventParser
 {
+    public const string RealtimeProtection = "real-time-protection";
     public const int ThreatDetected = 1116;
     public const int RealtimeProtectionDisabled = 5001;
 
@@ -49,6 +50,6 @@ public static class WindowsDefenderEventParser
             User: null,
             "The real-time protection of Microsoft Defender was turned off.")
         {
-            Target = "real-time-protection",
+            Target = RealtimeProtection,
         };
 }

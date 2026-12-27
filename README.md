@@ -250,7 +250,7 @@ New-Item $key -Force | Out-Null
 Set-ItemProperty $key -Name EnableScriptBlockLogging -Value 1
 ```
 
-**Antivirus signals** (`AV-001`, `AV-002`) are read from Microsoft Defender's operational log and need no setup on a machine that uses Defender.
+**Antivirus signals** (`AV-001`, `AV-002`) are read from Microsoft Defender's operational log and need no setup on a machine that uses Defender. Secuvara also checks every minute whether the real-time protection is on (`protection/defender`). If it is off for 15 minutes, `AV-002` reports it, even if that happened before Secuvara was installed. If you resolve the incident while the protection is still off, it opens again within 12 hours. If it is off on purpose, add an exception: `secuvara rules exception add AV-002 --target real-time-protection --reason "..."`. Where another antivirus protects the machine, or the Defender service does not run, `secuvara status` says "Nothing to read on this machine" for it and nothing is reported.
 
 Websites are expected in `/var/www`, `/srv/www`, `/srv/http` and `/usr/share/nginx/html`, or in the folders that IIS uses. For others, list all of them in `secuvara.json` as `sensor.webFolders`, for example `["/home/shop/public"]`.
 

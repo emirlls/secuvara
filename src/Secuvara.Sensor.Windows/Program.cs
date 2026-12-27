@@ -99,6 +99,7 @@ builder.Services.AddFiles<WindowsFileFacts>("files/web", FileWatch.Scripts(webFo
 builder.Services.AddFiles<WindowsFileFacts>("files/startup", new FileWatch(
     CollectedEventTypes.AutorunAdded, WindowsStartup.Folders(), _ => true, Describe: null));
 builder.Services.AddAutorun("autorun/registry", WindowsRegistryAutorun.Read);
+builder.Services.AddProtection("protection/defender", WindowsDefender.FindProtection);
 builder.Services.AddNetwork<IpHelperNeighborTable>();
 builder.Services.AddIisLogs("web/iis", options.WebLogs.Iis ?? WebLogOptions.DefaultIis);
 
