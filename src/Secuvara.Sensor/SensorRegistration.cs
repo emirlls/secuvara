@@ -93,6 +93,12 @@ public static class SensorRegistration
         services.AddSingleton<ILogSource>(provider =>
             new RegistryAutorunSource(name, read, provider.GetRequiredService<TimeProvider>()));
 
+    /// <summary>Watches whether the antivirus protection stays on.</summary>
+    internal static IServiceCollection AddProtection(
+        this IServiceCollection services, string name, Func<ProtectionState> findState) =>
+        services.AddSingleton<ILogSource>(provider =>
+            new ProtectionSource(name, findState, provider.GetRequiredService<TimeProvider>()));
+
     /// <summary>Adds a log that administrators can turn off.</summary>
     internal static IServiceCollection AddSwitched(
         this IServiceCollection services, Func<IServiceProvider, ILogSource> create, Func<SourceState> findState) =>
