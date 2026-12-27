@@ -12,14 +12,14 @@ Download the package and `SHA256SUMS` from the [releases](https://github.com/emi
 
 ```bash
 sha256sum --check --ignore-missing SHA256SUMS
-sudo apt install ./secuvara_0.11.0_amd64.deb
+sudo apt install ./secuvara_0.11.1_amd64.deb
 ```
 
 **Windows Server** (x64), in a PowerShell window of an administrator
 
 ```powershell
-Get-FileHash .\secuvara-0.11.0-x64.msi
-msiexec /i secuvara-0.11.0-x64.msi
+Get-FileHash .\secuvara-0.11.1-x64.msi
+msiexec /i secuvara-0.11.1-x64.msi
 ```
 
 Both services start by themselves, now and after every restart. In a new terminal, as an administrator or with `sudo`:
@@ -630,14 +630,14 @@ Every command prints the same information for scripts with `--json`.
 Build a package on the system it is for, or on Windows with WSL for both:
 
 ```bash
-bash packaging/publish.sh linux-x64 0.11.0 publish/linux
-bash packaging/linux/build-deb.sh publish/linux 0.11.0 publish
+bash packaging/publish.sh linux-x64 0.11.1 publish/linux
+bash packaging/linux/build-deb.sh publish/linux 0.11.1 publish
 
-bash packaging/publish.sh win-x64 0.11.0 publish/windows
-dotnet build packaging/windows/Secuvara.Installer.wixproj -c Release -p:Version=0.11.0 -p:Programs=<full path>/publish/windows -o publish
+bash packaging/publish.sh win-x64 0.11.1 publish/windows
+dotnet build packaging/windows/Secuvara.Installer.wixproj -c Release -p:Version=0.11.1 -p:Programs=<full path>/publish/windows -o publish
 ```
 
-`packaging/linux/test-package.sh` and `packaging/windows/test-package.ps1` install, upgrade, restore and remove the packages. Only run them on a machine you can throw away. CI does that for every change on Windows Server 2022 and 2025, Ubuntu 24.04 and Debian 12. A tag such as `v0.11.0` prepares a release.
+`packaging/linux/test-package.sh` and `packaging/windows/test-package.ps1` install, upgrade, restore and remove the packages. Only run them on a machine you can throw away. CI does that for every change on Windows Server 2022 and 2025, Ubuntu 24.04 and Debian 12. A tag such as `v0.11.1` prepares a release.
 
 After changing what is stored, create a migration:
 
