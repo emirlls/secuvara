@@ -7,6 +7,7 @@ using Secuvara.Application.Updates;
 using Secuvara.Application.Webhooks;
 using Secuvara.Contracts.Ipc;
 using Secuvara.Contracts.Startup;
+using Secuvara.Server.Devices;
 
 namespace Secuvara.Server.Demo;
 
@@ -45,6 +46,7 @@ internal static class DemoHost
         services.AddSingleton<IWebhookTransport, DemoWebhookTransport>();
         services.AddSingleton<IThreatListSource, DemoThreatListSource>();
         services.AddSingleton<IReleaseSource, DemoReleaseSource>();
+        services.AddSingleton(DemoDevices.CreateDirectory());
         services.AddSingleton(new DemoAccounts(password));
         services.AddSingleton<DemoData>();
         services.AddHostedService<DemoWorker>();

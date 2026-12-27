@@ -265,7 +265,7 @@ export const tr: Texts = {
   'coverage.joinCommand': '{minutes} dakika içinde {name} üzerinde yönetici ya da root olarak, bu sunucunun adresiyle şunu çalıştırın:',
   'coverage.serverPlaceholder': '<sunucu>',
   'coverage.joinCode': 'Sorduğunda bu kodu girin. Kod bir kez geçerlidir:',
-  'coverage.notListening': 'Bu sunucu yalnızca kendi makinesini izliyor. Başkalarının katılabilmesi için secuvara.json dosyasına bu sunucunun bir adresini yazıp sunucuyu yeniden başlatın:',
+  'coverage.notListening': 'Şu an başka bir makine katılamaz. Buna izin vermek için secuvara.json dosyasına bu sunucunun bir adresini yazıp sunucuyu yeniden başlatın:',
   'devices.title': 'Ağ cihazları',
   'devices.intro': 'Mesajlarını bu sunucuya gönderen yönlendiriciler ve güvenlik duvarları.',
   'devices.lastMessage': 'Son mesaj {time}',
@@ -525,7 +525,7 @@ export const tr: Texts = {
   'blocking.failed': 'Başarısız, sensörün günlüğüne bakın',
 
   'threatLists.title': 'Tehdit listeleri',
-  'threatLists.intro': 'Daha önce başkalarına saldırmış adreslerin herkese açık listeleri. Bu adreslerden başarılı bir giriş olay oluşturur; olaylarda kaynağın listede olduğu da yazar. Yalnızca denemeler bildirilmez, çünkü çok yaygındır.',
+  'threatLists.intro': 'Daha önce başkalarına saldırmış adreslerin herkese açık listeleri. Bu adreslerden başarılı bir giriş olay oluşturur. Sysmon kurulu Windows makinelerde bir programın bu adreslere bağlanması da olay oluşturur. Olaylarda kaynağın listede olduğu da yazar. Yalnızca denemeler bildirilmez, çünkü çok yaygındır.',
   'threatLists.none': 'Henüz tehdit listesi yok. Liste eklenmedikçe Secuvara bunun için kimseye bağlanmaz.',
   'threatLists.name': 'Ad',
   'threatLists.nameHint': 'Var olan bir listenin adını yazarsanız adresi değişir.',

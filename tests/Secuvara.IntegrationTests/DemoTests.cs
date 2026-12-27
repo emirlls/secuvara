@@ -34,7 +34,7 @@ public sealed class DemoTests : IAsyncLifetime
         Assert.True((await client.GetAsync("/api/alerts")).GetArrayLength() > 50);
 
         var worst = (await client.GetAsync("/api/incidents?minimumSeverity=critical")).GetProperty("incidents");
-        Assert.Equal(["db-1"], worst.EnumerateArray().Select(incident => incident.GetProperty("host").GetString()));
+        Assert.Equal(["db-1", "office-1"], worst.EnumerateArray().Select(incident => incident.GetProperty("host").GetString()).Order());
 
         var stages = (await client.GetAsync("/api/incidents?source=198.51.100.23")).GetProperty("incidents")[0];
         Assert.Equal("persistence", stages.GetProperty("stage").GetString());
@@ -55,6 +55,33 @@ public sealed class DemoTests : IAsyncLifetime
 
         Assert.Contains(
             "unexpected", (await client.GetAsync("/api/network")).GetRawText(), StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("203.0.113.77", "HOST-009")]
+    [InlineData("203.0.113.140", "NET-001", "HOST-011", "HOST-012")]
+    [InlineData("198.51.100.61", "SCAN-001")]
+    public async Task What_the_sources_find_is_part_of_the_demo(string source, params string[] rules)
+    {
+        using var client = await SignInAsync("demo");
+
+        var id = (await client.GetAsync($"/api/incidents?source={source}")).GetProperty("incidents")[0].GetProperty("id").GetInt64();
+        var found = (await client.GetAsync($"/api/incidents/{id}")).GetProperty("alerts")
+            .EnumerateArray().Select(alert => alert.GetProperty("ruleId").GetString());
+
+        Assert.Subset(found.ToHashSet(), rules.ToHashSet<string?>());
+    }
+
+    [Fact]
+    public async Task Network_devices_are_part_of_the_demo()
+    {
+        using var client = await SignInAsync("demo");
+
+        var devices = (await client.GetAsync("/api/coverage")).GetProperty("devices").EnumerateArray().ToList();
+
+        Assert.Equal(["firewall-1", "router-1"], devices.Select(device => device.GetProperty("name").GetString()));
+        Assert.All(devices, device => Assert.True(device.GetProperty("canArrive").GetBoolean()));
+        Assert.All(devices, device => Assert.NotEqual(JsonValueKind.Null, device.GetProperty("lastMessageAt").ValueKind));
     }
 
     [Fact]

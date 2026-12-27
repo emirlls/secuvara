@@ -17,6 +17,9 @@ internal sealed record DemoMachine(long Id, string Name, IReadOnlyList<SourceHea
     /// <summary>Stops answering soon after the start, to show what that looks like.</summary>
     public const string Backup = "backup-1";
 
+    public const string Sysmon = "eventlog/sysmon";
+    public const string WmiAutorun = "autorun/wmi";
+
     private const string LinuxLogins = "journal/sshd";
     private const string WindowsLogins = "eventlog/Security";
 
@@ -35,21 +38,24 @@ internal sealed record DemoMachine(long Id, string Name, IReadOnlyList<SourceHea
     public static DemoMachine Server { get; } = new(
         JoinedSensor.LocalId,
         SensorDirectory.LocalName,
-        [Working(LinuxLogins), Working("journal/accounts"), Working("files/autostart"), Working("net/arp")]);
+        [Working(LinuxLogins), Working("journal/accounts"), Working("files/autostart"),
+            Working("files/ssh-keys"), Working("files/shells"), Working("net/arp")]);
 
     /// <summary>The others, by the names under which they join.</summary>
     public static IReadOnlyList<(string Name, IReadOnlyList<SourceHealth> Sources)> Others { get; } =
     [
         (Web, [
-            Working(LinuxLogins), Working("journal/accounts"), Working("files/autostart"), Working("files/web"),
-            Working("firewall/linux"), Working("processes/webserver"), Working("web/nginx"), Working("net/arp"),
+            Working(LinuxLogins), Working("journal/accounts"), Working("files/autostart"), Working("files/ssh-keys"),
+            Working("files/shells"), Working("files/web"), Working("firewall/linux"), Working("processes/webserver"), Working("web/nginx"), Working("net/arp"),
         ]),
         (Database, [
-            Working(LinuxLogins), Working("journal/accounts"), Working("files/autostart"), Working("net/arp"),
+            Working(LinuxLogins), Working("journal/accounts"), Working("files/autostart"), Working("files/ssh-keys"),
+            Working("files/shells"), Working("net/arp"),
             new SourceHealth("firewall/linux", SourceState.TurnedOff),
         ]),
         (Office, [
-            Working(WindowsLogins), Working("eventlog/System"), Working("files/autostart"), Working("net/arp"),
+            Working(WindowsLogins), Working("eventlog/System"), Working(Sysmon), Working(WmiAutorun),
+            Working("files/autostart"), Working("protection/defender"), Working("net/arp"),
         ]),
         (Backup, [Working(LinuxLogins), Working("journal/accounts")]),
     ];

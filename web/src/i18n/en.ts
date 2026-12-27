@@ -263,7 +263,7 @@ export const en = {
   'coverage.joinCommand': 'Within {minutes} minutes, run this on {name} as an administrator or root, with the address of this server:',
   'coverage.serverPlaceholder': '<server>',
   'coverage.joinCode': 'Enter this code when it asks for one. It works once:',
-  'coverage.notListening': 'This server only watches its own machine. To let others join, put an address of this server into secuvara.json and restart it:',
+  'coverage.notListening': 'No machine can join at the moment. To allow it, put an address of this server into secuvara.json and restart it:',
   'devices.title': 'Network devices',
   'devices.intro': 'Routers and firewalls that send their messages to this server.',
   'devices.lastMessage': 'Last message {time}',
@@ -523,7 +523,7 @@ export const en = {
   'blocking.failed': 'Failed, see the log of the sensor',
 
   'threatLists.title': 'Threat lists',
-  'threatLists.intro': 'Public lists of addresses that attacked others before. A successful login from one of them becomes an incident, and incidents say when their source is listed. Attempts alone are not reported, because they are common.',
+  'threatLists.intro': 'Public lists of addresses that attacked others before. A successful login from one of them becomes an incident. On Windows with Sysmon, a connection of a program to one of them does, too. Incidents say when their source is listed. Attempts alone are not reported, because they are common.',
   'threatLists.none': 'There is no threat list yet. Without one, Secuvara connects to nobody for this.',
   'threatLists.name': 'Name',
   'threatLists.nameHint': 'The name of an existing list replaces its address.',

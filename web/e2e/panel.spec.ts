@@ -400,12 +400,21 @@ test('an administrator sets up the panel, handles an attack and changes settings
     await page.getByRole('link', { name: 'Kapsam' }).click();
     await expect(page.getByRole('link', { name: 'Kapsam' })).toBeHidden();
 
-    for (const path of ['/', '/live', '/trends', '/incidents', '/incidents/1', '/network', '/reports', '/coverage', '/pentests', '/pentests/1', '/attack-map', '/rules', '/mail', '/webhooks', '/threat-lists', '/blocks', '/settings', '/users', '/audit', '/account']) {
-      await page.goto(path);
-      await expect(page.locator('main h1')).toBeVisible();
-      await page.waitForLoadState('networkidle');
-      expect(await page.evaluate(() => document.documentElement.scrollWidth), path).toBeLessThanOrEqual(360);
-      await capture(page, `phone${path.replaceAll('/', '-')}`);
+    // Words have another length in every language.
+    for (const language of ['en', 'tr']) {
+      await page.evaluate(
+        (body) => fetch('/api/account/preferences', { method: 'PUT', headers: { 'X-Secuvara-Panel': '1', 'Content-Type': 'application/json' }, body }),
+        JSON.stringify({ language, theme: 'dark' }),
+      );
+
+      for (const path of ['/', '/live', '/trends', '/incidents', '/incidents/1', '/network', '/reports', '/coverage', '/pentests', '/pentests/1', '/attack-map', '/rules', '/mail', '/webhooks', '/threat-lists', '/blocks', '/settings', '/users', '/audit', '/account']) {
+        await page.goto(path);
+        await expect(page.locator('main h1')).toBeVisible();
+        await expect(page.locator('html')).toHaveAttribute('lang', language);
+        await page.waitForLoadState('networkidle');
+        expect(await page.evaluate(() => document.documentElement.scrollWidth), `${language}: ${path}`).toBeLessThanOrEqual(360);
+        await capture(page, `phone-${language}${path.replaceAll('/', '-')}`);
+      }
     }
   });
 
