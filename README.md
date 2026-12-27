@@ -4,6 +4,18 @@ Secuvara is a free, self-hosted security detector for small companies. It watche
 
 > **Status: early development.** Secuvara detects password attacks, logins from unfamiliar places, suspicious web requests, misuse of built-in tools and PowerShell, new administrators, services, autostart entries and SSH keys, antivirus alerts and tampering, and changes of the network gateway — on the machine it runs on and on others that [join](#watch-other-machines). It can also read the messages of [routers and firewalls](#routers-and-firewalls). It can notify people by mail or webhook and, if you allow it, block attacking addresses in the firewall. It has not been tested on real servers for a longer time yet, so do not rely on it to protect anything.
 
+## What it looks like
+
+![The overview: nine incidents need attention, five machines are connected, and one log of db-1 cannot be read](.github/images/overview.png)
+
+| An attack, step by step | Trends |
+|---|---|
+| ![An incident on a Windows machine, from guessed passwords to a command that Windows runs by itself](.github/images/incident.png) | ![Incidents by day, how far they got and the most frequent findings](.github/images/trends.png) |
+| **Attack map** | **What a penetration test showed** |
+| ![The techniques of MITRE ATT&CK that the rules look for, and in how many incidents they were seen](.github/images/attack-map.png) | ![A score card: three of four actions of the testers were detected, one was missed](.github/images/penetration-test.png) |
+
+The data is invented. The [demo](#look-around-without-setting-it-up) shows the same without any setup.
+
 ## Install
 
 Download the package and `SHA256SUMS` from the [releases](https://github.com/emirlls/secuvara/releases) and compare the checksum first. The packages are not signed, so Windows warns about an unknown publisher.
